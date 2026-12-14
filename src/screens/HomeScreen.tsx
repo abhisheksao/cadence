@@ -6,6 +6,7 @@ import { BatteryLink } from '@/components/BatteryLink';
 import { BREATHE_MODE_ID } from '@/modes/breathe';
 import { ROUTINE_MODE_ID } from '@/modes/routine';
 import { RUN_WALK_MODE_ID } from '@/modes/runWalk';
+import { TASK_TIMER_MODE_ID } from '@/modes/taskTimer';
 import { useSession } from '@/session/useSession';
 
 type ModeTile = { name: string; description: string; route?: Href; modeId?: string };
@@ -24,6 +25,12 @@ const MODES: ModeTile[] = [
     description: 'Paced breathing with gentle cues for each breath.',
     route: '/breathe',
     modeId: BREATHE_MODE_ID,
+  },
+  {
+    name: 'Task timer',
+    description: 'Work on a task for a set time, with reminders along the way.',
+    route: '/task-timer',
+    modeId: TASK_TIMER_MODE_ID,
   },
 ];
 

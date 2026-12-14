@@ -87,6 +87,7 @@ class CadenceSessionModule : Module() {
       val title = args["title"] as? String ?: ""
       val text = args["text"] as? String ?: ""
       val paused = args["paused"] as? Boolean ?: false
+      val action = (args["action"] as? String)?.takeIf { it == "done" || it == "skip" } ?: "skip"
 
       val timerMap = args["timer"] as? Map<*, *>
       val timerKind = timerMap?.get("kind") as? String
@@ -99,6 +100,7 @@ class CadenceSessionModule : Module() {
         putExtra("title", title)
         putExtra("text", text)
         putExtra("paused", paused)
+        putExtra("action", action)
         if (timerKind != null) putExtra("timerKind", timerKind)
         if (timerMs != null) putExtra("timerMs", timerMs)
       }
@@ -121,6 +123,7 @@ class CadenceSessionModule : Module() {
       val title = args["title"] as? String ?: ""
       val text = args["text"] as? String ?: ""
       val paused = args["paused"] as? Boolean ?: false
+      val action = (args["action"] as? String)?.takeIf { it == "done" || it == "skip" } ?: "skip"
 
       val timerMap = args["timer"] as? Map<*, *>
       val timerKind = timerMap?.get("kind") as? String
@@ -132,7 +135,8 @@ class CadenceSessionModule : Module() {
         text = text,
         timerKind = timerKind,
         timerMs = timerMs,
-        paused = paused
+        paused = paused,
+        action = action
       )
     }
 

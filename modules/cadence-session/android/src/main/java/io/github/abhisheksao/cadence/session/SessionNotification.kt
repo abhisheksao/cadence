@@ -18,6 +18,7 @@ object SessionNotification {
   private const val BRAND_COLOR = 0xFFFF7A45.toInt()
   private const val REQUEST_CODE_PAUSE_RESUME = 101
   private const val REQUEST_CODE_SKIP = 102
+  private const val REQUEST_CODE_DONE = 103
 
   fun ensureChannel(context: Context) {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -51,7 +52,8 @@ object SessionNotification {
     route: String,
     timerKind: String? = null,
     timerMs: Long? = null,
-    paused: Boolean = false
+    paused: Boolean = false,
+    action: String = "skip"
   ): Notification {
     ensureChannel(context)
 
@@ -104,7 +106,7 @@ object SessionNotification {
     // Action 1: Pause or Resume
     val pauseResumeActionName = if (paused) "resume" else "pause"
     val pauseResumeIntent = Intent(context, ActionReceiver::class.java).apply {
-      action = "io.github.abhisheksao.cadence.session.ACTION_${pauseResumeActionName.uppercase()}"
+      setAction("io.github.abhisheksao.cadence.session.ACTION_${pauseResumeActionName.uppercase()}")
       putExtra("sessionId", sessionId)
       putExtra("action", pauseResumeActionName)
     }
@@ -121,24 +123,26 @@ object SessionNotification {
     ).build()
     builder.addAction(pauseResumeAction)
 
-    // Action 2: Skip
-    val skipIntent = Intent(context, ActionReceiver::class.java).apply {
-      action = "io.github.abhisheksao.cadence.session.ACTION_SKIP"
+    // Action 2: Skip or Done
+    val isDone = action == "done"
+    val secondActionName = if (isDone) "done" else "skip"
+    val secondIntent = Intent(context, ActionReceiver::class.java).apply {
+      setAction("io.github.abhisheksao.cadence.session.ACTION_${secondActionName.uppercase()}")
       putExtra("sessionId", sessionId)
-      putExtra("action", "skip")
+      putExtra("action", secondActionName)
     }
-    val pendingSkip = PendingIntent.getBroadcast(
+    val pendingSecond = PendingIntent.getBroadcast(
       context,
-      REQUEST_CODE_SKIP,
-      skipIntent,
+      if (isDone) REQUEST_CODE_DONE else REQUEST_CODE_SKIP,
+      secondIntent,
       PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
     )
-    val skipAction = NotificationCompat.Action.Builder(
-      android.R.drawable.ic_media_next,
-      "Skip",
-      pendingSkip
+    val secondAction = NotificationCompat.Action.Builder(
+      if (isDone) android.R.drawable.checkbox_on_background else android.R.drawable.ic_media_next,
+      if (isDone) "Done" else "Skip",
+      pendingSecond
     ).build()
-    builder.addAction(skipAction)
+    builder.addAction(secondAction)
 
     return builder.build()
   }

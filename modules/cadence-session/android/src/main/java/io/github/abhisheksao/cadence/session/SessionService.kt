@@ -41,6 +41,7 @@ class SessionService : HeadlessJsTaskService() {
   private var currentTimerKind: String? = null
   private var currentTimerMs: Long? = null
   private var currentPaused: Boolean = false
+  private var currentAction: String = "skip"
 
   private val watchdogRunnable = object : Runnable {
     override fun run() {
@@ -83,6 +84,7 @@ class SessionService : HeadlessJsTaskService() {
     currentTimerKind = extras.getString("timerKind")
     currentTimerMs = if (extras.containsKey("timerMs")) extras.getLong("timerMs") else null
     currentPaused = extras.getBoolean("paused", false)
+    currentAction = extras.getString("action") ?: "skip"
 
     val notification = SessionNotification.buildNotification(
       context = this,
@@ -92,7 +94,8 @@ class SessionService : HeadlessJsTaskService() {
       route = route,
       timerKind = currentTimerKind,
       timerMs = currentTimerMs,
-      paused = currentPaused
+      paused = currentPaused,
+      action = currentAction
     )
 
     try {
@@ -144,13 +147,15 @@ class SessionService : HeadlessJsTaskService() {
     text: String,
     timerKind: String?,
     timerMs: Long?,
-    paused: Boolean
+    paused: Boolean,
+    action: String = currentAction
   ) {
     currentTitle = title
     currentText = text
     currentTimerKind = timerKind
     currentTimerMs = timerMs
     currentPaused = paused
+    currentAction = action
 
     val notification = SessionNotification.buildNotification(
       context = this,
@@ -160,7 +165,8 @@ class SessionService : HeadlessJsTaskService() {
       route = route,
       timerKind = timerKind,
       timerMs = timerMs,
-      paused = paused
+      paused = paused,
+      action = currentAction
     )
 
     val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager

@@ -111,26 +111,26 @@ warning, time-up, overtime reminders, paused reminders, the limits, and Done; sc
 
 ### Tests for User Story 1 (write first, confirm they fail) ⚠️
 
-- [ ] T022 [P] [US1] Create src/taskTimer/settings.test.ts (US1 part): TS1 defaults, TS7 (`setName` keeps 40 chars as typed; `displayName` trims and falls back to "Task"), TS8 (`chunkLengths` table from data-model.md, sum = total, integers ≥ 1)
-- [ ] T023 [P] [US1] Create src/taskTimer/store.test.ts (US1 part): `parseTaskTimer` returns `null` for `null`, bad JSON, a non-object, version ≠ 1, and round-trips a valid value; TS11 (empty store → defaults + empty `recent`, saved under `task-timer:v1`, nobody notified); TS12 (`update` saves the whole value and notifies; a new store on the same `MemoryStore` reads it)
-- [ ] T024 [P] [US1] Create src/modes/taskTimer.test.ts: TD1–TD5 and TC1–TC15 as table tests over `cueFor`, `completion` and `pausedCueFor` (use the phrases exactly as in the contract). Leave TC16 and TD6 for US2
-- [ ] T025 [P] [US1] Create src/modes/taskTimer.engine.test.ts: the engine-level run in contracts/task-timer.md (10 min every 5 min, 5-minute pause in chunk 2, 10 min of overtime, Done) on `FakeClock`, asserting every cue and its due time, plus a second run that reaches the 2-hour overtime limit and one that reaches the 2-hour pause limit
-- [ ] T026 [P] [US1] Extend src/components/Controls.test.tsx: with `skipBack={false}` there is no Back or Skip; with `onDone` a Done button calls it; defaults unchanged for existing callers (R12)
-- [ ] T027 [P] [US1] Create src/components/TaskTimerLiveView.test.tsx (US1 part): TU6 shows the name, time left in the task and elapsed; TU7 shows "Overtime" and the time over in the overtime phase
-- [ ] T028 [P] [US1] Create src/screens/TaskTimerScreen.test.tsx (US1 part): TU2 name field filled with "Task" and Start; TU3 typing saves; TU4 Start calls `controller.start(taskTimerDefinition(settings))`; TU8 live controls Pause/Resume, Done (→ `controller.complete()`), Stop, no Back/Skip; TU9 ended view "Done"/"Stopped", elapsed, "m:ss over"; TU10 another mode's session shows the settings view
-- [ ] T029 [P] [US1] Extend src/screens/HomeScreen.test.tsx: TU1 tile, route and "In progress"
+- [X] T022 [P] [US1] Create src/taskTimer/settings.test.ts (US1 part): TS1 defaults, TS7 (`setName` keeps 40 chars as typed; `displayName` trims and falls back to "Task"), TS8 (`chunkLengths` table from data-model.md, sum = total, integers ≥ 1)
+- [X] T023 [P] [US1] Create src/taskTimer/store.test.ts (US1 part): `parseTaskTimer` returns `null` for `null`, bad JSON, a non-object, version ≠ 1, and round-trips a valid value; TS11 (empty store → defaults + empty `recent`, saved under `task-timer:v1`, nobody notified); TS12 (`update` saves the whole value and notifies; a new store on the same `MemoryStore` reads it)
+- [X] T024 [P] [US1] Create src/modes/taskTimer.test.ts: TD1–TD5 and TC1–TC15 as table tests over `cueFor`, `completion` and `pausedCueFor` (use the phrases exactly as in the contract). Leave TC16 and TD6 for US2
+- [X] T025 [P] [US1] Create src/modes/taskTimer.engine.test.ts: the engine-level run in contracts/task-timer.md (10 min every 5 min, 5-minute pause in chunk 2, 10 min of overtime, Done) on `FakeClock`, asserting every cue and its due time, plus a second run that reaches the 2-hour overtime limit and one that reaches the 2-hour pause limit
+- [X] T026 [P] [US1] Extend src/components/Controls.test.tsx: with `skipBack={false}` there is no Back or Skip; with `onDone` a Done button calls it; defaults unchanged for existing callers (R12)
+- [X] T027 [P] [US1] Create src/components/TaskTimerLiveView.test.tsx (US1 part): TU6 shows the name, time left in the task and elapsed; TU7 shows "Overtime" and the time over in the overtime phase
+- [X] T028 [P] [US1] Create src/screens/TaskTimerScreen.test.tsx (US1 part): TU2 name field filled with "Task" and Start; TU3 typing saves; TU4 Start calls `controller.start(taskTimerDefinition(settings))`; TU8 live controls Pause/Resume, Done (→ `controller.complete()`), Stop, no Back/Skip; TU9 ended view "Done"/"Stopped", elapsed, "m:ss over"; TU10 another mode's session shows the settings view
+- [X] T029 [P] [US1] Extend src/screens/HomeScreen.test.tsx: TU1 tile, route and "In progress"
 
 ### Implementation for User Story 1
 
-- [ ] T030 [P] [US1] Create src/taskTimer/types.ts (`TaskTimerSettings`, `RecentTask`, `TaskTimerValue`, `TaskVoice`) per data-model.md
-- [ ] T031 [US1] Create src/taskTimer/settings.ts with `defaultSettings`, `LIMITS`, `setName`, `displayName`, `chunkLengths` to pass T022 (R2)
-- [ ] T032 [US1] Create src/taskTimer/store.ts (`TASK_TIMER_KEY`, `parseTaskTimer` with type checks only, `TaskTimerStore.get/subscribe/update`) and src/taskTimer/useTaskTimer.ts, following src/runWalk/store.ts and useRunWalk.ts, to pass T023
-- [ ] T033 [US1] Create src/modes/taskTimer.ts (`TASK_TIMER_MODE_ID`, `taskTimerDefinition`, `taskTimerMode` with route `/task-timer`, the handler with `cueFor`, `completion`, `pausedCueFor`) and register it in src/modes/index.ts, to pass T024 and T025 (R1, R4, R5, R6)
-- [ ] T034 [US1] Add `onDone` and `skipBack` to src/components/Controls.tsx to pass T026
-- [ ] T035 [US1] Create src/components/TaskTimerLiveView.tsx (US1 part) to pass T027
-- [ ] T036 [US1] Create src/screens/TaskTimerScreen.tsx (settings view with the name field and Start, live view, ended view), src/app/task-timer.tsx (re-export) and the "Task timer" title in src/app/_layout.tsx, to pass T028. With `typedRoutes` on, a stale git-ignored `.expo/types/router.d.ts` rejects `'/task-timer'` in `tsc`: regenerate it by starting Metro once (`npx expo start`, then quit) or delete the file; never cast the route
-- [ ] T037 [US1] Add the Task timer tile to src/screens/HomeScreen.tsx to pass T029
-- [ ] T038 [US1] Native "Done" button (TN2): read `action` in `startService`/`updateNotification` in modules/cadence-session/android/src/main/java/io/github/abhisheksao/cadence/session/CadenceSessionModule.kt, keep it in SessionService.kt (`currentAction`, used on every rebuild), and in SessionNotification.kt build the second button as "Skip" (`ACTION_SKIP`, `skip`) or "Done" (`ACTION_DONE`, action `done`, a check icon such as `android.R.drawable.checkbox_on_background`). Build with `npx expo run:android` to confirm it compiles
+- [X] T030 [P] [US1] Create src/taskTimer/types.ts (`TaskTimerSettings`, `RecentTask`, `TaskTimerValue`, `TaskVoice`) per data-model.md
+- [X] T031 [US1] Create src/taskTimer/settings.ts with `defaultSettings`, `LIMITS`, `setName`, `displayName`, `chunkLengths` to pass T022 (R2)
+- [X] T032 [US1] Create src/taskTimer/store.ts (`TASK_TIMER_KEY`, `parseTaskTimer` with type checks only, `TaskTimerStore.get/subscribe/update`) and src/taskTimer/useTaskTimer.ts, following src/runWalk/store.ts and useRunWalk.ts, to pass T023
+- [X] T033 [US1] Create src/modes/taskTimer.ts (`TASK_TIMER_MODE_ID`, `taskTimerDefinition`, `taskTimerMode` with route `/task-timer`, the handler with `cueFor`, `completion`, `pausedCueFor`) and register it in src/modes/index.ts, to pass T024 and T025 (R1, R4, R5, R6)
+- [X] T034 [US1] Add `onDone` and `skipBack` to src/components/Controls.tsx to pass T026
+- [X] T035 [US1] Create src/components/TaskTimerLiveView.tsx (US1 part) to pass T027
+- [X] T036 [US1] Create src/screens/TaskTimerScreen.tsx (settings view with the name field and Start, live view, ended view), src/app/task-timer.tsx (re-export) and the "Task timer" title in src/app/_layout.tsx, to pass T028. With `typedRoutes` on, a stale git-ignored `.expo/types/router.d.ts` rejects `'/task-timer'` in `tsc`: regenerate it by starting Metro once (`npx expo start`, then quit) or delete the file; never cast the route
+- [X] T037 [US1] Add the Task timer tile to src/screens/HomeScreen.tsx to pass T029
+- [X] T038 [US1] Native "Done" button (TN2): read `action` in `startService`/`updateNotification` in modules/cadence-session/android/src/main/java/io/github/abhisheksao/cadence/session/CadenceSessionModule.kt, keep it in SessionService.kt (`currentAction`, used on every rebuild), and in SessionNotification.kt build the second button as "Skip" (`ACTION_SKIP`, `skip`) or "Done" (`ACTION_DONE`, action `done`, a check icon such as `android.R.drawable.checkbox_on_background`). Build with `npx expo run:android` to confirm it compiles
 - [ ] T039 [US1] 🔧 device: release build (quickstart §2), then K2, K3, K4, K5, K6, K11, K15, K16, K17
 
 **Checkpoint**: a default or named task runs end to end with sound; Done works from the screen and

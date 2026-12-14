@@ -27,18 +27,29 @@ function ControlButton({ label, text, onPress, primary }: ButtonProps) {
   );
 }
 
-/** Pause/resume, back, skip and stop for a running or paused session (User Story 2). */
-export function Controls({ status, controls }: { status: Status; controls: SessionControls }) {
+/** Pause/resume, optional back/skip, optional done, and stop for a running or paused session (User Story 2, R12). */
+export function Controls({
+  status,
+  controls,
+  onDone,
+  skipBack = true,
+}: {
+  status: Status;
+  controls: SessionControls;
+  onDone?: () => void;
+  skipBack?: boolean;
+}) {
   if (status !== 'running' && status !== 'paused') return null;
   return (
     <View style={styles.row}>
-      <ControlButton label="Back" text="⏮" onPress={() => controls.back()} />
+      {skipBack ? <ControlButton label="Back" text="⏮" onPress={() => controls.back()} /> : null}
       {status === 'running' ? (
         <ControlButton label="Pause" text="Pause" onPress={() => controls.pause()} primary />
       ) : (
         <ControlButton label="Resume" text="Resume" onPress={() => controls.resume()} primary />
       )}
-      <ControlButton label="Skip to next phase" text="⏭" onPress={() => controls.skip()} />
+      {skipBack ? <ControlButton label="Skip to next phase" text="⏭" onPress={() => controls.skip()} /> : null}
+      {onDone ? <ControlButton label="Done" text="Done" onPress={onDone} /> : null}
       <ControlButton label="Stop" text="Stop" onPress={() => controls.stop()} />
     </View>
   );
