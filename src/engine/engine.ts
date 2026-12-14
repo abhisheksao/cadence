@@ -288,15 +288,18 @@ export class Engine {
     while (this.pausedCursorSec <= pauseLimitSec) {
       const at = this.pausedAt + this.pausedCursorSec * 1_000;
       if (at > horizon) break;
-      if (at >= now - STALE_MS) {
+      // The limit second says why the session stops: deliver it now even after a long gap.
+      const isLimit = this.pausedCursorSec === pauseLimitSec;
+      if (at >= now - STALE_MS || isLimit) {
+        const due = at < now - STALE_MS ? now : at;
         this.hasPausedOffers = true;
         const cues = pausedCueFor({
           index: this.index,
           phase: this.phases[this.index],
           pausedSec: this.pausedCursorSec,
-          at,
+          at: due,
         });
-        this.deliver(cues, at, this.index, false);
+        this.deliver(cues, due, this.index, false);
       }
       this.pausedCursorSec += 1;
     }
@@ -354,13 +357,15 @@ export class Engine {
 
   private offer(index: number, sec: number, at: number, now: number, announce = false) {
     const isPhaseStart = announce || sec === 0;
+    const phase = this.phases[index];
+    // The last second of a capped untimed phase says why the session stops: never drop it.
+    const isLimit = phase.durationSec === null && phase.maxSec === sec;
     let due = at;
     if (at < now - STALE_MS) {
       // After a long gap, announce the phase we landed in (now) and drop everything else.
-      if (!(isPhaseStart && index === this.index)) return;
+      if (!((isPhaseStart && index === this.index) || isLimit)) return;
       due = now;
     }
-    const phase = this.phases[index];
     const cues = this.handler.cueFor({
       phase,
       index,

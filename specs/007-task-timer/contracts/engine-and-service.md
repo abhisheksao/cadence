@@ -10,10 +10,10 @@ unchanged except where a row below says otherwise. Decisions: [../research.md](.
 |---|---|---|
 | EX1 | `complete()` while running or paused: calls `onCancelPending`, adds the current phase's elapsed time (paused time excluded) to the total, delivers `handler.completion(now)` at `now`, and ends as `done` | R3 |
 | EX2 | `complete()` when idle, done or stopped does nothing | R3 |
-| EX3 | Untimed phase with `maxSec`: `cueFor` is offered for `sec` 0 … `maxSec` (not beyond); once `phaseStart + maxSec` s has passed the engine ends as `stopped`, delivers no completion cue, and does **not** call `onCancelPending` at that moment | R4 |
-| EX4 | Paused, definition has `pauseLimitSec` and handler has `pausedCueFor`: each tick offers every whole `pausedSec` ≥ 1 due before `now + 1 s`, once each, with `at = pausedAt + pausedSec × 1000`; a second more than 2 s late is dropped | R5 |
+| EX3 | Untimed phase with `maxSec`: `cueFor` is offered for `sec` 0 … `maxSec` (not beyond); once `phaseStart + maxSec` s has passed the engine ends as `stopped`, delivers no completion cue, and does **not** call `onCancelPending` at that moment. The `maxSec` second is never dropped as stale: after a gap it is offered due now | R4 |
+| EX4 | Paused, definition has `pauseLimitSec` and handler has `pausedCueFor`: each tick offers every whole `pausedSec` ≥ 1 due before `now + 1 s`, once each, with `at = pausedAt + pausedSec × 1000`; a second more than 2 s late is dropped, except the limit second (EX6) | R5 |
 | EX5 | `resume()` after paused offers calls `onCancelPending` first; a later pause starts again at `pausedSec` 1 | R5 |
-| EX6 | Paused until `pausedAt + pauseLimitSec` s: the limit second is offered (EX4), then the engine ends as `stopped` without calling `onCancelPending` at that moment | R4 |
+| EX6 | Paused until `pausedAt + pauseLimitSec` s: the limit second is offered (EX4; after a gap of more than 2 s it is offered due now, not dropped), then the engine ends as `stopped` without calling `onCancelPending` at that moment | R4 |
 | EX7 | Without `pauseLimitSec` or without `pausedCueFor`, nothing is offered while paused and there is no pause limit | R5 |
 | EX8 | `snapshot().pausedElapsedMs` is `now − pausedAt` while paused, else 0 | R9 |
 | EX9 | After `stop()`, `complete()` or a limit, `snapshot().phaseElapsedMs` is the time spent in the last phase and `totalElapsedMs` includes it. **Changes** the existing stopped snapshot (was `phaseElapsedMs: 0`); update the affected 001 tests in the same commit | R10 |
