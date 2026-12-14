@@ -18,6 +18,7 @@ function makeState(index: number, elapsedSec = 314): SessionState {
     phaseElapsedMs: 4_000,
     phaseRemainingMs: (phase.durationSec ?? 0) * 1_000 - 4_000,
     totalElapsedMs: elapsedSec * 1_000,
+    pausedElapsedMs: 0,
     title: definition.title,
     definition,
     backgroundWarning: false,

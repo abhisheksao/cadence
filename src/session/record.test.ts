@@ -26,6 +26,7 @@ const snapshot = (over: Partial<SessionSnapshot>): SessionSnapshot => ({
   phaseElapsedMs: 0,
   phaseRemainingMs: 60_000,
   totalElapsedMs: 0,
+  pausedElapsedMs: 0,
   ...over,
 });
 
@@ -62,9 +63,18 @@ describe('toRecord / parseRecord', () => {
     );
   });
 
-  it('stores the pause time for a paused session', () => {
-    const r = toRecord(definition, snapshot({ status: 'paused', index: 1, phaseElapsedMs: 30_000 }), T);
-    expect(r).toMatchObject({ status: 'paused', phaseStartAt: T - 30_000, pausedAt: T });
+  it('TR1: stores pausedAt = now - pausedElapsedMs and phaseStartAt = pausedAt - phaseElapsedMs when paused', () => {
+    const r = toRecord(
+      definition,
+      snapshot({ status: 'paused', index: 1, phaseElapsedMs: 30_000, pausedElapsedMs: 45_000 }),
+      T,
+    );
+    expect(r).toMatchObject({
+      status: 'paused',
+      pausedAt: T - 45_000,
+      phaseStartAt: T - 45_000 - 30_000,
+      writtenAt: T,
+    });
   });
 
   it('round-trips through JSON with optional elapsedAt/bootCount', () => {
@@ -145,11 +155,62 @@ describe('assessRecord (FR-024, FR-025)', () => {
     expect(assessRecord(r, T + 60 * MIN + 1)).toEqual({ kind: 'interrupted', reason: 'stale', title: 'Run', at: T });
   });
 
-  it('resumes a paused session paused, at the same elapsed time', () => {
+  it('TR2 & TR5: resumes a paused session paused, at the same elapsed time with pausedElapsedMs = now - pausedAt', () => {
     const r = record({ status: 'paused', index: 1, phaseStartAt: T - 40_000, pausedAt: T, writtenAt: T });
     expect(assessRecord(r, T + 10 * MIN)).toEqual({
       kind: 'resume',
-      assessment: { definition, index: 1, phaseElapsedMs: 40_000, paused: true },
+      assessment: { definition, index: 1, phaseElapsedMs: 40_000, paused: true, pausedElapsedMs: 10 * MIN },
+    });
+  });
+
+  it('TR3: paused record whose pauseLimitSec has passed returns interrupted finished', () => {
+    const limitedDef: SessionDefinition = { ...definition, pauseLimitSec: 7200 };
+    const pausedAt = T - 110 * MIN;
+    const r = record({
+      definition: limitedDef,
+      status: 'paused',
+      index: 1,
+      phaseStartAt: pausedAt - 40_000,
+      pausedAt,
+      writtenAt: T,
+    });
+
+    expect(assessRecord(r, T + 10 * MIN - 1)).toEqual({
+      kind: 'resume',
+      assessment: {
+        definition: limitedDef,
+        index: 1,
+        phaseElapsedMs: 40_000,
+        paused: true,
+        pausedElapsedMs: 120 * MIN - 1,
+      },
+    });
+    expect(assessRecord(r, T + 10 * MIN)).toEqual({
+      kind: 'interrupted',
+      reason: 'finished',
+      title: 'Run',
+      at: T,
+    });
+  });
+
+  it('TR4: running record walking into an untimed phase with maxSec past its limit returns interrupted finished', () => {
+    const limitedDef: SessionDefinition = {
+      ...definition,
+      phases: [
+        { kind: 'chunk', title: 'Chunk', durationSec: 60 },
+        { kind: 'overtime', title: 'Overtime', durationSec: null, maxSec: 300 },
+      ],
+    };
+    const r = record({ definition: limitedDef, index: 0, phaseStartAt: T, writtenAt: T + 330_000 });
+    expect(assessRecord(r, T + 359_999)).toMatchObject({
+      kind: 'resume',
+      assessment: { index: 1, phaseElapsedMs: 299_999, paused: false },
+    });
+    expect(assessRecord(r, T + 360_000)).toEqual({
+      kind: 'interrupted',
+      reason: 'finished',
+      title: 'Run',
+      at: T + 330_000,
     });
   });
 

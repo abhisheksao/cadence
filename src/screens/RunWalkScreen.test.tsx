@@ -47,6 +47,7 @@ function runWalkState(index: number, over: Partial<SessionState> = {}): SessionS
     phaseElapsedMs: 4_000,
     phaseRemainingMs: (phase.durationSec as number) * 1_000 - 4_000,
     totalElapsedMs: 314_000,
+    pausedElapsedMs: 0,
     title: definition.title,
     definition,
     backgroundWarning: false,

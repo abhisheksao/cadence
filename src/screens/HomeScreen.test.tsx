@@ -99,6 +99,7 @@ describe('Home screen (FR-019)', () => {
       phaseElapsedMs: 0,
       phaseRemainingMs: null,
       totalElapsedMs: 0,
+      pausedElapsedMs: 0,
       title: definition.title,
       definition,
       backgroundWarning: false,

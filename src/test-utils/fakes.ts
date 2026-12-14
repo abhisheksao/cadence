@@ -32,8 +32,10 @@ type BackgroundCall =
       notification: NotificationState;
       title: string;
       text: string;
+      action: 'skip' | 'done';
+      muted: boolean | null;
     }
-  | { kind: 'update'; notification: NotificationState; text: string }
+  | { kind: 'update'; notification: NotificationState; text: string; action: 'skip' | 'done'; muted: boolean | null }
   | { kind: 'heartbeat' }
   | { kind: 'stop' }
   | { kind: 'requestBatteryExemption' };
@@ -64,13 +66,21 @@ export class FakeBackgroundHost implements BackgroundHost {
       notification: info.notification,
       title: info.notification.title,
       text: info.notification.text,
+      action: info.notification.action,
+      muted: info.notification.muted,
     });
     this.keepAliveUntil = info.keepAliveUntil;
     return this.startResult;
   }
 
   update(notification: NotificationState) {
-    this.calls.push({ kind: 'update', notification, text: notification.text });
+    this.calls.push({
+      kind: 'update',
+      notification,
+      text: notification.text,
+      action: notification.action,
+      muted: notification.muted,
+    });
   }
 
   heartbeat() {

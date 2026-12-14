@@ -17,6 +17,7 @@ function makeState(index: number, elapsedSec = 10, status: SessionState['status'
     phaseElapsedMs: 1_000,
     phaseRemainingMs: (phase.durationSec ?? 0) * 1_000 - 1_000,
     totalElapsedMs: elapsedSec * 1_000,
+    pausedElapsedMs: 0,
     title: definition.title,
     definition,
     backgroundWarning: false,

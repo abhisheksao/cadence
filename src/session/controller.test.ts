@@ -362,7 +362,7 @@ describe('SessionController: recovery', () => {
     expect(writes[writes.length - 1]).toMatchObject({ status: 'paused', pausedAt: T0 + 10_500 });
   });
 
-  it('C4: refreshes the record every 60 s while running, not while paused', async () => {
+  it('CT4: refreshes the record every 60 s while running or paused', async () => {
     const { controller, scheduler, store } = setup();
     const writes = recordWrites(store);
     await controller.start(definition('Long', [600]));
@@ -374,8 +374,15 @@ describe('SessionController: recovery', () => {
 
     controller.pause();
     const paused = writes.length;
-    scheduler.advance(180_000);
-    expect(writes).toHaveLength(paused);
+    scheduler.advance(60_000);
+    expect(writes).toHaveLength(paused + 1);
+    expect(writes[writes.length - 1]).toMatchObject({
+      status: 'paused',
+      pausedAt: T0 + 120_000,
+      writtenAt: T0 + 180_000,
+    });
+    scheduler.advance(60_000);
+    expect(writes).toHaveLength(paused + 2);
   });
 
   it('C4: clears the record when the session is done or stopped', async () => {
@@ -497,6 +504,7 @@ function snapshotAt(index: number, phaseElapsedMs: number) {
     phaseElapsedMs,
     phaseRemainingMs: null,
     totalElapsedMs: 0,
+    pausedElapsedMs: 0,
   };
 }
 
@@ -546,6 +554,8 @@ describe('SessionController: US1 native service contract (NC1, NC5, NC7, NC8)', 
       text: 'Run 1',
       timer: { kind: 'countdown', remainingMs: 30_000 },
       paused: false,
+      action: 'skip',
+      muted: null,
     });
 
     controller.stop();
@@ -569,6 +579,8 @@ describe('SessionController: US1 native service contract (NC1, NC5, NC7, NC8)', 
       text: 'Paused · Run 1 · 0:25 left',
       timer: null,
       paused: true,
+      action: 'skip',
+      muted: null,
     });
   });
 
@@ -677,6 +689,8 @@ describe('SessionController: US2 notification controls (NC2, NC3, NC4, NC6)', ()
       text: 'Paused · Warmup · 0:25 left',
       timer: null,
       paused: true,
+      action: 'skip',
+      muted: null,
     });
 
     // Resume
@@ -687,6 +701,8 @@ describe('SessionController: US2 notification controls (NC2, NC3, NC4, NC6)', ()
       text: 'Warmup',
       timer: { kind: 'countdown', remainingMs: 25_000 },
       paused: false,
+      action: 'skip',
+      muted: null,
     });
 
     // Skip to untimed Stretch
@@ -697,6 +713,8 @@ describe('SessionController: US2 notification controls (NC2, NC3, NC4, NC6)', ()
       text: 'Stretch',
       timer: { kind: 'elapsed', elapsedMs: 0 },
       paused: false,
+      action: 'skip',
+      muted: null,
     });
 
     // Advance 12 s in untimed Stretch
@@ -709,6 +727,8 @@ describe('SessionController: US2 notification controls (NC2, NC3, NC4, NC6)', ()
       text: 'Paused · Stretch · 0:12',
       timer: null,
       paused: true,
+      action: 'skip',
+      muted: null,
     });
 
     // Back to start of Stretch
@@ -719,6 +739,8 @@ describe('SessionController: US2 notification controls (NC2, NC3, NC4, NC6)', ()
       text: 'Paused · Stretch · 0:00',
       timer: null,
       paused: true,
+      action: 'skip',
+      muted: null,
     });
 
     // Back to Warmup while paused
@@ -729,6 +751,8 @@ describe('SessionController: US2 notification controls (NC2, NC3, NC4, NC6)', ()
       text: 'Paused · Warmup · 0:30 left',
       timer: null,
       paused: true,
+      action: 'skip',
+      muted: null,
     });
   });
 
@@ -806,6 +830,271 @@ describe('SessionController: US2 notification controls (NC2, NC3, NC4, NC6)', ()
       background.emitAction('resume');
       background.emitAction('skip');
     }).not.toThrow();
+  });
+});
+
+describe('SessionController: task timer additions (CT1–CT8, TR6)', () => {
+  const setupTaskMode = () => {
+    const clock = new FakeClock(T0);
+    const scheduler = new FakeScheduler(clock);
+    const player = new FakeCuePlayer();
+    const background = new FakeBackgroundHost();
+    const store = new MemoryStore();
+    const modes = createModeRegistry();
+    modes.register({ id: 'test', route: '/sample', cueFor: () => testHandler });
+    modes.register({
+      id: 'task',
+      route: '/sample',
+      cueFor: () => ({
+        cueFor: (op) => [
+          op.isPhaseStart ? { type: 'say', text: op.phase.title } : { type: 'beep' },
+          { type: 'vibrate', pattern: [200] },
+        ],
+        completion: () => [{ type: 'chime' }, { type: 'vibrate', pattern: [800] }],
+        pausedCueFor: (op) =>
+          op.pausedSec === 5
+            ? [{ type: 'softBeep' }, { type: 'vibrate', pattern: [80] }]
+            : null,
+      }),
+    });
+    const controller = new SessionController({ clock, scheduler, player, background, store, modes });
+    return { clock, scheduler, player, background, store, controller };
+  };
+
+  it('CT1: complete() ends the session as done with completion cue and 4 s wind-down', async () => {
+    const { controller, scheduler, player, background, store } = setupTaskMode();
+    let released = false;
+    await controller.start({
+      modeId: 'task',
+      title: 'Task',
+      phases: [
+        { kind: 'chunk', title: 'Chunk 1', durationSec: 60 },
+        { kind: 'overtime', title: 'Task', durationSec: null, maxSec: 60 },
+      ],
+      settings: {},
+      keepScreenOn: false,
+      notificationAction: 'done',
+      muted: false,
+    });
+    void background.keepAliveUntil?.then(() => {
+      released = true;
+    });
+    scheduler.advance(5_000);
+    const silencedBefore = player.silenced;
+
+    controller.complete();
+
+    expect(player.silenced).toBe(silencedBefore + 1);
+    expect(controller.getState()).toMatchObject({ status: 'done', phaseElapsedMs: 5_000, totalElapsedMs: 5_000 });
+    expect(player.played.some((p) => p.cue.type === 'chime')).toBe(true);
+    expect(store.getSync(RECORD_KEY)).toBeNull();
+
+    scheduler.advance(3_900);
+    await Promise.resolve();
+    expect(background.callsOf('stop')).toHaveLength(0);
+    expect(released).toBe(false);
+
+    scheduler.advance(100);
+    await Promise.resolve();
+    expect(background.callsOf('stop')).toHaveLength(1);
+    expect(released).toBe(true);
+  });
+
+  it('CT2: notification action done calls complete(); skip still calls skip()', async () => {
+    const { controller, scheduler, background } = setupTaskMode();
+    await controller.start({
+      modeId: 'task',
+      title: 'Task',
+      phases: [
+        { kind: 'chunk', title: 'Chunk 1', durationSec: 60 },
+        { kind: 'chunk', title: 'Chunk 2', durationSec: 60 },
+      ],
+      settings: {},
+      keepScreenOn: false,
+      notificationAction: 'done',
+      muted: false,
+    });
+    scheduler.advance(2_000);
+
+    background.emitAction('done');
+    expect(controller.getState()?.status).toBe('done');
+
+    await controller.start({
+      modeId: 'task',
+      title: 'Task 2',
+      phases: [
+        { kind: 'chunk', title: 'Chunk 1', durationSec: 60 },
+        { kind: 'chunk', title: 'Chunk 2', durationSec: 60 },
+      ],
+      settings: {},
+      keepScreenOn: false,
+    });
+    background.emitAction('skip');
+    expect(controller.getState()).toMatchObject({ status: 'running', index: 1 });
+  });
+
+  it('CT3: engine-initiated stopped (maxSec limit) clears record and keeps service 4 s before stopping', async () => {
+    const { controller, scheduler, background, store } = setupTaskMode();
+    let released = false;
+    await controller.start({
+      modeId: 'task',
+      title: 'Task',
+      phases: [{ kind: 'overtime', title: 'Task', durationSec: null, maxSec: 5 }],
+      settings: {},
+      keepScreenOn: false,
+    });
+    void background.keepAliveUntil?.then(() => {
+      released = true;
+    });
+
+    scheduler.advance(4_900);
+    expect(controller.getState()?.status).toBe('running');
+    expect(store.getSync(RECORD_KEY)).not.toBeNull();
+
+    scheduler.advance(100); // maxSec = 5 reached
+    expect(controller.getState()?.status).toBe('stopped');
+    expect(store.getSync(RECORD_KEY)).toBeNull();
+    expect(background.callsOf('stop')).toHaveLength(0);
+    expect(released).toBe(false);
+
+    scheduler.advance(3_900);
+    await Promise.resolve();
+    expect(background.callsOf('stop')).toHaveLength(0);
+
+    scheduler.advance(100);
+    await Promise.resolve();
+    expect(background.callsOf('stop')).toHaveLength(1);
+    expect(released).toBe(true);
+  });
+
+  it('CT5: notification state passed to background.start and update carries action and muted', async () => {
+    const { controller, background } = setupTaskMode();
+    await controller.start({
+      modeId: 'task',
+      title: 'Write report',
+      phases: [{ kind: 'chunk', title: 'Write report', durationSec: 60 }],
+      settings: {},
+      keepScreenOn: false,
+      notificationAction: 'done',
+      muted: true,
+    });
+
+    expect(background.callsOf('start')[0].notification).toMatchObject({
+      action: 'done',
+      muted: true,
+    });
+
+    controller.pause();
+    expect(background.callsOf('update')[0].notification).toMatchObject({
+      action: 'done',
+      muted: true,
+    });
+  });
+
+  it('CT6: setMuted updates definition, silences player, notifies subscribers, updates notification and saves record; no-op without muted', async () => {
+    const { controller, background, player, store } = setupTaskMode();
+    const seenMuted: (boolean | undefined)[] = [];
+    controller.subscribe((s) => seenMuted.push(s?.definition.muted));
+
+    await controller.start({
+      modeId: 'task',
+      title: 'Write report',
+      phases: [{ kind: 'chunk', title: 'Write report', durationSec: 60 }],
+      settings: {},
+      keepScreenOn: false,
+      notificationAction: 'done',
+      muted: false,
+    });
+    const silencedBefore = player.silenced;
+
+    controller.setMuted(true);
+
+    expect(player.silenced).toBe(silencedBefore + 1);
+    expect(controller.getState()?.definition.muted).toBe(true);
+    expect(seenMuted[seenMuted.length - 1]).toBe(true);
+    expect(background.callsOf('update').at(-1)?.notification).toMatchObject({
+      action: 'done',
+      muted: true,
+    });
+    expect(parseRecord(store.getSync(RECORD_KEY))?.definition.muted).toBe(true);
+
+    // No-op on a session without `muted`
+    await controller.start(definition('Run', [30]));
+    const updatesBefore = background.callsOf('update').length;
+    const silencedNoop = player.silenced;
+    controller.setMuted(true);
+    expect(player.silenced).toBe(silencedNoop);
+    expect(background.callsOf('update')).toHaveLength(updatesBefore);
+    expect(controller.getState()?.definition.muted).toBeUndefined();
+
+    // No-op when no session is active
+    controller.stop();
+    expect(() => controller.setMuted(false)).not.toThrow();
+  });
+
+  it('CT7: routes only vibrate cues when muted=true, and drops vibrate cues when muted is false or absent', async () => {
+    const { controller, scheduler, player } = setupTaskMode();
+    await controller.start({
+      modeId: 'task',
+      title: 'Write report',
+      phases: [{ kind: 'chunk', title: 'Write report', durationSec: 60 }],
+      settings: {},
+      keepScreenOn: false,
+      muted: true,
+    });
+    scheduler.advance(2_000);
+    expect(player.played.length).toBeGreaterThan(0);
+    expect(player.played.every((p) => p.cue.type === 'vibrate')).toBe(true);
+
+    player.played.length = 0;
+    controller.setMuted(false);
+    scheduler.advance(2_000);
+    expect(player.played.length).toBeGreaterThan(0);
+    expect(player.played.some((p) => p.cue.type === 'vibrate')).toBe(false);
+    expect(player.played.some((p) => p.cue.type === 'beep')).toBe(true);
+  });
+
+  it('CT8: notification actions mute and unmute call setMuted(true) and setMuted(false)', async () => {
+    const { controller, background } = setupTaskMode();
+    await controller.start({
+      modeId: 'task',
+      title: 'Write report',
+      phases: [{ kind: 'chunk', title: 'Write report', durationSec: 60 }],
+      settings: {},
+      keepScreenOn: false,
+      muted: false,
+    });
+
+    background.emitAction('mute');
+    expect(controller.getState()?.definition.muted).toBe(true);
+
+    background.emitAction('unmute');
+    expect(controller.getState()?.definition.muted).toBe(false);
+  });
+
+  it('TR6: a record saved after setMuted resumes with the same muted state', async () => {
+    const { controller, clock, scheduler } = setupTaskMode();
+    await controller.start({
+      modeId: 'task',
+      title: 'Write report',
+      phases: [{ kind: 'chunk', title: 'Write report', durationSec: 120 }],
+      settings: {},
+      keepScreenOn: false,
+      notificationAction: 'done',
+      muted: false,
+    });
+    scheduler.advance(5_000);
+    controller.setMuted(true);
+
+    // Simulate process death by replacing controller with a fresh one over the same store? Or inspect checkForInterrupted
+    clock.advance(10_000);
+    const recovery = controller.checkForInterrupted();
+    expect(recovery.kind).toBe('resume');
+    if (recovery.kind === 'resume') {
+      expect(recovery.assessment.definition.muted).toBe(true);
+      await controller.resumeInterrupted(recovery.assessment);
+      expect(controller.getState()?.definition.muted).toBe(true);
+    }
   });
 });
 

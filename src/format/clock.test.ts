@@ -1,4 +1,4 @@
-import { formatClock, formatTimeOfDay, spokenDuration } from './clock';
+import { formatClock, formatTimeOfDay, spokenDuration, spokenHoursMinutes } from './clock';
 
 describe('formatClock', () => {
   it.each([
@@ -37,5 +37,19 @@ describe('spokenDuration', () => {
     [3_661, '1 hour 1 minute 1 second'],
   ])('reads %i s as "%s"', (seconds, text) => {
     expect(spokenDuration(seconds)).toBe(text);
+  });
+});
+
+describe('spokenHoursMinutes (R7)', () => {
+  it.each([
+    [7200, '2 hours'],
+    [5400, '1 hour 30 minutes'],
+    [2700, '45 minutes'],
+    [3660, '1 hour 1 minute'],
+    [1029, '17 minutes'],
+    [60, '1 minute'],
+    [20, '1 minute'],
+  ])('reads %i s as "%s"', (seconds, text) => {
+    expect(spokenHoursMinutes(seconds)).toBe(text);
   });
 });

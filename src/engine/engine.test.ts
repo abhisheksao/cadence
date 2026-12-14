@@ -534,3 +534,152 @@ describe('Engine: phaseStart on onCue (T005)', () => {
   });
 });
 
+describe('Engine: complete, maxSec, pausedElapsedMs, and end snapshots (EX1–EX3, EX8, EX9)', () => {
+  it('EX1: complete() while running cancels pending, adds elapsed to total, delivers completion(now), and ends as done', () => {
+    const { engine, scheduler, clock, events, completions } = setupWithEvents([timed('A', 10), timed('B', 20)]);
+    engine.start();
+    scheduler.advance(10_000 + 4_500); // 4.5 s into B
+    events.length = 0;
+
+    engine.complete();
+
+    expect(events[0]).toBe('cancel');
+    expect(events).toContain('status:done');
+    expect(completions).toEqual([clock.now()]);
+    expect(engine.snapshot()).toMatchObject({
+      status: 'done',
+      index: 1,
+      phaseElapsedMs: 4_500,
+      totalElapsedMs: 14_500,
+      pausedElapsedMs: 0,
+    });
+  });
+
+  it('EX1: complete() while paused excludes paused time from phase and total elapsed', () => {
+    const { engine, scheduler, clock, events, completions } = setupWithEvents([timed('A', 10), untimed('Overtime')]);
+    engine.start();
+    scheduler.advance(10_000 + 3_200); // 3.2 s into overtime
+    engine.pause();
+    scheduler.advance(15_000); // paused for 15 s
+    events.length = 0;
+
+    engine.complete();
+
+    expect(events[0]).toBe('cancel');
+    expect(events).toContain('status:done');
+    expect(completions).toEqual([clock.now()]);
+    expect(engine.snapshot()).toMatchObject({
+      status: 'done',
+      index: 1,
+      phaseElapsedMs: 3_200,
+      totalElapsedMs: 13_200,
+      pausedElapsedMs: 0,
+    });
+  });
+
+  it('EX2: complete() when idle, done or stopped does nothing', () => {
+    const { engine: idleEngine, events: idleEvents, completions: idleCompletions } = setupWithEvents([timed('A', 5)]);
+    idleEngine.complete();
+    expect(idleEngine.snapshot().status).toBe('idle');
+    expect(idleEvents).toEqual([]);
+    expect(idleCompletions).toEqual([]);
+
+    const { engine: doneEngine, scheduler: doneSched, events: doneEvents, completions: doneCompletions } =
+      setupWithEvents([timed('A', 2)]);
+    doneEngine.start();
+    doneSched.advance(3_000);
+    doneEvents.length = 0;
+    doneCompletions.length = 0;
+    doneEngine.complete();
+    expect(doneEngine.snapshot().status).toBe('done');
+    expect(doneEvents).toEqual([]);
+    expect(doneCompletions).toEqual([]);
+
+    const { engine: stoppedEngine, scheduler: stopSched, events: stopEvents, completions: stopCompletions } =
+      setupWithEvents([timed('A', 5)]);
+    stoppedEngine.start();
+    stopSched.advance(1_000);
+    stoppedEngine.stop();
+    stopEvents.length = 0;
+    stopCompletions.length = 0;
+    stoppedEngine.complete();
+    expect(stoppedEngine.snapshot().status).toBe('stopped');
+    expect(stopEvents).toEqual([]);
+    expect(stopCompletions).toEqual([]);
+  });
+
+  it('EX3: untimed phase with maxSec offers sec 0..maxSec, then stops without onCancelPending or completion cue', () => {
+    const overtime = { kind: 'overtime', title: 'Task', durationSec: null, maxSec: 5 } as Phase;
+    const { engine, scheduler, ops, events, completions } = setupWithEvents([timed('Chunk', 2), overtime]);
+    engine.start();
+
+    scheduler.advance(2_000 + 4_900); // 4.9 s into overtime; sec 5 is inside 1 s look-ahead
+    expect(engine.snapshot().status).toBe('running');
+    expect(ops.filter((op) => op.index === 1).map((op) => op.sec)).toEqual([0, 1, 2, 3, 4, 5]);
+
+    events.length = 0;
+    scheduler.advance(100); // now = phaseStart + 5_000
+    expect(engine.snapshot()).toMatchObject({
+      status: 'stopped',
+      index: 1,
+      phaseElapsedMs: 5_000,
+      totalElapsedMs: 7_000,
+    });
+    expect(ops.filter((op) => op.index === 1 && op.sec > 5)).toHaveLength(0);
+    expect(events).not.toContain('cancel');
+    expect(events).toContain('status:stopped');
+    expect(completions).toEqual([]);
+  });
+
+  it('EX8: snapshot().pausedElapsedMs is now - pausedAt while paused, else 0', () => {
+    const { engine, scheduler } = setupWithEvents([timed('A', 30)]);
+    expect(engine.snapshot().pausedElapsedMs).toBe(0);
+
+    engine.start();
+    scheduler.advance(2_000);
+    expect(engine.snapshot().pausedElapsedMs).toBe(0);
+
+    engine.pause();
+    expect(engine.snapshot().pausedElapsedMs).toBe(0);
+    scheduler.advance(3_500);
+    expect(engine.snapshot().pausedElapsedMs).toBe(3_500);
+
+    engine.resume();
+    expect(engine.snapshot().pausedElapsedMs).toBe(0);
+
+    engine.stop();
+    expect(engine.snapshot().pausedElapsedMs).toBe(0);
+  });
+
+  it('EX9: after stop() the snapshot keeps the last phase elapsed time and includes it in totalElapsedMs', () => {
+    const { engine, scheduler } = setupWithEvents([timed('A', 10), timed('B', 10)]);
+    engine.start();
+    scheduler.advance(10_000 + 3_700);
+    engine.stop();
+
+    expect(engine.snapshot()).toMatchObject({
+      status: 'stopped',
+      index: 1,
+      phaseElapsedMs: 3_700,
+      totalElapsedMs: 13_700,
+      pausedElapsedMs: 0,
+    });
+
+    const { engine: pausedEngine, scheduler: pausedSched } = setupWithEvents([timed('A', 10), timed('B', 10)]);
+    pausedEngine.start();
+    pausedSched.advance(10_000 + 2_400);
+    pausedEngine.pause();
+    pausedSched.advance(9_000);
+    pausedEngine.stop();
+
+    expect(pausedEngine.snapshot()).toMatchObject({
+      status: 'stopped',
+      index: 1,
+      phaseElapsedMs: 2_400,
+      totalElapsedMs: 12_400,
+      pausedElapsedMs: 0,
+    });
+  });
+});
+
+

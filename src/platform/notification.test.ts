@@ -47,6 +47,7 @@ describe('notificationState (NS1–NS5)', () => {
       phaseElapsedMs: 5_000,
       phaseRemainingMs: 25_000,
       totalElapsedMs: 5_000,
+      pausedElapsedMs: 0,
     };
 
     expect(notificationState(definition, snapshot)).toEqual({
@@ -54,6 +55,8 @@ describe('notificationState (NS1–NS5)', () => {
       text: 'Pushups',
       timer: { kind: 'countdown', remainingMs: 25_000 },
       paused: false,
+      action: 'skip',
+      muted: null,
     });
   });
 
@@ -65,6 +68,7 @@ describe('notificationState (NS1–NS5)', () => {
       phaseElapsedMs: 0,
       phaseRemainingMs: 30_000,
       totalElapsedMs: 0,
+      pausedElapsedMs: 0,
     };
 
     expect(notificationState(definition, snapshot)).toEqual({
@@ -72,6 +76,8 @@ describe('notificationState (NS1–NS5)', () => {
       text: 'Set 1: Pushups',
       timer: { kind: 'countdown', remainingMs: 30_000 },
       paused: false,
+      action: 'skip',
+      muted: null,
     });
   });
 
@@ -83,6 +89,7 @@ describe('notificationState (NS1–NS5)', () => {
       phaseElapsedMs: 35_000,
       phaseRemainingMs: -5_000,
       totalElapsedMs: 35_000,
+      pausedElapsedMs: 0,
     };
 
     expect(notificationState(definition, snapshot)).toEqual({
@@ -90,6 +97,8 @@ describe('notificationState (NS1–NS5)', () => {
       text: 'Pushups',
       timer: { kind: 'countdown', remainingMs: 0 },
       paused: false,
+      action: 'skip',
+      muted: null,
     });
   });
 
@@ -101,6 +110,7 @@ describe('notificationState (NS1–NS5)', () => {
       phaseElapsedMs: 12_345,
       phaseRemainingMs: null,
       totalElapsedMs: 42_345,
+      pausedElapsedMs: 0,
     };
 
     expect(notificationState(definition, snapshot)).toEqual({
@@ -108,6 +118,8 @@ describe('notificationState (NS1–NS5)', () => {
       text: 'Plank',
       timer: { kind: 'elapsed', elapsedMs: 12_345 },
       paused: false,
+      action: 'skip',
+      muted: null,
     });
   });
 
@@ -119,6 +131,7 @@ describe('notificationState (NS1–NS5)', () => {
       phaseElapsedMs: -1_000,
       phaseRemainingMs: null,
       totalElapsedMs: 0,
+      pausedElapsedMs: 0,
     };
 
     expect(notificationState(definition, snapshot)).toEqual({
@@ -126,6 +139,8 @@ describe('notificationState (NS1–NS5)', () => {
       text: 'Plank',
       timer: { kind: 'elapsed', elapsedMs: 0 },
       paused: false,
+      action: 'skip',
+      muted: null,
     });
   });
 
@@ -137,6 +152,7 @@ describe('notificationState (NS1–NS5)', () => {
       phaseElapsedMs: 15_000,
       phaseRemainingMs: 45_000,
       totalElapsedMs: 15_000,
+      pausedElapsedMs: 0,
     };
 
     expect(notificationState(definition, snapshot)).toEqual({
@@ -144,6 +160,8 @@ describe('notificationState (NS1–NS5)', () => {
       text: 'Paused · Pushups · 0:45 left',
       timer: null,
       paused: true,
+      action: 'skip',
+      muted: null,
     });
   });
 
@@ -155,6 +173,7 @@ describe('notificationState (NS1–NS5)', () => {
       phaseElapsedMs: 15_000,
       phaseRemainingMs: 45_000,
       totalElapsedMs: 15_000,
+      pausedElapsedMs: 0,
     };
 
     expect(notificationState(definition, snapshot)).toEqual({
@@ -162,6 +181,8 @@ describe('notificationState (NS1–NS5)', () => {
       text: 'Paused · Set 1: Pushups · 0:45 left',
       timer: null,
       paused: true,
+      action: 'skip',
+      muted: null,
     });
   });
 
@@ -173,6 +194,7 @@ describe('notificationState (NS1–NS5)', () => {
       phaseElapsedMs: 75_000,
       phaseRemainingMs: null,
       totalElapsedMs: 135_000,
+      pausedElapsedMs: 0,
     };
 
     expect(notificationState(definition, snapshot)).toEqual({
@@ -180,6 +202,8 @@ describe('notificationState (NS1–NS5)', () => {
       text: 'Paused · Plank · 1:15',
       timer: null,
       paused: true,
+      action: 'skip',
+      muted: null,
     });
   });
 
@@ -191,11 +215,39 @@ describe('notificationState (NS1–NS5)', () => {
       phaseElapsedMs: 0,
       phaseRemainingMs: 30_000,
       totalElapsedMs: 0,
+      pausedElapsedMs: 0,
     };
 
     expect(notificationState(definition, base)).toBeNull();
     expect(notificationState(definition, { ...base, status: 'done' })).toBeNull();
     expect(notificationState(definition, { ...base, status: 'stopped' })).toBeNull();
     expect(notificationState(definition, { ...base, status: 'running', phase: undefined })).toBeNull();
+  });
+
+  it('TN1 & TN5: includes action from notificationAction (default skip) and muted (default null)', () => {
+    const snap: SessionSnapshot = {
+      status: 'running',
+      index: 0,
+      phase: { kind: 'chunk', title: 'Write report', subtitle: 'Chunk 1 of 2', durationSec: 1800 },
+      phaseElapsedMs: 0,
+      phaseRemainingMs: 1_800_000,
+      totalElapsedMs: 0,
+      pausedElapsedMs: 0,
+    };
+    const taskDef: SessionDefinition = {
+      ...makeDefinition('Write report'),
+      notificationAction: 'done',
+      muted: false,
+    };
+    expect(notificationState(taskDef, snap)).toEqual({
+      title: 'Write report',
+      text: 'Chunk 1 of 2: Write report',
+      timer: { kind: 'countdown', remainingMs: 1_800_000 },
+      paused: false,
+      action: 'done',
+      muted: false,
+    });
+    expect(notificationState({ ...taskDef, muted: true }, snap)?.muted).toBe(true);
+    expect(notificationState(makeDefinition('Other'), snap)).toMatchObject({ action: 'skip', muted: null });
   });
 });

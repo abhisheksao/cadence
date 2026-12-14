@@ -12,6 +12,7 @@ const timed: SessionState = {
   phaseElapsedMs: 4_200,
   phaseRemainingMs: 15_800,
   totalElapsedMs: 30_000,
+  pausedElapsedMs: 0,
   backgroundWarning: false,
   definition: {
     modeId: 'sample',

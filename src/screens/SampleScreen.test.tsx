@@ -36,6 +36,7 @@ const running: SessionState = {
   phaseElapsedMs: 4_000,
   phaseRemainingMs: 16_000,
   totalElapsedMs: 30_000,
+  pausedElapsedMs: 0,
   backgroundWarning: false,
   definition: sampleDefinition(),
 };

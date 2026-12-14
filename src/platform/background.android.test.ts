@@ -64,6 +64,8 @@ describe('Android background host: service (US1)', () => {
         text: 'Pushups',
         timer: { kind: 'countdown', remainingMs: 30_000 },
         paused: false,
+        action: 'skip',
+        muted: null,
       },
       keepAliveUntil,
     });
@@ -77,6 +79,8 @@ describe('Android background host: service (US1)', () => {
       text: 'Pushups',
       timer: { kind: 'countdown', remainingMs: 30_000 },
       paused: false,
+      action: 'skip',
+      muted: null,
     });
   });
 
@@ -92,6 +96,8 @@ describe('Android background host: service (US1)', () => {
         text: 'Pushups',
         timer: null,
         paused: false,
+        action: 'skip',
+        muted: null,
       },
       keepAliveUntil: Promise.resolve(),
     });
@@ -107,6 +113,8 @@ describe('Android background host: service (US1)', () => {
       text: 'Paused · Pushups · 0:25 left',
       timer: null,
       paused: true,
+      action: 'skip' as const,
+      muted: null,
     };
     backgroundHost.update(notification);
     expect(mockModule.updateNotification).toHaveBeenCalledWith(notification);
@@ -167,6 +175,8 @@ describe('Android background host: service (US1)', () => {
         text: 'Pushups',
         timer: null,
         paused: false,
+        action: 'skip',
+        muted: null,
       },
       keepAliveUntil,
     });
@@ -175,6 +185,48 @@ describe('Android background host: service (US1)', () => {
     const taskPromise = task({});
     resolveKeepAlive();
     await expect(taskPromise).resolves.toBeUndefined();
+  });
+
+  it('TN3: startService/updateNotification pass action and muted, and onAction forwards done, mute, unmute', async () => {
+    await backgroundHost.start({
+      sessionId: 'sess-task',
+      route: '/task-timer',
+      notification: {
+        title: 'Write report',
+        text: 'Chunk 1 of 2: Write report',
+        timer: { kind: 'countdown', remainingMs: 1_800_000 },
+        paused: false,
+        action: 'done',
+        muted: false,
+      },
+      keepAliveUntil: Promise.resolve(),
+    });
+    expect(mockModule.startService).toHaveBeenCalledWith(
+      expect.objectContaining({ action: 'done', muted: false }),
+    );
+
+    const updated = {
+      title: 'Write report',
+      text: 'Chunk 1 of 2: Write report',
+      timer: { kind: 'countdown' as const, remainingMs: 1_800_000 },
+      paused: false,
+      action: 'done' as const,
+      muted: true,
+    };
+    backgroundHost.update(updated);
+    expect(mockModule.updateNotification).toHaveBeenCalledWith(updated);
+
+    const received: string[] = [];
+    const unsub = backgroundHost.onAction((a) => received.push(a));
+    const listener = mockModule.addListener.mock.calls.find(([ev]) => ev === 'onAction')?.[1] as (e: {
+      sessionId: string;
+      action: string;
+    }) => void;
+    listener({ sessionId: 'sess-task', action: 'done' });
+    listener({ sessionId: 'sess-task', action: 'mute' });
+    listener({ sessionId: 'sess-task', action: 'unmute' });
+    expect(received).toEqual(['done', 'mute', 'unmute']);
+    unsub();
   });
 });
 

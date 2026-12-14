@@ -43,6 +43,7 @@ jest.mock('expo-speech', () => ({
 const speech = jest.mocked(Speech);
 /** Players are created in init() in this order. */
 const BEEP = 0;
+const SOFT_BEEP = 2;
 
 describe('cue player: scheduling', () => {
   let log: jest.Mock;
@@ -288,7 +289,76 @@ describe('cue player: focus and ducking (CP2–CP8)', () => {
       shouldPlayInBackground: true,
       playsInSilentMode: true,
     });
-    // Exactly 3 sound players created (beep, beepLast, chime), NO silent clip!
-    expect(mockPlayers).toHaveLength(3);
+    // Exactly 4 sound players created (beep, beepLast, softBeep, chime), NO silent clip!
+    expect(mockPlayers).toHaveLength(4);
+  });
+});
+
+describe('cue player: softBeep and vibrate (AU1, AU3)', () => {
+  let log: jest.Mock;
+  let focus: FakeAudioFocus;
+  let vibratePattern: jest.Mock;
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+    jest.setSystemTime(10_000);
+    jest.clearAllMocks();
+    mockPlayers.length = 0;
+    log = jest.fn();
+    focus = new FakeAudioFocus();
+    vibratePattern = jest.fn();
+  });
+
+  afterEach(() => jest.useRealTimers());
+
+  it('AU1: softBeep plays its own sound with focus, ducking and timing log like beep', async () => {
+    const player = createCuePlayer({ log, focus, vibratePattern });
+    await player.init();
+
+    player.play({ type: 'softBeep' }, 11_000, 1);
+
+    jest.advanceTimersByTime(879);
+    expect(mockPlayers[SOFT_BEEP].play).not.toHaveBeenCalled();
+
+    jest.advanceTimersByTime(1);
+    expect(focus.requestCalls).toBe(1);
+    expect(mockPlayers[SOFT_BEEP].seekTo).toHaveBeenCalledWith(0);
+    expect(mockPlayers[SOFT_BEEP].play).toHaveBeenCalledTimes(1);
+    expect(mockPlayers[BEEP].play).not.toHaveBeenCalled();
+
+    jest.advanceTimersByTime(15);
+    mockPlayers[SOFT_BEEP].emit({ playing: true });
+    expect(log).toHaveBeenCalledWith('CADENCE_CUE v=1 type=softBeep planned=11000 actual=10895 err=-105 phase=1');
+
+    jest.advanceTimersByTime(1_000);
+    expect(focus.abandonCalls).toBe(1);
+  });
+
+  it('AU3: vibrate cue calls vibratePattern at its due time, never requests focus, and logs vibrate', async () => {
+    const player = createCuePlayer({ log, focus, vibratePattern });
+    await player.init();
+
+    player.play({ type: 'vibrate', pattern: [200, 150, 200] }, 11_000, 2);
+
+    jest.advanceTimersByTime(999);
+    expect(vibratePattern).not.toHaveBeenCalled();
+
+    jest.advanceTimersByTime(1);
+    expect(vibratePattern).toHaveBeenCalledTimes(1);
+    expect(vibratePattern).toHaveBeenCalledWith([200, 150, 200]);
+    expect(focus.requestCalls).toBe(0);
+    expect(focus.abandonCalls).toBe(0);
+    expect(log).toHaveBeenCalledWith('CADENCE_CUE v=1 type=vibrate planned=11000 actual=11000 err=0 phase=2');
+  });
+
+  it('AU3: silence() cancels pending scheduled vibrate cues', async () => {
+    const player = createCuePlayer({ log, focus, vibratePattern });
+    await player.init();
+
+    player.play({ type: 'vibrate', pattern: [800] }, 11_000, 0);
+    player.silence();
+    jest.advanceTimersByTime(2_000);
+
+    expect(vibratePattern).not.toHaveBeenCalled();
   });
 });

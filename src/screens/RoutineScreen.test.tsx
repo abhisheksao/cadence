@@ -46,6 +46,7 @@ function routineState(index: number, over: Partial<SessionState> = {}): SessionS
     phaseElapsedMs: 4_000,
     phaseRemainingMs: phase.durationSec === null ? null : phase.durationSec * 1_000 - 4_000,
     totalElapsedMs: 0,
+    pausedElapsedMs: 0,
     title: definition.title,
     definition,
     backgroundWarning: false,

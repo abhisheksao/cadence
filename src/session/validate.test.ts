@@ -48,4 +48,48 @@ describe('validateDefinition', () => {
   it('reports every problem at once', () => {
     expect(validateDefinition({ ...valid(), title: '', phases: [], modeId: 'nope' }, known)).toHaveLength(3);
   });
+
+  describe('EX11: maxSec, pauseLimitSec, notificationAction, muted', () => {
+    it('accepts valid optional fields', () => {
+      const def: SessionDefinition = {
+        ...valid(),
+        phases: [
+          { kind: 'chunk', title: 'Chunk 1', durationSec: 300 },
+          { kind: 'overtime', title: 'Task', durationSec: null, maxSec: 7200 },
+        ],
+        pauseLimitSec: 7200,
+        notificationAction: 'done',
+        muted: false,
+      };
+      expect(validateDefinition(def, known)).toEqual([]);
+    });
+
+    it('rejects maxSec on a timed phase', () => {
+      const def = valid();
+      def.phases[0] = { ...def.phases[0], maxSec: 60 };
+      expect(validateDefinition(def, known).length).toBeGreaterThan(0);
+    });
+
+    it.each([0, -1, 1.5, Number.NaN])('rejects invalid maxSec %p on an untimed phase', (maxSec) => {
+      const def = valid();
+      def.phases[1] = { ...def.phases[1], maxSec };
+      expect(validateDefinition(def, known).length).toBeGreaterThan(0);
+    });
+
+    it.each([0, -1, 1.5, Number.NaN])('rejects invalid pauseLimitSec %p', (pauseLimitSec) => {
+      expect(validateDefinition({ ...valid(), pauseLimitSec }, known).length).toBeGreaterThan(0);
+    });
+
+    it('rejects invalid notificationAction', () => {
+      expect(
+        validateDefinition({ ...valid(), notificationAction: 'stop' as unknown as 'skip' }, known).length,
+      ).toBeGreaterThan(0);
+    });
+
+    it('rejects non-boolean muted when present', () => {
+      expect(
+        validateDefinition({ ...valid(), muted: 'yes' as unknown as boolean }, known).length,
+      ).toBeGreaterThan(0);
+    });
+  });
 });
