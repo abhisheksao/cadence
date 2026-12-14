@@ -38,6 +38,19 @@ hours rather than minutes, and the reminders are sparse.
 - Q: What happens when the time is up? → A: The app says the time is up and keeps running in
   overtime, counting up and reminding at the same interval, until the user taps Done.
 
+### Session 2026-12-14 (clarify)
+
+- Q: Should the task timer keep Skip and Back? → A: No. The task timer shows Pause/Resume, Done,
+  and Stop; the notification shows Pause/Resume and Done in place of Skip.
+- Q: When are two recent tasks the same? → A: Only when every value matches (name, total, split,
+  warning option); the same name can appear more than once with different settings.
+- Q: What does the chunk-end reminder say? → A: "<elapsed> done. <remaining> left." (no chunk
+  number, no task name).
+- Q: How long can overtime run? → A: 2 hours, fixed; then the task stops by itself. Also: the name
+  field starts as "Task", which the user can overwrite.
+- Q: Should the app remind the user while a task is paused? → A: Yes, every 5 minutes paused: a
+  soft beep and "<name> is paused." ("Task is paused." with the default name).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Get reminded through a timed task (Priority: P1)
@@ -152,13 +165,13 @@ chunk, in overtime, while paused, and after Done or Stop.
 **Acceptance Scenarios**:
 
 1. **Given** a running task, **Then** the screen shows the task name, the time left in the task in
-   large text, "Chunk N of M", the time to the next reminder, the elapsed time, Done, and the spec
-   001 controls.
+   large text, "Chunk N of M", the time to the next reminder, the elapsed time, and the controls
+   Pause/Resume, Done, and Stop.
 2. **Given** a task in overtime, **Then** the screen shows "Overtime" and the time over, counting
    up, in large text, in a colour distinct from the chunks, plus the elapsed time and Done.
 3. **Given** a running task, **Then** the notification reads "Chunk N of M: <task name>" with a
    countdown to the end of the chunk; in overtime it reads "Overtime: <task name>" with the time
-   over counting up; "Paused · " is in front while paused.
+   over counting up; "Paused · " is in front while paused. Its buttons are Pause/Resume and Done.
 4. **Given** the task was ended with Done or Stop, **Then** the screen says "Done" or "Stopped"
    with the elapsed time (and the time over, if any) and offers Start again, and the settings can
    be changed again.
@@ -179,11 +192,12 @@ chunk, in overtime, while paused, and after Done or Stop.
 - **Done before the time is up**: allowed at any time; the task ends as done, with the elapsed
   time shown.
 - **Pause**: pausing stops the clock; the next reminder, the time-up, and overtime all move later
-  by the paused time. Reminders count working time, not wall-clock time since Start.
-- **Skip and back**: work as in spec 001. Skip ends the current chunk early and gives the reminder
-  for the next one; the task becomes shorter by the time skipped. Skip in the last chunk goes to
-  overtime. Back restarts the current chunk (or goes to the previous one within its first
-  3 seconds); in overtime it returns to the start of the last chunk.
+  by the paused time. Reminders count working time, not wall-clock time since Start. While paused,
+  the app gives a soft beep and "<name> is paused." every 5 minutes (FR-025), in a chunk or in
+  overtime, until the user resumes, taps Done, or stops. Resuming resets this count.
+- **No Skip or Back**: the task timer does not offer the spec 001 Skip and Back controls, so the
+  planned time can only be shortened by tapping Done. The notification's Skip button is replaced
+  by Done (FR-024).
 - **Short last chunk**: if the last chunk is 5 minutes or shorter, the reminder at its start
   already says the time left ("… 5 minutes left."), so the 5-minute warning is not said.
 - **Overtime left running**: if the user never taps Done, overtime ends by itself after 2 hours
@@ -215,8 +229,9 @@ chunk, in overtime, while paused, and after Done or Stop.
   count by 1. The reminder interval MUST also offer quick choices of 15, 30, 45, and 60 minutes
   (those longer than the total are disabled), and a choice MUST show as selected exactly when the
   interval matches it.
-- **FR-003**: The task name MUST be entered as text. Leading and trailing spaces MUST be trimmed;
-  an empty name MUST be treated as "Task".
+- **FR-003**: The task name MUST be entered as text. The field MUST start filled with "Task" (as
+  text the user can overwrite, not a placeholder) on first use and after any reset to defaults.
+  Leading and trailing spaces MUST be trimmed; an empty name MUST be treated as "Task".
 - **FR-004**: Every change MUST be saved on the device as it is made, with no separate save action,
   and MUST survive closing, force-stopping, and restarting the app. Missing or unreadable stored
   settings MUST fall back to the defaults; out-of-range values MUST be brought into range.
@@ -234,7 +249,9 @@ chunk, in overtime, while paused, and after Done or Stop.
 
 - **FR-007**: Each time a task is started, the app MUST record its setting (name, total, split,
   warning option) at the top of a recent list on the device, keeping the 5 most recent distinct
-  settings; starting a setting already in the list MUST move it to the top.
+  settings. Two settings are the same only when every value matches (the name compared after
+  trimming, case-sensitive); starting a setting already in the list MUST move it to the top
+  instead of adding it again. The same name MAY appear more than once with different settings.
 - **FR-008**: When the list is not empty, the screen MUST show it, newest first, each entry giving
   the name, total, and split. Tapping an entry MUST copy its values into the current setting
   without starting it.
@@ -251,7 +268,7 @@ chunk, in overtime, while paused, and after Done or Stop.
 - **FR-011**: When 3, 2, and 1 seconds remain in a chunk, the app MUST beep, with the higher final
   beep at 1 second.
 - **FR-012**: At the end of every chunk except the last, the app MUST say "<elapsed> done.
-  <remaining> left.", with durations spoken in hours and minutes, rounded to the nearest minute
+  <remaining> left." and nothing more (no chunk number or task name), with durations spoken in hours and minutes, rounded to the nearest minute
   (e.g. "1 hour 30 minutes"). Elapsed and remaining count the task's planned time, not time spent
   paused.
 - **FR-013**: If "Warn 5 minutes before the end" is on and the last chunk is longer than 5 minutes,
@@ -260,8 +277,9 @@ chunk, in overtime, while paused, and after Done or Stop.
   <name>. Tap Done when you finish.", and enter overtime. In overtime the time over MUST count up,
   and the app MUST beep and say "<time over> over." each time a further reminder interval passes
   ("Remind every") or a further chunk length rounded to the nearest minute passes ("Split into").
-- **FR-015**: Done MUST be available throughout the task. Tapping it MUST end the session as done,
-  playing the completion chime followed by "<name> is done."
+- **FR-015**: Done MUST be available throughout the task, on the screen and in the notification.
+  Tapping it MUST end the session as done, playing the completion chime followed by "<name> is
+  done."
 - **FR-016**: Overtime MUST end by itself after 2 hours: the app MUST say "Stopping <name> after
   2 hours over." and end the session as stopped.
 - **FR-017**: The task session MUST be fully described by its plain data (chunks, overtime, name,
@@ -275,19 +293,28 @@ chunk, in overtime, while paused, and after Done or Stop.
   5-minute warning option, the chunk summary, the recent tasks, and Start.
 - **FR-019**: While a chunk is running or paused, the screen MUST show the task name, the time left
   in the task in large text, "Chunk N of M", the time to the next reminder (hidden on the last
-  chunk), the elapsed time, a paused label when paused, Done, and the spec 001 controls.
+  chunk), the elapsed time, a paused label when paused, and the controls (FR-024).
 - **FR-020**: In overtime, the screen MUST show "Overtime" and the time over counting up in large
-  text, in a colour distinct from the chunks, plus the elapsed time, Done, and the spec 001
-  controls.
+  text, in a colour distinct from the chunks, plus the elapsed time and the controls (FR-024).
 - **FR-021**: The notification MUST read "Chunk N of M: <name>" (just "<name>" for a single chunk)
   with the spec 006 countdown to the end of the chunk; in overtime "Overtime: <name>" with the time
-  over counting up; and "Paused · " in front while paused.
+  over counting up; and "Paused · " in front while paused. Its action buttons MUST be Pause/Resume
+  and Done (FR-024).
 - **FR-022**: After the task ends with Done, Stop, or the overtime limit, the screen MUST say
   "Done" or "Stopped" with the elapsed time and the time over (if any), and offer Start again,
   returning to the settings view.
 - **FR-023**: The home screen MUST show a Task timer tile that opens the task timer screen. While a
   task session is running or paused, the tile MUST show "In progress" and the screen MUST show the
   live task. A task session recovered after an OS kill MUST open the task timer screen.
+- **FR-024**: The task timer MUST offer only Pause/Resume, Done, and Stop as controls on its
+  screen, and Pause/Resume and Done as notification buttons. It MUST NOT offer Skip or Back,
+  and the notification's Skip button MUST be replaced by Done for task sessions; other modes keep
+  their controls unchanged.
+- **FR-025**: While a task session is paused, the app MUST play a soft beep (quieter and distinct
+  from the countdown beeps) followed by "<name> is paused." each time a further 5 minutes of pause
+  pass (at 5, 10, 15 … minutes), with the screen off and with the same timing accuracy and ducking
+  as other cues. It MUST stop on resume, Done, or Stop, and MUST be rebuilt by recovery if the app
+  is killed while paused. Other modes stay silent while paused.
 
 ### Key Entities
 
@@ -311,9 +338,9 @@ chunk, in overtime, while paused, and after Done or Stop.
 - **SC-001**: From the home screen, the user starts the last-used task in 2 taps (Task timer,
   Start), and any recent task in 3.
 - **SC-002**: Setting a new name, total, and split and starting takes under 30 seconds.
-- **SC-003**: Every reminder, beep, warning, and overtime reminder plays on its due second with
-  the accuracy of spec 001 SC-001, with the screen off and music playing, across a full 2-hour task
-  and 30 minutes of overtime.
+- **SC-003**: Every reminder, beep, warning, overtime reminder, and paused reminder plays on its
+  due second with the accuracy of spec 001 SC-001, with the screen off and music playing,
+  across a full 2-hour task with a 15-minute pause and 30 minutes of overtime.
 - **SC-004**: A task of 8 hours runs to the end with the screen off without the user opening the
   app, on the test phone with the battery exemption granted.
 - **SC-005**: In 100% of trials, settings and the recent list are present after a force-stop and
@@ -330,7 +357,8 @@ chunk, in overtime, while paused, and after Done or Stop.
   the phone in a pocket and moving off.
 - Times are set in 5-minute steps. Reminders more often than every 5 minutes would interrupt rather
   than help, and 8 hours covers a working day.
-- Overtime is capped at 2 hours so a forgotten task does not keep the phone awake indefinitely.
+- Overtime is capped at 2 hours (clarified) so a forgotten task does not keep the phone awake
+  indefinitely; a task therefore runs for at most 10 hours.
 - 5 recent tasks are enough for repeated daily tasks without needing a list to manage; there is no
   way to rename, reorder, or delete entries other than by starting newer tasks.
 - The screen turns off as usual during a task; there is no "Keep screen on" option.
