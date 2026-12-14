@@ -3,13 +3,19 @@ import * as Speech from 'expo-speech';
 
 import { type Clock, systemClock } from '@/engine/clock';
 import type { Cue } from '@/engine/types';
-import { audioFocus, audioInterruptionMode, vibrate as platformVibrate, type AudioFocus } from '@/platform/audio';
+import {
+  audioFocus,
+  audioInterruptionMode,
+  vibrate as platformVibrate,
+  vibratePattern as platformVibratePattern,
+  type AudioFocus,
+} from '@/platform/audio';
 
 import { BEEP_LATENCY_MS, TtsLatency, startDelay } from './latency';
 import { formatCueLog, formatSkipLog } from './timingLog';
 import type { CuePlayer } from './types';
 
-type SoundCue = 'beep' | 'beepLast' | 'chime';
+type SoundCue = 'beep' | 'beepLast' | 'softBeep' | 'chime';
 
 /** Below this, a timer isn't worth it: play now. */
 const MIN_DELAY_MS = 5;
@@ -30,12 +36,14 @@ export function createCuePlayer({
   clock = systemClock,
   focus = audioFocus,
   vibrate = platformVibrate,
+  vibratePattern = platformVibratePattern,
   interruptionMode = audioInterruptionMode,
 }: {
   log?: (line: string) => void;
   clock?: Clock;
   focus?: AudioFocus;
   vibrate?: (ms: number) => void;
+  vibratePattern?: (timings: number[]) => void;
   interruptionMode?: 'duckOthers' | 'mixWithOthers';
 } = {}): CuePlayer {
   const sounds = new Map<SoundCue, AudioPlayer>();
@@ -162,6 +170,7 @@ export function createCuePlayer({
         const sources: [SoundCue, number][] = [
           ['beep', require('../../assets/sounds/beep.wav')],
           ['beepLast', require('../../assets/sounds/beep-last.wav')],
+          ['softBeep', require('../../assets/sounds/beep-soft.wav')],
           ['chime', require('../../assets/sounds/chime.wav')],
         ];
         for (const [type, source] of sources) {
@@ -183,6 +192,11 @@ export function createCuePlayer({
     play(cue: Cue, at: number, phase = -1, phaseStart = false) {
       if (cue.type === 'say') {
         schedule(at, tts.value, () => speak(cue.text, cue.interrupt ?? false, at, phase, phaseStart));
+      } else if (cue.type === 'vibrate') {
+        schedule(at, 0, () => {
+          vibratePattern(cue.pattern);
+          log(formatCueLog({ type: 'vibrate', planned: at, actual: clock.now(), phase }));
+        });
       } else {
         const type = cue.type;
         schedule(at, BEEP_LATENCY_MS, () => playSound(type, at, phase, phaseStart));

@@ -18,6 +18,8 @@ export function toRecord(
     | { elapsedAt?: number; bootCount?: number },
 ): SessionRecord {
   const paused = snapshot.status === 'paused';
+  const pausedAt = paused ? now - (snapshot.pausedElapsedMs ?? 0) : null;
+  const anchor = pausedAt ?? now;
   let elapsedAt: number | undefined;
   let bootCount: number | undefined;
 
@@ -42,8 +44,8 @@ export function toRecord(
     definition,
     status: paused ? 'paused' : 'running',
     index: snapshot.index,
-    phaseStartAt: now - snapshot.phaseElapsedMs,
-    pausedAt: paused ? now : null,
+    phaseStartAt: anchor - snapshot.phaseElapsedMs,
+    pausedAt,
     writtenAt: now,
   };
 
@@ -122,16 +124,30 @@ export function assessRecord(record: SessionRecord | null, now: number): Recover
   if (now - writtenAt > STALE_MS) return interrupted('stale');
 
   if (record.status === 'paused') {
-    const phaseElapsedMs = (record.pausedAt ?? writtenAt) - record.phaseStartAt;
-    return { kind: 'resume', assessment: { definition, index: record.index, phaseElapsedMs, paused: true } };
+    const pausedAt = record.pausedAt ?? writtenAt;
+    const pausedElapsedMs = now - pausedAt;
+    if (definition.pauseLimitSec !== undefined && pausedElapsedMs >= definition.pauseLimitSec * 1_000) {
+      return interrupted('finished');
+    }
+    const phaseElapsedMs = pausedAt - record.phaseStartAt;
+    return {
+      kind: 'resume',
+      assessment: { definition, index: record.index, phaseElapsedMs, paused: true, pausedElapsedMs },
+    };
   }
 
   // Walk the clock forward through phases that ended while the app was dead.
   let index = record.index;
   let start = record.phaseStartAt;
   for (;;) {
-    const duration = definition.phases[index].durationSec;
-    if (duration === null) break; // An untimed phase waits for the user.
+    const phase = definition.phases[index];
+    const duration = phase.durationSec;
+    if (duration === null) {
+      if (phase.maxSec !== undefined && now >= start + phase.maxSec * 1_000) {
+        return interrupted('finished');
+      }
+      break; // An untimed phase waits for the user (until maxSec if set).
+    }
     const end = start + duration * 1_000;
     if (now < end) break;
     if (index === definition.phases.length - 1) return interrupted('finished');

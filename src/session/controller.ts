@@ -55,6 +55,7 @@ type Active = {
   unsubscribe: () => void;
   unsubTaskRemoved: () => void;
   unsubAction: () => void;
+  markStopping: () => void;
 };
 
 /**
@@ -125,11 +126,17 @@ export class SessionController {
     });
     let engineStarted = false;
     let wasPaused = false;
+    let stoppingByUser = false;
+    let active: Active | null = null;
     const engine = new Engine(
       definition.phases,
       mode.cueFor(definition),
       {
-        onCue: (cue, at, phase, phaseStart) => player.play(cue, at, phase, phaseStart),
+        onCue: (cue, at, phase, phaseStart) => {
+          const muted = (active?.definition ?? definition).muted === true;
+          if (muted ? cue.type !== 'vibrate' : cue.type === 'vibrate') return;
+          player.play(cue, at, phase, phaseStart);
+        },
         onCancelPending: () => player.silence(),
         // The first phase's title goes out with background.start().
         onPhaseChange: () => {
@@ -145,10 +152,11 @@ export class SessionController {
           } else {
             this.clearRecord();
           }
-          if (status === 'done') this.windDown(engine);
+          if (status === 'done' || (status === 'stopped' && !stoppingByUser)) this.windDown(engine);
         },
       },
       { clock, scheduler },
+      { pauseLimitSec: definition.pauseLimitSec },
     );
     const initialIndex = position?.index ?? 0;
     const initialPhase = definition.phases[initialIndex];
@@ -162,6 +170,7 @@ export class SessionController {
       phaseElapsedMs: position?.phaseElapsedMs ?? 0,
       phaseRemainingMs: initialRemainingMs,
       totalElapsedMs: 0,
+      pausedElapsedMs: position?.paused ? (position.pausedElapsedMs ?? 0) : 0,
     };
     const initialNotification = notificationState(definition, initialSnapshot)!;
     const route = typeof mode.route === 'string' ? mode.route : (mode.route.pathname ?? '/');
@@ -186,10 +195,16 @@ export class SessionController {
         if (state.status === 'paused') this.resume();
       } else if (action === 'skip') {
         this.skip();
+      } else if (action === 'done') {
+        this.complete();
+      } else if (action === 'mute') {
+        this.setMuted(true);
+      } else if (action === 'unmute') {
+        this.setMuted(false);
       }
     });
 
-    const active: Active = {
+    active = {
       engine,
       definition,
       backgroundWarning: !serviceStarted,
@@ -200,16 +215,20 @@ export class SessionController {
       unsubscribe: () => {},
       unsubTaskRemoved,
       unsubAction,
+      markStopping: () => {
+        stoppingByUser = true;
+      },
     };
     this.active = active;
-    active.unsubscribe = engine.subscribe((snapshot) => this.publish(active, snapshot));
+    active.unsubscribe = engine.subscribe((snapshot) => this.publish(active!, snapshot));
     if (position) engine.startAt(position);
     else engine.start();
     engineStarted = true;
     this.saveRecord(engine);
-    // Refresh the record while running, so a later relaunch can tell it is recent (FR-023).
+    // Refresh the record while running or paused, so a later relaunch can tell it is recent (FR-023, CT4).
     active.cancelRefresh = scheduler.every(RECORD_REFRESH_MS, () => {
-      if (engine.snapshot().status === 'running') this.saveRecord(engine);
+      const status = engine.snapshot().status;
+      if (status === 'running' || status === 'paused') this.saveRecord(engine);
     });
   }
 
@@ -229,10 +248,27 @@ export class SessionController {
     this.active?.engine.back();
   }
 
+  complete() {
+    this.active?.engine.complete();
+  }
+
+  setMuted(muted: boolean) {
+    const active = this.active;
+    if (!active || active.definition.muted === undefined) return;
+    const snapshot = active.engine.snapshot();
+    if (snapshot.status !== 'running' && snapshot.status !== 'paused') return;
+    active.definition = { ...active.definition, muted };
+    this.deps.player.silence();
+    this.publish(active, snapshot);
+    this.updateNotification(active.engine);
+    this.saveRecord(active.engine);
+  }
+
   /** Stops the session and the background service right away (no wind-down: no chime). */
   stop() {
     const active = this.active;
     if (!active) return;
+    active.markStopping();
     active.engine.stop();
     this.active = null;
     this.lastActive = null;
@@ -259,6 +295,7 @@ export class SessionController {
     previous.unsubTaskRemoved();
     previous.unsubAction();
     previous.cancelWindDown?.();
+    previous.markStopping();
     previous.engine.stop();
     this.deps.player.silence();
     previous.release();
@@ -345,6 +382,7 @@ function hasVisibleChange(prev: SessionState | null, next: SessionState): boolea
     prev.status !== next.status ||
     prev.index !== next.index ||
     prev.backgroundWarning !== next.backgroundWarning ||
+    prev.definition.muted !== next.definition.muted ||
     Math.floor(prev.phaseElapsedMs / 1_000) !== Math.floor(next.phaseElapsedMs / 1_000) ||
     toRemainingSec(prev.phaseRemainingMs) !== toRemainingSec(next.phaseRemainingMs) ||
     Math.floor(prev.totalElapsedMs / 1_000) !== Math.floor(next.totalElapsedMs / 1_000)

@@ -17,6 +17,12 @@ export type SessionDefinition<S extends Json = Json> = {
   settings: S;
   /** Keep the screen on while the session screen is open (FR-021a). */
   keepScreenOn: boolean;
+  /** Optional pause cap in whole seconds ≥ 1; enables pausedCueFor and auto-stops at the limit. */
+  pauseLimitSec?: number;
+  /** Second notification button action ('skip' by default). */
+  notificationAction?: 'skip' | 'done';
+  /** Live mute flag; undefined means no mute control and vibrate cues are dropped. */
+  muted?: boolean;
 };
 
 /** Saved copy of a running or paused session, used to recover after an OS kill (FR-023). */
@@ -44,6 +50,7 @@ export type ResumeAssessment = {
   index: number;
   phaseElapsedMs: number;
   paused: boolean;
+  pausedElapsedMs?: number;
 };
 
 export type InterruptedReason = 'clock' | 'stale' | 'finished';

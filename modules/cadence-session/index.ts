@@ -11,11 +11,13 @@ export type NotificationPayload = {
   text: string;
   timer: NotificationTimer;
   paused: boolean;
+  action: 'skip' | 'done';
+  muted: boolean | null;
 };
 
 export type SessionActionEvent = {
   sessionId: string;
-  action: 'pause' | 'resume' | 'skip';
+  action: 'pause' | 'resume' | 'skip' | 'done' | 'mute' | 'unmute';
 };
 
 export type TaskRemovedEvent = {
@@ -45,6 +47,7 @@ export interface CadenceSessionModule {
   requestFocus(): boolean;
   abandonFocus(): void;
   vibrate(ms: number): void;
+  vibratePattern(timings: number[]): void;
 
   // Events
   addListener<EventName extends keyof CadenceSessionModuleEvents>(

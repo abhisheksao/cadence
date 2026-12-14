@@ -6,6 +6,8 @@ export type Phase = {
   subtitle?: string;
   /** Whole seconds ≥ 1, or null for an untimed phase that waits for skip. */
   durationSec: number | null;
+  /** Optional cap in whole seconds ≥ 1 for untimed phases; stops when reached. */
+  maxSec?: number;
 };
 
 /** Given to the mode once per whole second of each phase (FR-002). */
@@ -24,9 +26,18 @@ export type CueOpportunity = {
   isPhaseStart: boolean;
 };
 
+/** Given to the mode once per whole second while paused when pauseLimitSec is set. */
+export type PausedCueOpportunity = {
+  index: number;
+  phase: Phase;
+  pausedSec: number;
+  at: number;
+};
+
 export type Cue =
-  | { type: 'beep' | 'beepLast' | 'chime'; offsetMs?: number }
-  | { type: 'say'; text: string; interrupt?: boolean; offsetMs?: number };
+  | { type: 'beep' | 'beepLast' | 'softBeep' | 'chime'; offsetMs?: number }
+  | { type: 'say'; text: string; interrupt?: boolean; offsetMs?: number }
+  | { type: 'vibrate'; pattern: number[]; offsetMs?: number };
 
 /** A mode's cue logic for one session (FR-003). */
 export interface CueHandler {
@@ -34,6 +45,8 @@ export interface CueHandler {
   cueFor(op: CueOpportunity): Cue | Cue[] | null;
   /** Cue(s) for session completion; `at` is the exact end time. */
   completion(at: number): Cue | Cue[] | null;
+  /** Optional cue(s) while paused (used when SessionDefinition.pauseLimitSec is set). */
+  pausedCueFor?(op: PausedCueOpportunity): Cue | Cue[] | null;
 }
 
 export type Status = 'idle' | 'running' | 'paused' | 'done' | 'stopped';
@@ -56,4 +69,5 @@ export type SessionSnapshot = {
   /** null for untimed phases. */
   phaseRemainingMs: number | null;
   totalElapsedMs: number;
+  pausedElapsedMs: number;
 };

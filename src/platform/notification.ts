@@ -11,6 +11,8 @@ export type NotificationState = {
   text: string;
   timer: NotificationTimer;
   paused: boolean;
+  action: 'skip' | 'done';
+  muted: boolean | null;
 };
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -33,7 +35,7 @@ function phaseText(phase: Phase): string {
  * Returns null if the session is not running or paused, or has no active phase.
  */
 export function notificationState(
-  definition: Pick<SessionDefinition, 'title'>,
+  definition: Pick<SessionDefinition, 'title' | 'notificationAction' | 'muted'>,
   snapshot: SessionSnapshot,
 ): NotificationState | null {
   const { status, phase } = snapshot;
@@ -43,6 +45,8 @@ export function notificationState(
 
   const text = phaseText(phase);
   const isTimed = phase.durationSec !== null;
+  const action = definition.notificationAction ?? 'skip';
+  const muted = definition.muted ?? null;
 
   if (status === 'paused') {
     const timeFormatted = isTimed
@@ -53,6 +57,8 @@ export function notificationState(
       text: `Paused · ${text} · ${timeFormatted}`,
       timer: null,
       paused: true,
+      action,
+      muted,
     };
   }
 
@@ -65,5 +71,7 @@ export function notificationState(
     text,
     timer,
     paused: false,
+    action,
+    muted,
   };
 }

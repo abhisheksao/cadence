@@ -30,6 +30,12 @@ export class Engine {
   private pausedAt = 0;
   /** Latest clock reading, to detect the clock going backwards. */
   private lastNow = 0;
+  /** Phase elapsed ms frozen when the session finishes (done or stopped). */
+  private finalPhaseElapsedMs = 0;
+  /** Next whole paused second to offer when paused reminders are enabled. */
+  private pausedCursorSec = 1;
+  /** Whether pausedCueFor was offered during the current pause (for EX5 cancel on resume). */
+  private hasPausedOffers = false;
   private cancelTick: (() => void) | null = null;
   private readonly listeners = new Set<(s: SessionSnapshot) => void>();
 
@@ -38,6 +44,7 @@ export class Engine {
     private readonly handler: CueHandler,
     private readonly events: EngineEvents,
     private readonly deps: { clock: Clock; scheduler: Scheduler },
+    private readonly options: { pauseLimitSec?: number } = {},
   ) {}
 
   start() {
@@ -45,6 +52,9 @@ export class Engine {
     this.index = 0;
     this.lastNow = this.deps.clock.now();
     this.phaseStartAt = this.lastNow;
+    this.finalPhaseElapsedMs = 0;
+    this.pausedCursorSec = 1;
+    this.hasPausedOffers = false;
     this.cursor = { index: 0, sec: 0 };
     this.setStatus('running');
     this.events.onPhaseChange?.(this.phases[0], 0);
@@ -56,16 +66,20 @@ export class Engine {
    * Starts at a recovered position (FR-024). The phase is announced as a phase start, now or,
    * when paused, on resume; later seconds keep the grid of the original phase start.
    */
-  startAt(position: { index: number; phaseElapsedMs: number; paused: boolean }) {
-    const { index, phaseElapsedMs, paused } = position;
+  startAt(position: { index: number; phaseElapsedMs: number; paused: boolean; pausedElapsedMs?: number }) {
+    const { index, phaseElapsedMs, paused, pausedElapsedMs = 0 } = position;
     if (this.status !== 'idle' || index < 0 || index >= this.phases.length) return;
     this.index = index;
     this.lastNow = this.deps.clock.now();
     this.phaseStartAt = this.lastNow - phaseElapsedMs;
     this.completedMs = this.phases.slice(0, index).reduce((sum, p) => sum + (p.durationSec ?? 0) * 1_000, 0);
+    this.finalPhaseElapsedMs = 0;
+    this.hasPausedOffers = false;
     this.cancelTick = this.deps.scheduler.every(TICK_MS, () => this.tick());
     if (paused) {
-      this.pausedAt = this.lastNow;
+      this.pausedAt = this.lastNow - pausedElapsedMs;
+      this.phaseStartAt = this.pausedAt - phaseElapsedMs;
+      this.pausedCursorSec = Math.floor(pausedElapsedMs / 1_000) + 1;
       this.announceOnResume = true;
       this.setStatus('paused');
       this.events.onPhaseChange?.(this.phases[index], index);
@@ -86,6 +100,8 @@ export class Engine {
     // to the first second of this phase that is not yet due.
     const elapsed = this.pausedAt - this.phaseStartAt;
     this.cursor = { index: this.index, sec: Math.floor(elapsed / 1_000) + 1 };
+    this.pausedCursorSec = 1;
+    this.hasPausedOffers = false;
     this.completionSent = false;
     this.setStatus('paused');
     this.emit();
@@ -93,6 +109,10 @@ export class Engine {
 
   resume() {
     if (this.status !== 'paused') return;
+    if (this.hasPausedOffers) {
+      this.events.onCancelPending?.();
+    }
+    this.hasPausedOffers = false;
     const now = this.now();
     this.phaseStartAt += now - this.pausedAt;
     this.setStatus('running');
@@ -107,13 +127,16 @@ export class Engine {
   skip() {
     if (this.status !== 'running' && this.status !== 'paused') return;
     this.events.onCancelPending?.();
+    this.hasPausedOffers = false;
     const now = this.status === 'paused' ? this.pausedAt : this.now();
-    this.completedMs += now - this.phaseStartAt;
+    const elapsed = now - this.phaseStartAt;
     this.completionSent = false;
     if (this.index === this.phases.length - 1) {
+      this.finalPhaseElapsedMs = elapsed;
       this.finish('done');
       return;
     }
+    this.completedMs += elapsed;
     this.jumpTo(this.index + 1, now);
   }
 
@@ -121,6 +144,7 @@ export class Engine {
   back() {
     if (this.status !== 'running' && this.status !== 'paused') return;
     this.events.onCancelPending?.();
+    this.hasPausedOffers = false;
     const now = this.status === 'paused' ? this.pausedAt : this.now();
     const restart = now - this.phaseStartAt > BACK_RESTART_AFTER_MS || this.index === 0;
     const target = restart ? this.index : this.index - 1;
@@ -129,18 +153,39 @@ export class Engine {
     this.jumpTo(target, now);
   }
 
+  /** Complete the whole session from any running or paused phase (EX1, EX2). */
+  complete() {
+    if (this.status !== 'running' && this.status !== 'paused') return;
+    this.events.onCancelPending?.();
+    this.hasPausedOffers = false;
+    const now = this.now();
+    const phaseNow = this.status === 'paused' ? this.pausedAt : now;
+    this.finalPhaseElapsedMs = phaseNow - this.phaseStartAt;
+    this.completionSent = false;
+    this.finish('done', now);
+  }
+
   stop() {
     if (this.status !== 'running' && this.status !== 'paused') return;
     this.events.onCancelPending?.();
+    this.hasPausedOffers = false;
+    const phaseNow = this.status === 'paused' ? this.pausedAt : this.now();
+    this.finalPhaseElapsedMs = phaseNow - this.phaseStartAt;
     this.finish('stopped');
   }
 
   snapshot(): SessionSnapshot {
     const phase = this.phases[this.index];
     let phaseElapsedMs = 0;
+    let pausedElapsedMs = 0;
     if (this.status === 'running') phaseElapsedMs = this.now() - this.phaseStartAt;
-    if (this.status === 'paused') phaseElapsedMs = this.pausedAt - this.phaseStartAt;
-    if (this.status === 'done') phaseElapsedMs = (phase?.durationSec ?? 0) * 1_000;
+    if (this.status === 'paused') {
+      phaseElapsedMs = this.pausedAt - this.phaseStartAt;
+      pausedElapsedMs = this.now() - this.pausedAt;
+    }
+    if (this.status === 'done' || this.status === 'stopped') {
+      phaseElapsedMs = this.finalPhaseElapsedMs;
+    }
     const durationMs = phase?.durationSec == null ? null : phase.durationSec * 1_000;
     return {
       status: this.status,
@@ -149,6 +194,7 @@ export class Engine {
       phaseElapsedMs,
       phaseRemainingMs: durationMs === null ? null : Math.max(0, durationMs - phaseElapsedMs),
       totalElapsedMs: this.completedMs + phaseElapsedMs,
+      pausedElapsedMs,
     };
   }
 
@@ -188,19 +234,28 @@ export class Engine {
   }
 
   private tick() {
+    if (this.status === 'paused') {
+      this.tickPaused();
+      return;
+    }
     if (this.status !== 'running') return;
     const now = this.now();
 
     // Close out phases whose time is up. Advancing by the exact duration keeps the schedule
     // anchored however late this tick is.
-    let ended = false;
+    let ended: 'done' | 'stopped' | null = null;
     for (;;) {
       const phase = this.phases[this.index];
-      if (phase.durationSec === null) break;
+      if (phase.durationSec === null) {
+        if (phase.maxSec !== undefined && now >= this.phaseStartAt + phase.maxSec * 1_000) {
+          ended = 'stopped';
+        }
+        break;
+      }
       const end = this.phaseStartAt + phase.durationSec * 1_000;
       if (now < end) break;
       if (this.index === this.phases.length - 1) {
-        ended = true;
+        ended = 'done';
         break;
       }
       this.completedMs += phase.durationSec * 1_000;
@@ -210,8 +265,48 @@ export class Engine {
     }
 
     this.fireCues(now);
-    if (ended) this.finish('done');
-    else this.emit();
+    if (ended === 'done') {
+      const phase = this.phases[this.index];
+      this.finalPhaseElapsedMs = (phase?.durationSec ?? 0) * 1_000;
+      this.finish('done');
+    } else if (ended === 'stopped') {
+      const phase = this.phases[this.index];
+      this.finalPhaseElapsedMs = (phase?.maxSec ?? 0) * 1_000;
+      this.finish('stopped');
+    } else {
+      this.emit();
+    }
+  }
+
+  private tickPaused() {
+    const pauseLimitSec = this.options.pauseLimitSec;
+    const pausedCueFor = this.handler.pausedCueFor;
+    if (pauseLimitSec === undefined || !pausedCueFor) return;
+
+    const now = this.now();
+    const horizon = now + LOOKAHEAD_MS;
+    while (this.pausedCursorSec <= pauseLimitSec) {
+      const at = this.pausedAt + this.pausedCursorSec * 1_000;
+      if (at > horizon) break;
+      if (at >= now - STALE_MS) {
+        this.hasPausedOffers = true;
+        const cues = pausedCueFor({
+          index: this.index,
+          phase: this.phases[this.index],
+          pausedSec: this.pausedCursorSec,
+          at,
+        });
+        this.deliver(cues, at, this.index, false);
+      }
+      this.pausedCursorSec += 1;
+    }
+
+    if (now >= this.pausedAt + pauseLimitSec * 1_000) {
+      this.finalPhaseElapsedMs = this.pausedAt - this.phaseStartAt;
+      this.finish('stopped');
+      return;
+    }
+    this.emit();
   }
 
   /** Hands out every cue due before now + LOOKAHEAD_MS, looking into later phases if needed. */
@@ -222,7 +317,7 @@ export class Engine {
 
     while (i < this.phases.length) {
       const phase = this.phases[i];
-      const last = phase.durationSec === null ? Infinity : phase.durationSec - 1;
+      const last = phase.durationSec === null ? (phase.maxSec ?? Infinity) : phase.durationSec - 1;
       for (; s <= last; s++) {
         const at = start + s * 1_000;
         if (at > horizon) {
@@ -231,8 +326,11 @@ export class Engine {
         }
         this.offer(i, s, at, now);
       }
-      // Only timed phases get here: an untimed phase's loop always returns above.
-      start += (phase.durationSec ?? 0) * 1_000;
+      if (phase.durationSec === null) {
+        this.cursor = { index: i, sec: s };
+        return;
+      }
+      start += phase.durationSec * 1_000;
       i += 1;
       s = 0;
       if (start > horizon) break;
@@ -291,14 +389,14 @@ export class Engine {
     return start;
   }
 
-  private finish(status: 'done' | 'stopped') {
+  private finish(status: 'done' | 'stopped', completionAt?: number) {
     if (this.status === 'done' || this.status === 'stopped' || this.status === 'idle') return;
     this.cancelTick?.();
     this.cancelTick = null;
-    // Reached by skipping the last phase before the look-ahead asked for the completion cue.
+    // Reached by skipping or completing the last phase before the look-ahead asked for the completion cue.
     if (status === 'done' && !this.completionSent) {
       this.completionSent = true;
-      const at = this.deps.clock.now();
+      const at = completionAt ?? this.deps.clock.now();
       this.deliver(this.handler.completion(at), at, this.index, false);
     }
     this.setStatus(status);

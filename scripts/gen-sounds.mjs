@@ -48,6 +48,8 @@ const sounds = {
   'beep.wav': tones([{ freq: 1000, ms: 110 }]),
   // The last beep before a phase change: higher and longer, so you know the next one is the switch.
   'beep-last.wav': tones([{ freq: 1500, ms: 320 }]),
+  // Quieter, lower-pitched beep for paused reminders (spec 007 R6).
+  'beep-soft.wav': tones([{ freq: 660, ms: 120 }], 0.15),
   'chime.wav': tones([
     { freq: 880, ms: 180 },
     { freq: 1320, ms: 380 },

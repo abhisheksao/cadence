@@ -47,4 +47,14 @@ export function vibrate(ms: number) {
   }
 }
 
+export function vibratePattern(timings: number[]) {
+  if (CadenceSession && typeof CadenceSession.vibratePattern === 'function') {
+    try {
+      CadenceSession.vibratePattern(timings);
+    } catch {
+      // Ignore
+    }
+  }
+}
+
 export const audioInterruptionMode = 'mixWithOthers' as const;

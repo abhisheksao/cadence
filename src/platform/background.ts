@@ -1,6 +1,6 @@
 import type { NotificationState } from './notification';
 
-export type SessionAction = 'pause' | 'resume' | 'skip';
+export type SessionAction = 'pause' | 'resume' | 'skip' | 'done' | 'mute' | 'unmute';
 
 /**
  * Keeps a session running with the screen off. Metro picks

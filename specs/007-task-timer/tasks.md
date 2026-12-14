@@ -60,7 +60,7 @@ its own. Phase 2 is generic engine and platform work that every story needs.
 
 **Purpose**: Confirm the starting point. No new dependencies (plan).
 
-- [ ] T001 Confirm the branch is `007-task-timer` (based on `develop`), `.specify/feature.json` points to `specs/007-task-timer`, and `npm run check` is green before any change
+- [X] T001 Confirm the branch is `007-task-timer` (based on `develop`), `.specify/feature.json` points to `specs/007-task-timer`, and `npm run check` is green before any change
 
 ---
 
@@ -73,29 +73,29 @@ R7–R10, R14, R15). Other modes must behave exactly as before, except the stopp
 
 ### Tests first
 
-- [ ] T002 Extend src/engine/engine.test.ts: EX1, EX2 (`complete()`), EX3 (untimed phase with `maxSec`: offers up to `maxSec`, then `stopped`, no `onCancelPending` at that moment, no completion cue), EX8 (`pausedElapsedMs`), EX9 (after `stop()`/`complete()`/a limit the snapshot keeps the last phase's elapsed time). Update the existing assertions that expect `phaseElapsedMs: 0` after `stop()` to the EX9 values
-- [ ] T003 [P] Create src/engine/engine.paused.test.ts: EX4 (each whole paused second offered once, `at = pausedAt + s×1000`, 1 s look-ahead, > 2 s late dropped), EX5 (`resume()` cancels pending and a later pause restarts at 1), EX6 (pause limit: limit second offered, then `stopped` without `onCancelPending`), EX7 (no `pauseLimitSec` or no `pausedCueFor` → nothing offered while paused), EX10 (`startAt` paused with `pausedElapsedMs` continues the count)
-- [ ] T004 [P] Extend src/session/validate.test.ts: EX11 (`maxSec` only on untimed phases and integer ≥ 1; `pauseLimitSec` integer ≥ 1; `notificationAction` `'skip'|'done'`; `muted` boolean if present)
-- [ ] T005 [P] Extend src/session/record.test.ts: TR1–TR5
-- [ ] T006 [P] Extend src/session/controller.test.ts: CT1–CT8 and TR6 (save after `setMuted`, then `checkForInterrupted()` + `resumeInterrupted()` keeps `muted`). For CT3 use a definition with an untimed phase with `maxSec` and check the service stops after the 4 s wind-down
-- [ ] T007 [P] Extend src/platform/notification.test.ts: TN1 (`action` from `notificationAction`, default `'skip'`) and the JS side of TN5 (`muted: definition.muted ?? null`)
-- [ ] T008 [P] Extend src/platform/background.android.test.ts: `startService`/`updateNotification` receive `action` and `muted`; `onAction` forwards `'done'`, `'mute'`, `'unmute'` (TN3)
-- [ ] T009 [P] Extend src/audio/cuePlayer.test.ts: AU1 (`softBeep` plays its own sound with focus and ducking like `beep`) and AU3 (`vibrate` cue calls the injected `vibratePattern` at its due time, never requests focus, logs `vibrate`)
-- [ ] T010 [P] Extend src/format/clock.test.ts: `spokenHoursMinutes` (R7): 7200 → "2 hours", 5400 → "1 hour 30 minutes", 2700 → "45 minutes", 3660 → "1 hour 1 minute", 1029 → "17 minutes", 60 → "1 minute", 20 → "1 minute"
+- [X] T002 Extend src/engine/engine.test.ts: EX1, EX2 (`complete()`), EX3 (untimed phase with `maxSec`: offers up to `maxSec`, then `stopped`, no `onCancelPending` at that moment, no completion cue), EX8 (`pausedElapsedMs`), EX9 (after `stop()`/`complete()`/a limit the snapshot keeps the last phase's elapsed time). Update the existing assertions that expect `phaseElapsedMs: 0` after `stop()` to the EX9 values
+- [X] T003 [P] Create src/engine/engine.paused.test.ts: EX4 (each whole paused second offered once, `at = pausedAt + s×1000`, 1 s look-ahead, > 2 s late dropped), EX5 (`resume()` cancels pending and a later pause restarts at 1), EX6 (pause limit: limit second offered, then `stopped` without `onCancelPending`), EX7 (no `pauseLimitSec` or no `pausedCueFor` → nothing offered while paused), EX10 (`startAt` paused with `pausedElapsedMs` continues the count)
+- [X] T004 [P] Extend src/session/validate.test.ts: EX11 (`maxSec` only on untimed phases and integer ≥ 1; `pauseLimitSec` integer ≥ 1; `notificationAction` `'skip'|'done'`; `muted` boolean if present)
+- [X] T005 [P] Extend src/session/record.test.ts: TR1–TR5
+- [X] T006 [P] Extend src/session/controller.test.ts: CT1–CT8 and TR6 (save after `setMuted`, then `checkForInterrupted()` + `resumeInterrupted()` keeps `muted`). For CT3 use a definition with an untimed phase with `maxSec` and check the service stops after the 4 s wind-down
+- [X] T007 [P] Extend src/platform/notification.test.ts: TN1 (`action` from `notificationAction`, default `'skip'`) and the JS side of TN5 (`muted: definition.muted ?? null`)
+- [X] T008 [P] Extend src/platform/background.android.test.ts: `startService`/`updateNotification` receive `action` and `muted`; `onAction` forwards `'done'`, `'mute'`, `'unmute'` (TN3)
+- [X] T009 [P] Extend src/audio/cuePlayer.test.ts: AU1 (`softBeep` plays its own sound with focus and ducking like `beep`) and AU3 (`vibrate` cue calls the injected `vibratePattern` at its due time, never requests focus, logs `vibrate`)
+- [X] T010 [P] Extend src/format/clock.test.ts: `spokenHoursMinutes` (R7): 7200 → "2 hours", 5400 → "1 hour 30 minutes", 2700 → "45 minutes", 3660 → "1 hour 1 minute", 1029 → "17 minutes", 60 → "1 minute", 20 → "1 minute"
 
 ### Implementation
 
-- [ ] T011 Add the types from data-model.md "Engine and session additions": src/engine/types.ts (`Phase.maxSec`, `softBeep` and `vibrate` cues, `PausedCueOpportunity`, `CueHandler.pausedCueFor?`, `SessionSnapshot.pausedElapsedMs`), src/session/types.ts (`pauseLimitSec?`, `notificationAction?`, `muted?`, `ResumeAssessment.pausedElapsedMs?`), src/platform/background.ts (`SessionAction` adds `'done' | 'mute' | 'unmute'`), src/platform/notification.ts (`NotificationState.action`, `muted`), modules/cadence-session/index.ts (`SessionActionEvent.action`, payload `action`/`muted`, `vibratePattern(timings: number[]): void`)
-- [ ] T012 Update src/test-utils/fakes.ts: `FakeBackgroundHost` can emit the new actions and records `action`/`muted`; `FakeCuePlayer` records `softBeep` and `vibrate` cues
-- [ ] T013 Implement EX1–EX10 in src/engine/engine.ts to pass T002 and T003 (R3, R4, R5, R9, R10). Engine constructor takes `pauseLimitSec` from an options argument; keep ticking while paused only to offer paused seconds and check the limit
-- [ ] T014 [P] Implement EX11 in src/session/validate.ts to pass T004
-- [ ] T015 [P] Implement TR1–TR5 in src/session/record.ts to pass T005 (keep `version: 1`; older records still parse)
-- [ ] T016 [P] Implement TN1 and the JS side of TN5 in src/platform/notification.ts to pass T007
-- [ ] T017 Implement CT1–CT8 in src/session/controller.ts to pass T006: `complete()`, `setMuted()`, cue routing in `onCue` by `active.definition.muted`, actions `'done'|'mute'|'unmute'`, wind-down on an engine-initiated `stopped`, record refresh while running or paused, `pauseLimitSec` passed to the engine, `SessionState.definition` reflecting `muted`
-- [ ] T018 [P] Pass `action` and `muted` through in src/platform/background.android.ts to pass T008; add `vibratePattern` to src/platform/audio.ts, src/platform/audio.android.ts (calls `CadenceSession.vibratePattern` when present) and src/platform/audio.ios.ts (no-op)
-- [ ] T019 Add the soft beep to scripts/gen-sounds.mjs (R6: about 120 ms, lower pitch than `beep`, gain about 0.15), run `npm run sounds`, and confirm with `git diff --stat assets/sounds` that only `beep-soft.wav` is new and the other three files are unchanged (AU2)
-- [ ] T020 Implement AU1 and AU3 in src/audio/cuePlayer.ts (load `beep-soft.wav`, play `vibrate` through an injectable `vibratePattern` defaulting to the platform one) and src/audio/timingLog.ts (log types) to pass T009
-- [ ] T021 [P] Implement `spokenHoursMinutes` in src/format/clock.ts to pass T010
+- [X] T011 Add the types from data-model.md "Engine and session additions": src/engine/types.ts (`Phase.maxSec`, `softBeep` and `vibrate` cues, `PausedCueOpportunity`, `CueHandler.pausedCueFor?`, `SessionSnapshot.pausedElapsedMs`), src/session/types.ts (`pauseLimitSec?`, `notificationAction?`, `muted?`, `ResumeAssessment.pausedElapsedMs?`), src/platform/background.ts (`SessionAction` adds `'done' | 'mute' | 'unmute'`), src/platform/notification.ts (`NotificationState.action`, `muted`), modules/cadence-session/index.ts (`SessionActionEvent.action`, payload `action`/`muted`, `vibratePattern(timings: number[]): void`)
+- [X] T012 Update src/test-utils/fakes.ts: `FakeBackgroundHost` can emit the new actions and records `action`/`muted`; `FakeCuePlayer` records `softBeep` and `vibrate` cues
+- [X] T013 Implement EX1–EX10 in src/engine/engine.ts to pass T002 and T003 (R3, R4, R5, R9, R10). Engine constructor takes `pauseLimitSec` from an options argument; keep ticking while paused only to offer paused seconds and check the limit
+- [X] T014 [P] Implement EX11 in src/session/validate.ts to pass T004
+- [X] T015 [P] Implement TR1–TR5 in src/session/record.ts to pass T005 (keep `version: 1`; older records still parse)
+- [X] T016 [P] Implement TN1 and the JS side of TN5 in src/platform/notification.ts to pass T007
+- [X] T017 Implement CT1–CT8 in src/session/controller.ts to pass T006: `complete()`, `setMuted()`, cue routing in `onCue` by `active.definition.muted`, actions `'done'|'mute'|'unmute'`, wind-down on an engine-initiated `stopped`, record refresh while running or paused, `pauseLimitSec` passed to the engine, `SessionState.definition` reflecting `muted`
+- [X] T018 [P] Pass `action` and `muted` through in src/platform/background.android.ts to pass T008; add `vibratePattern` to src/platform/audio.ts, src/platform/audio.android.ts (calls `CadenceSession.vibratePattern` when present) and src/platform/audio.ios.ts (no-op)
+- [X] T019 Add the soft beep to scripts/gen-sounds.mjs (R6: about 120 ms, lower pitch than `beep`, gain about 0.15), run `npm run sounds`, and confirm with `git diff --stat assets/sounds` that only `beep-soft.wav` is new and the other three files are unchanged (AU2)
+- [X] T020 Implement AU1 and AU3 in src/audio/cuePlayer.ts (load `beep-soft.wav`, play `vibrate` through an injectable `vibratePattern` defaulting to the platform one) and src/audio/timingLog.ts (log types) to pass T009
+- [X] T021 [P] Implement `spokenHoursMinutes` in src/format/clock.ts to pass T010
 
 **Checkpoint**: `npm run check` green; every spec 001–006 test passes (only the EX9 expectations
 changed). No task timer code yet.
