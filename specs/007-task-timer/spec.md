@@ -43,7 +43,7 @@ hours rather than minutes, and the reminders are sparse.
 - Q: Should the task timer keep Skip and Back? → A: No. The task timer shows Pause/Resume, Done,
   and Stop; the notification shows Pause/Resume and Done in place of Skip.
 - Q: When are two recent tasks the same? → A: Only when every value matches (name, total, split,
-  warning option); the same name can appear more than once with different settings.
+  warning option, and, added later, vibrate only); the same name can appear more than once with different settings.
 - Q: What does the chunk-end reminder say? → A: "<elapsed> done. <remaining> left." (no chunk
   number, no task name).
 - Q: How long can overtime run? → A: 2 hours, fixed; then the task stops by itself. Also: the name
@@ -52,6 +52,15 @@ hours rather than minutes, and the reminders are sparse.
   soft beep and "<name> is paused." ("Task is paused." with the default name).
 - Q: Is there a limit on paused reminders? → A: Yes, 2 hours of pause, like overtime; then the task
   stops by itself.
+
+### Session 2026-12-14 (vibrate only, added after clarify)
+
+- Request: an option to run the task reminders muted, vibrating only.
+- Q: When can vibrate only be turned on? → A: In the task setting before Start, and also on and
+  off during a task, from the live screen and from the notification.
+- Q: Which cues vibrate? → A: Key moments only, each with its own pattern: chunk end 2 short
+  pulses, 5-minute warning 1 short, time-up 1 long, overtime reminder 2 short, paused reminder
+  1 very short, Done or a limit stop 1 long. No vibration for the start or the 3-2-1 countdown.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -125,6 +134,8 @@ confirm the settings are as left. Start it and check the announcements match.
    the summary reads e.g. "5 chunks of 24 minutes".
 6. **Given** any changes, **When** the app is closed and reopened (including after a force-stop),
    **Then** the settings are as last set, including which split was chosen.
+7. **Given** "Vibrate only" is on, **When** the user starts the task, **Then** nothing is spoken
+   or played; each reminder is a vibration with its own pattern (FR-026), and music is not ducked.
 
 ---
 
@@ -168,17 +179,42 @@ chunk, in overtime, while paused, and after Done or Stop.
 
 1. **Given** a running task, **Then** the screen shows the task name, the time left in the task in
    large text, "Chunk N of M", the time to the next reminder, the elapsed time, and the controls
-   Pause/Resume, Done, and Stop.
+   Pause/Resume, Done, Mute/Unmute, and Stop.
 2. **Given** a task in overtime, **Then** the screen shows "Overtime" and the time over, counting
    up, in large text, in a colour distinct from the chunks, plus the elapsed time and Done.
 3. **Given** a running task, **Then** the notification reads "Chunk N of M: <task name>" with a
    countdown to the end of the chunk; in overtime it reads "Overtime: <task name>" with the time
-   over counting up; "Paused · " is in front while paused. Its buttons are Pause/Resume and Done.
+   over counting up; "Paused · " is in front while paused. Its buttons are Pause/Resume, Done, and
+   Mute/Unmute.
 4. **Given** the task was ended with Done or Stop, **Then** the screen says "Done" or "Stopped"
    with the elapsed time (and the time over, if any) and offers Start again, and the settings can
    be changed again.
 5. **Given** the user leaves the screen mid-task, **Then** the home screen's Task timer tile shows
    "In progress" and opening it shows the live task.
+
+---
+
+### User Story 5 - Go quiet mid-task (Priority: P2)
+
+The user is half-way through a task when a meeting starts. They mute the task from the live screen
+or the notification; from then on reminders only vibrate. After the meeting they unmute it.
+
+**Why this priority**: vibrate only before Start (Story 2) covers quiet places known in advance;
+switching mid-task saves stopping and restarting the task.
+
+**Independent Test**: Start a short task with sound, mute it from the notification with the screen
+off, feel the next reminder vibrate, unmute it from the screen, and hear the next one.
+
+**Acceptance Scenarios**:
+
+1. **Given** a running or paused task with sound, **When** the user taps Mute on the live screen or
+   in the notification, **Then** any cue about to play is dropped and every later cue vibrates
+   instead (FR-026); the button then reads Unmute.
+2. **Given** a muted task, **When** the user taps Unmute, **Then** later cues are spoken and played
+   again.
+3. **Given** a muted task killed by the OS, **When** it is resumed, **Then** it is still muted.
+4. **Given** a task was muted mid-way, **Then** the stored setting and the recent list keep the
+   value chosen before Start; muting mid-task changes only the running task.
 
 ---
 
@@ -215,6 +251,12 @@ chunk, in overtime, while paused, and after Done or Stop.
 - **Stored data missing or unreadable**: the defaults are used and saved; an unreadable recent
   list is treated as empty. Out-of-range values are brought into range; an interval longer than
   the total is set to the total.
+- **Vibrate only and music**: a muted task never takes audio focus, so music plays on at full
+  volume.
+- **Phone on silent or Do Not Disturb**: vibrations are sent as alarm vibrations, so they are felt
+  when the ringer is silent; with Do Not Disturb they follow the phone's setting for alarms.
+- **Muting during the countdown**: cues already due within the next second are dropped, so a
+  reminder can be missed only if Mute is tapped in the second before it.
 - **Long or odd task names**: names are trimmed and limited to 40 characters. The name is spoken
   as typed; the app does not check that it reads well aloud.
 
@@ -226,7 +268,8 @@ chunk, in overtime, while paused, and after Done or Stop.
 
 - **FR-001**: The app MUST keep one current task setting: a name (up to 40 characters, default
   "Task"), a total time (10 minutes to 8 hours, default 2 hours), a split (FR-006; default a
-  reminder every 30 minutes), and a "Warn 5 minutes before the end" option (default on).
+  reminder every 30 minutes), a "Warn 5 minutes before the end" option (default on), and a
+  "Vibrate only" option (default off).
 - **FR-002**: The total time, the reminder interval, and the chunk count MUST be changed with − / +
   step buttons, each disabled at its limit: the total and interval in 5-minute steps, the chunk
   count by 1. The reminder interval MUST also offer quick choices of 15, 30, 45, and 60 minutes
@@ -251,7 +294,7 @@ chunk, in overtime, while paused, and after Done or Stop.
 **Recent tasks**
 
 - **FR-007**: Each time a task is started, the app MUST record its setting (name, total, split,
-  warning option) at the top of a recent list on the device, keeping the 5 most recent distinct
+  warning option, vibrate only) at the top of a recent list on the device, keeping the 5 most recent distinct
   settings. Two settings are the same only when every value matches (the name compared after
   trimming, case-sensitive); starting a setting already in the list MUST move it to the top
   instead of adding it again. The same name MAY appear more than once with different settings.
@@ -286,14 +329,15 @@ chunk, in overtime, while paused, and after Done or Stop.
 - **FR-016**: Overtime MUST end by itself after 2 hours: the app MUST say "Stopping <name> after
   2 hours over." and end the session as stopped.
 - **FR-017**: The task session MUST be fully described by its plain data (chunks, overtime, name,
-  split, warning option, mode "task-timer"), so that spec 001 recovery rebuilds the same cues after
-  an OS kill, including in overtime.
+  split, warning option, muted state, mode "task-timer"), so that spec 001 recovery rebuilds the
+  same cues after an OS kill, including in overtime and including a mute made mid-task.
 
 **Task timer screen**
 
 - **FR-018**: When no task session is running or paused, the task timer screen MUST show the name,
   the total time, the split choice with its value (and the quick choices for "Remind every"), the
-  5-minute warning option, the chunk summary, the recent tasks, and Start.
+  5-minute warning option, the "Vibrate only" option, the chunk summary, the recent tasks, and
+  Start.
 - **FR-019**: While a chunk is running or paused, the screen MUST show the task name, the time left
   in the task in large text, "Chunk N of M", the time to the next reminder (hidden on the last
   chunk), the elapsed time, a paused label when paused, and the controls (FR-024).
@@ -301,16 +345,17 @@ chunk, in overtime, while paused, and after Done or Stop.
   text, in a colour distinct from the chunks, plus the elapsed time and the controls (FR-024).
 - **FR-021**: The notification MUST read "Chunk N of M: <name>" (just "<name>" for a single chunk)
   with the spec 006 countdown to the end of the chunk; in overtime "Overtime: <name>" with the time
-  over counting up; and "Paused · " in front while paused. Its action buttons MUST be Pause/Resume
-  and Done (FR-024).
+  over counting up; and "Paused · " in front while paused. Its action buttons MUST be Pause/Resume,
+  Done, and Mute/Unmute (FR-024, FR-027).
 - **FR-022**: After the task ends with Done, Stop, the overtime limit, or the pause limit, the screen MUST say
   "Done" or "Stopped" with the elapsed time and the time over (if any), and offer Start again,
   returning to the settings view.
 - **FR-023**: The home screen MUST show a Task timer tile that opens the task timer screen. While a
   task session is running or paused, the tile MUST show "In progress" and the screen MUST show the
   live task. A task session recovered after an OS kill MUST open the task timer screen.
-- **FR-024**: The task timer MUST offer only Pause/Resume, Done, and Stop as controls on its
-  screen, and Pause/Resume and Done as notification buttons. It MUST NOT offer Skip or Back,
+- **FR-024**: The task timer MUST offer only Pause/Resume, Done, Mute/Unmute, and Stop as controls
+  on its screen, and Pause/Resume, Done, and Mute/Unmute as notification buttons. It MUST NOT offer
+  Skip or Back,
   and the notification's Skip button MUST be replaced by Done for task sessions; other modes keep
   their controls unchanged.
 - **FR-025**: While a task session is paused, the app MUST play a soft beep (quieter and distinct
@@ -321,10 +366,32 @@ chunk, in overtime, while paused, and after Done or Stop.
   2 hours paused." in place of the last paused reminder and end the session as stopped. Other
   modes stay silent while paused.
 
+**Vibrate only**
+
+- **FR-026**: While a task is muted, the app MUST NOT speak, play any sound, or take audio focus.
+  Instead it MUST vibrate, with the screen off and the same timing accuracy as other cues, at
+  these moments only:
+
+  | Moment | Pattern |
+  |---|---|
+  | Chunk end (FR-012) | 2 short pulses |
+  | 5-minute warning (FR-013) | 1 short pulse |
+  | Time-up (FR-014) | 1 long pulse |
+  | Overtime reminder (FR-014) | 2 short pulses |
+  | Paused reminder (FR-025) | 1 very short pulse |
+  | Done (FR-015), overtime or pause limit (FR-016, FR-025) | 1 long pulse |
+
+  The start, the 3-2-1 countdown, and recovery announcements MUST NOT vibrate. Vibrations MUST be
+  felt with the ringer on silent.
+- **FR-027**: While a task is running or paused, the user MUST be able to mute and unmute it from
+  the live screen and from the notification. The change MUST apply from the next cue, MUST survive
+  recovery after an OS kill, and MUST NOT change the stored setting or the recent list. A task
+  started with "Vibrate only" on starts muted.
+
 ### Key Entities
 
 - **Task setting**: a name, a total time, a split (which kind, plus the interval and the chunk
-  count, both kept), and the 5-minute warning option. Stored on the device; versioned so later
+  count, both kept), the 5-minute warning option, and "Vibrate only". Stored on the device; versioned so later
   changes can migrate it.
 - **Recent task**: a copy of a task setting recorded when it was started. Up to 5, newest first,
   distinct. Stored on the device.
@@ -352,6 +419,10 @@ chunk, in overtime, while paused, and after Done or Stop.
   relaunch.
 - **SC-006**: A task killed by the OS mid-session, in a chunk or in overtime, resumes in 2 taps on
   relaunch, at the position the clock gives (spec 001 SC-008), with the task's own cues.
+- **SC-007**: With vibrate only, every vibration in FR-026 is felt on its due second within the
+  accuracy of spec 001 SC-001 for beeps, with the screen off and the ringer on silent, and music
+  playing alongside is never ducked.
+- **SC-008**: Muting or unmuting a running task takes 1 tap from the notification.
 
 ## Assumptions
 
@@ -369,6 +440,8 @@ chunk, in overtime, while paused, and after Done or Stop.
   way to rename, reorder, or delete entries other than by starting newer tasks.
 - The screen turns off as usual during a task; there is no "Keep screen on" option.
 - Reminder wording is English only, like the other modes.
+- Vibration patterns are fixed, not user-editable. Vibrate only applies to the task timer; other
+  modes are unchanged.
 - Out of scope: task history and statistics (roadmap: later), a saved and editable task library,
   recurring or scheduled tasks that start at a set time of day, to-do lists, sub-tasks with their
   own names per chunk, calendar integration, and system alarms that fire when the app is not
