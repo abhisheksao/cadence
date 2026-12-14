@@ -34,6 +34,9 @@ its own. Phase 2 is generic engine and platform work that every story needs.
   the user runs them.
 - Before ending a session: `npm run check` (lint + typecheck + all tests) must be green. Report
   which tasks were done and anything that did not match the contracts.
+- Known flaky under parallel load: src/components/LaunchCheck.test.tsx and
+  src/screens/RoutineEditScreen.test.tsx can hit the 10 s timeout in a full run. If they pass when
+  re-run on their own, note it in the report and carry on; do not change them in this spec.
 - Do not add dependencies, edit `android/` or `ios/`, change other modes' behaviour beyond what a
   contract row says, or use EAS. Text components come from `@/components/Text`
   (`Text`, `TextInput`), never from `react-native`.
@@ -125,7 +128,7 @@ warning, time-up, overtime reminders, paused reminders, the limits, and Done; sc
 - [ ] T033 [US1] Create src/modes/taskTimer.ts (`TASK_TIMER_MODE_ID`, `taskTimerDefinition`, `taskTimerMode` with route `/task-timer`, the handler with `cueFor`, `completion`, `pausedCueFor`) and register it in src/modes/index.ts, to pass T024 and T025 (R1, R4, R5, R6)
 - [ ] T034 [US1] Add `onDone` and `skipBack` to src/components/Controls.tsx to pass T026
 - [ ] T035 [US1] Create src/components/TaskTimerLiveView.tsx (US1 part) to pass T027
-- [ ] T036 [US1] Create src/screens/TaskTimerScreen.tsx (settings view with the name field and Start, live view, ended view), src/app/task-timer.tsx (re-export) and the "Task timer" title in src/app/_layout.tsx, to pass T028
+- [ ] T036 [US1] Create src/screens/TaskTimerScreen.tsx (settings view with the name field and Start, live view, ended view), src/app/task-timer.tsx (re-export) and the "Task timer" title in src/app/_layout.tsx, to pass T028. With `typedRoutes` on, a stale git-ignored `.expo/types/router.d.ts` rejects `'/task-timer'` in `tsc`: regenerate it by starting Metro once (`npx expo start`, then quit) or delete the file; never cast the route
 - [ ] T037 [US1] Add the Task timer tile to src/screens/HomeScreen.tsx to pass T029
 - [ ] T038 [US1] Native "Done" button (TN2): read `action` in `startService`/`updateNotification` in modules/cadence-session/android/src/main/java/io/github/abhisheksao/cadence/session/CadenceSessionModule.kt, keep it in SessionService.kt (`currentAction`, used on every rebuild), and in SessionNotification.kt build the second button as "Skip" (`ACTION_SKIP`, `skip`) or "Done" (`ACTION_DONE`, action `done`, a check icon such as `android.R.drawable.checkbox_on_background`). Build with `npx expo run:android` to confirm it compiles
 - [ ] T039 [US1] 🔧 device: release build (quickstart §2), then K2, K3, K4, K5, K6, K11, K15, K16, K17
