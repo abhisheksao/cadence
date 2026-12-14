@@ -2,11 +2,22 @@
 
 [![CI](https://github.com/abhisheksao/cadence/actions/workflows/ci.yml/badge.svg)](https://github.com/abhisheksao/cadence/actions/workflows/ci.yml)
 
-Spoken-cue timers that keep working with the screen off: a morning routine, run/walk intervals, and guided breathing. Cadence is built with Expo / React Native. It targets Android first and is ready to port to iOS.
+Spoken-cue timers that keep working with the screen off: a morning routine, run/walk intervals, guided breathing, and a task timer. Cadence is built with Expo / React Native. It targets Android first and is ready to port to iOS.
 
 > **Status:** early rebuild. Features are being specified and implemented one at a time. See [docs/roadmap.md](docs/roadmap.md).
 
 ## What works today
+
+### Task timer (spec 007)
+
+[Spec 007](specs/007-task-timer/spec.md) times a block of work, 10 minutes to 8 hours, split into chunks with a reminder at the end of each:
+
+- **Split**: "Remind every" an interval (the last chunk may be shorter) or "Split into" equal chunks. The screen shows the resulting chunks; the last 5 tasks started can be picked again with one tap.
+- **Cues**: a start phrase, "30 minutes done. 1 hour 30 minutes left." at each chunk end, an optional 5-minute warning, and "Time's up" at the end.
+- **Overtime**: counts up after the end, with a reminder at the same interval, until you tap **Done** (on screen or in the notification, which replaces Skip for tasks).
+- **Pause**: a soft beep and "<name> is paused." every 5 minutes.
+- **Vibrate only**: set before Start or toggled mid-task with Mute/Unmute on screen or in the notification; key moments vibrate in distinct patterns, felt even with the ringer silent.
+- **Limits**: after 2 hours of overtime or 2 hours paused, the app says why and ends the task as Stopped.
 
 ### Native foreground service & notification controls (spec 006)
 

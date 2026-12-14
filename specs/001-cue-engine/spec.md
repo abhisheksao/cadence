@@ -375,3 +375,14 @@ session, and run it to completion.
   component tests and lists on-device test steps.
 - The sample session stays in the app after the modes ship, as a developer/diagnostic entry; it
   can be hidden later if it confuses users.
+- **Amendment (2026-12, [spec 007](../007-task-timer/spec.md))**:
+  - Engine: added `complete()`, `Phase.maxSec` (for capped untimed overtime phases),
+    `pauseLimitSec` with the optional `CueHandler.pausedCueFor` (paused cues, one offer per
+    second), `pausedElapsedMs` in snapshots, and the stopped snapshot keeps the time spent in the
+    last phase. The limit second is always delivered, late if need be.
+  - Cues: new types `softBeep` and `vibrate` (on/off pattern).
+  - Controller: `complete()`, `setMuted()`; `SessionDefinition.muted` routes cues (vibrations
+    only while muted, audible cues only otherwise); `SessionDefinition.notificationAction`.
+  - Recovery: session records now store the real `pausedAt` timestamp when paused, refresh the
+    saved record while paused, and honour phase `maxSec` and `pauseLimitSec` caps during crash
+    recovery.

@@ -368,3 +368,12 @@ cues resume afterwards, and music ducked (not paused) for each cue before and af
 - Out of scope: native text-to-speech, iOS Live Activities (008), workout text format and deep
   links (007), media-session/lock-screen media controls (they would need focus that pauses
   music).
+- **Amendment (2026-12, [spec 007](../007-task-timer/spec.md))**:
+  - Notification controls: the second notification button can now be `"Done"`
+    (`notificationAction: 'done'`, emitting action `'done'`) instead of Skip, and an optional
+    third button appears when `muted` is a boolean: "Mute" (emits `mute`) when false, "Unmute"
+    (emits `unmute`) when true; none when `muted` is `null`.
+  - Vibration: added native `vibratePattern(timings)` (`USAGE_ALARM` on Android) so vibrate-only
+    cue patterns work reliably even with the device ringer silent.
+  - Numbering: specs were renumbered when 007 was inserted; iOS Live Activities is now spec 009
+    and the workout text format spec 008 (the references above keep the old numbers).

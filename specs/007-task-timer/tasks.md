@@ -232,10 +232,10 @@ summary, all saved; vibrate-only cues.
 
 ## Phase 8: Polish & Cross-Cutting Concerns
 
-- [ ] T067 [P] Add a "Task timer" section to README.md (what it does, vibrate only, the limits), matching the other modes' sections
-- [ ] T068 [P] Add a dated amendment note (2026-12, spec 007) to the Assumptions of specs/001-cue-engine/spec.md and specs/006-native-foreground-service/spec.md listing the changes in plan.md "Changes to earlier specs"
-- [ ] T069 Spec-vs-build review (Principle IX): walk FR-001–FR-027 and every contract row against the code; update spec.md/contracts in this branch where the build differs, and list the differences for the user
-- [ ] T070 `npm run check`, `npx expo-doctor`, local release build (quickstart §2)
+- [X] T067 [P] Add a "Task timer" section to README.md (what it does, vibrate only, the limits), matching the other modes' sections
+- [X] T068 [P] Add a dated amendment note (2026-12, spec 007) to the Assumptions of specs/001-cue-engine/spec.md and specs/006-native-foreground-service/spec.md listing the changes in plan.md "Changes to earlier specs"
+- [X] T069 Spec-vs-build review (Principle IX): walk FR-001–FR-027 and every contract row against the code; update spec.md/contracts in this branch where the build differs, and list the differences for the user
+- [X] T070 `npm run check`, `npx expo-doctor`, local release build (quickstart §2)
 - [ ] T071 🔧 device: K12, K13 (2-hour limits), K14 (8-hour task), K18 (permission diff); record timing-log summaries for K3–K6, K14, K19
 - [ ] T072 PR `007-task-timer` → `develop` (base set explicitly), with device results and the amendment list. Claude opens it after the user's go-ahead
 
