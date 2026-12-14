@@ -39,8 +39,9 @@ Cadence is built spec-first with [GitHub Spec Kit](https://github.com/github/spe
 | 004 | Breathe | presets (4-7-8, 3-4-7, 4-4-4, box, coherent), custom, beep or count aloud |
 | 005 | Tests & CI | Maestro end-to-end test (screen off), coverage reporting, GitHub Actions lint/typecheck/test/APK, release APKs on tag, spec-link check |
 | 006 | Native foreground service | custom Kotlin Expo Module replacing react-native-background-actions; notification pause/skip, live phase countdown in notification, sleep-proof clock, native audio focus (done) |
-| 007 | Workout DSL & sharing | text format parser/validator, import/export, `cadence://` deep links |
-| 008 | iOS | silent-audio keep-alive + Live Activities (Swift widget via config plugin); see `ios-live-activities.md` |
+| 007 | Task timer | a timed task (e.g. 2 hours) split into chunks by a custom reminder interval (15/30/45 min…); a voice reminder at the end of every chunk, screen off |
+| 008 | Workout DSL & sharing | text format parser/validator, import/export, `cadence://` deep links |
+| 009 | iOS | silent-audio keep-alive + Live Activities (Swift widget via config plugin); see `ios-live-activities.md` |
 
 Ongoing: ADRs in `docs/adr/` (no EAS, CNG, foreground service vs alarms, OEM background kills), README with demo GIF + architecture diagram, issue/PR templates, Conventional Commits, Renovate/Dependabot.
 

@@ -1,7 +1,7 @@
 import type { BackgroundHost, SessionAction } from './background';
 
 /**
- * Placeholder until spec 008 (silent-audio keep-alive and Live Activities). Sessions run while
+ * Placeholder until spec 009 (silent-audio keep-alive and Live Activities). Sessions run while
  * the app is in front; background execution is not guaranteed on iOS yet.
  */
 export const backgroundHost: BackgroundHost = {
