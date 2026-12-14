@@ -62,6 +62,8 @@ export default function TaskTimerScreen() {
           controls={controller}
           skipBack={false}
           onDone={() => controller.complete()}
+          muted={Boolean(session.definition.muted)}
+          onMute={(m) => controller.setMuted(m)}
         />
       </ScrollView>
     );

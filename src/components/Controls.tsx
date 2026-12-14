@@ -27,19 +27,24 @@ function ControlButton({ label, text, onPress, primary }: ButtonProps) {
   );
 }
 
-/** Pause/resume, optional back/skip, optional done, and stop for a running or paused session (User Story 2, R12). */
+/** Pause/resume, optional back/skip, optional done, optional mute/unmute, and stop (User Story 2, R12, TU8). */
 export function Controls({
   status,
   controls,
   onDone,
   skipBack = true,
+  muted = false,
+  onMute,
 }: {
   status: Status;
   controls: SessionControls;
   onDone?: () => void;
   skipBack?: boolean;
+  muted?: boolean;
+  onMute?: (muted: boolean) => void;
 }) {
   if (status !== 'running' && status !== 'paused') return null;
+  const muteLabel = muted ? 'Unmute' : 'Mute';
   return (
     <View style={styles.row}>
       {skipBack ? <ControlButton label="Back" text="⏮" onPress={() => controls.back()} /> : null}
@@ -50,6 +55,7 @@ export function Controls({
       )}
       {skipBack ? <ControlButton label="Skip to next phase" text="⏭" onPress={() => controls.skip()} /> : null}
       {onDone ? <ControlButton label="Done" text="Done" onPress={onDone} /> : null}
+      {onMute ? <ControlButton label={muteLabel} text={muteLabel} onPress={() => onMute(!muted)} /> : null}
       <ControlButton label="Stop" text="Stop" onPress={() => controls.stop()} />
     </View>
   );

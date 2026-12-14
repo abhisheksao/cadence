@@ -196,13 +196,13 @@ summary, all saved; vibrate-only cues.
 
 ### Tests for User Story 4 (write first, confirm they fail) ⚠️
 
-- [ ] T057 [P] [US4] Extend src/components/TaskTimerLiveView.test.tsx: TU6 "Chunk N of M" (hidden for one chunk), "Next reminder in m:ss" (hidden on the last chunk), "Paused" label; TU7 overtime colour differs from the chunk colour
-- [ ] T058 [P] [US4] Extend src/platform/notification.test.ts with task definitions: "Chunk 2 of 4: Write report" with a countdown, "Write report" for one chunk, "Overtime: Write report" with an `elapsed` timer, "Paused · Chunk 2 of 4: Write report · m:ss left"
-- [ ] T059 [P] [US4] Extend src/screens/HomeScreen.test.tsx: a recovered task session's route is `/task-timer` (TU10)
+- [X] T057 [P] [US4] Extend src/components/TaskTimerLiveView.test.tsx: TU6 "Chunk N of M" (hidden for one chunk), "Next reminder in m:ss" (hidden on the last chunk), "Paused" label; TU7 overtime colour differs from the chunk colour
+- [X] T058 [P] [US4] Extend src/platform/notification.test.ts with task definitions: "Chunk 2 of 4: Write report" with a countdown, "Write report" for one chunk, "Overtime: Write report" with an `elapsed` timer, "Paused · Chunk 2 of 4: Write report · m:ss left"
+- [X] T059 [P] [US4] Extend src/screens/HomeScreen.test.tsx: a recovered task session's route is `/task-timer` (TU10)
 
 ### Implementation for User Story 4
 
-- [ ] T060 [US4] Complete src/components/TaskTimerLiveView.tsx to pass T057; fix src/modes/taskTimer.ts or src/platform/notification.ts only if T058/T059 fail
+- [X] T060 [US4] Complete src/components/TaskTimerLiveView.tsx to pass T057; fix src/modes/taskTimer.ts or src/platform/notification.ts only if T058/T059 fail
 - [ ] T061 [US4] 🔧 device: K10 (ignore the Mute button until US5)
 
 **Checkpoint**: the screen and notification show where the task is.
@@ -217,13 +217,13 @@ summary, all saved; vibrate-only cues.
 
 ### Tests for User Story 5 (write first, confirm they fail) ⚠️
 
-- [ ] T062 [P] [US5] Extend src/components/Controls.test.tsx: an `onMute` prop with `muted` shows "Mute"/"Unmute" and calls `onMute(!muted)`
-- [ ] T063 [P] [US5] Extend src/screens/TaskTimerScreen.test.tsx: TU8 Mute/Unmute calls `controller.setMuted`, its label follows `state.definition.muted`, a "Muted" label shows while muted; the stored setting's `vibrateOnly` is unchanged after muting
+- [X] T062 [P] [US5] Extend src/components/Controls.test.tsx: an `onMute` prop with `muted` shows "Mute"/"Unmute" and calls `onMute(!muted)`
+- [X] T063 [P] [US5] Extend src/screens/TaskTimerScreen.test.tsx: TU8 Mute/Unmute calls `controller.setMuted`, its label follows `state.definition.muted`, a "Muted" label shows while muted; the stored setting's `vibrateOnly` is unchanged after muting
 
 ### Implementation for User Story 5
 
-- [ ] T064 [US5] Add `onMute`/`muted` to src/components/Controls.tsx and wire it in src/screens/TaskTimerScreen.tsx and src/components/TaskTimerLiveView.tsx to pass T062 and T063
-- [ ] T065 [US5] Native third button (TN5): read `muted` (boolean or absent) in CadenceSessionModule.kt, keep it in SessionService.kt, and in SessionNotification.kt add "Mute" (`ACTION_MUTE`, action `mute`) or "Unmute" (`ACTION_UNMUTE`, action `unmute`) with its own request code when it is a boolean. Build with `npx expo run:android`
+- [X] T064 [US5] Add `onMute`/`muted` to src/components/Controls.tsx and wire it in src/screens/TaskTimerScreen.tsx and src/components/TaskTimerLiveView.tsx to pass T062 and T063
+- [X] T065 [US5] Native third button (TN5): read `muted` (boolean or absent) in CadenceSessionModule.kt, keep it in SessionService.kt, and in SessionNotification.kt add "Mute" (`ACTION_MUTE`, action `mute`) or "Unmute" (`ACTION_UNMUTE`, action `unmute`) with its own request code when it is a boolean. Build with `npx expo run:android`
 - [ ] T066 [US5] 🔧 device: K10 (full), K22, K23
 
 **Checkpoint**: all five stories work.

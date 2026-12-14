@@ -19,6 +19,8 @@ object SessionNotification {
   private const val REQUEST_CODE_PAUSE_RESUME = 101
   private const val REQUEST_CODE_SKIP = 102
   private const val REQUEST_CODE_DONE = 103
+  private const val REQUEST_CODE_MUTE = 104
+  private const val REQUEST_CODE_UNMUTE = 105
 
   fun ensureChannel(context: Context) {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -53,7 +55,8 @@ object SessionNotification {
     timerKind: String? = null,
     timerMs: Long? = null,
     paused: Boolean = false,
-    action: String = "skip"
+    action: String = "skip",
+    muted: Boolean? = null
   ): Notification {
     ensureChannel(context)
 
@@ -143,6 +146,28 @@ object SessionNotification {
       pendingSecond
     ).build()
     builder.addAction(secondAction)
+
+    // Action 3: optional Mute or Unmute
+    if (muted != null) {
+      val muteActionName = if (muted) "unmute" else "mute"
+      val muteIntent = Intent(context, ActionReceiver::class.java).apply {
+        setAction("io.github.abhisheksao.cadence.session.ACTION_${muteActionName.uppercase()}")
+        putExtra("sessionId", sessionId)
+        putExtra("action", muteActionName)
+      }
+      val pendingMute = PendingIntent.getBroadcast(
+        context,
+        if (muted) REQUEST_CODE_UNMUTE else REQUEST_CODE_MUTE,
+        muteIntent,
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+      )
+      val muteAction = NotificationCompat.Action.Builder(
+        if (muted) android.R.drawable.ic_lock_silent_mode_off else android.R.drawable.ic_lock_silent_mode,
+        if (muted) "Unmute" else "Mute",
+        pendingMute
+      ).build()
+      builder.addAction(muteAction)
+    }
 
     return builder.build()
   }
