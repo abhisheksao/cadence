@@ -6,10 +6,12 @@ import { breatheDefinition } from '@/modes/breathe';
 import { routineDefinition } from '@/modes/routine';
 import { runWalkDefinition } from '@/modes/runWalk';
 import { sampleDefinition } from '@/modes/sample';
+import { taskTimerDefinition } from '@/modes/taskTimer';
 import { defaultRoutine } from '@/routine/defaults';
 import { defaultSettings } from '@/runWalk/settings';
 import type { SessionState } from '@/session/controller';
 import { useSession } from '@/session/useSession';
+import { defaultSettings as defaultTaskSettings } from '@/taskTimer/settings';
 
 import HomeScreen from './HomeScreen';
 
@@ -36,21 +38,34 @@ function BreatheStub() {
   return <Text>Breathe screen</Text>;
 }
 
+function TaskTimerStub() {
+  return <Text>Task timer screen</Text>;
+}
+
 const routes = {
   index: HomeScreen,
   sample: SampleStub,
   'routine/index': RoutineStub,
   'run-walk': RunWalkStub,
   breathe: BreatheStub,
+  'task-timer': TaskTimerStub,
 };
 
 describe('Home screen (FR-019)', () => {
-  it('shows a description for each of the three modes and none are marked coming soon (BU1)', async () => {
+  it('shows a description for each of the four modes and none are marked coming soon (BU1, TU1)', async () => {
     await renderRouter(routes);
     expect(screen.queryByText('Coming soon')).toBeNull();
-    expect(screen.getAllByTestId('mode-description')).toHaveLength(3);
+    expect(screen.getAllByTestId('mode-description')).toHaveLength(4);
     expect(screen.queryByLabelText(/^Breathe, coming soon/)).toBeNull();
     expect(screen.queryByLabelText(/^Run \/ walk, coming soon/)).toBeNull();
+  });
+
+  it('TU1: opens task timer', async () => {
+    const router = renderRouter(routes);
+    await router;
+    await fireEvent.press(screen.getByRole('button', { name: /^Task timer/ }));
+    expect(router.getPathname()).toBe('/task-timer');
+    expect(screen.getByText('Task timer screen')).toBeOnTheScreen();
   });
 
   it('opens run / walk (WU1)', async () => {
@@ -162,6 +177,25 @@ describe('Home screen (FR-019)', () => {
       withState(live(routine, 'running'));
       await renderRouter(routes);
       expect(screen.getByRole('button', { name: /^Breathe\./ })).toBeOnTheScreen();
+
+      withState(null);
+      await renderRouter(routes);
+      expect(screen.queryByText('In progress')).toBeNull();
+    });
+
+    const taskTimer = taskTimerDefinition(defaultTaskSettings());
+
+    it.each(['running', 'paused'] as const)('TU1: shows on the task timer tile while task-timer is %s', async (status) => {
+      withState(live(taskTimer, status));
+      await renderRouter(routes);
+      expect(screen.getByText('In progress')).toBeOnTheScreen();
+      expect(screen.getByRole('button', { name: /^Task timer, in progress/ })).toBeOnTheScreen();
+    });
+
+    it('TU1: does not show on the task timer tile for a routine session or when idle', async () => {
+      withState(live(routine, 'running'));
+      await renderRouter(routes);
+      expect(screen.getByRole('button', { name: /^Task timer\./ })).toBeOnTheScreen();
 
       withState(null);
       await renderRouter(routes);

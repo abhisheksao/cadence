@@ -36,4 +36,18 @@ describe('Controls', () => {
     await render(<Controls status="done" controls={controls()} />);
     expect(screen.queryByRole('button')).toBeNull();
   });
+
+  it('R12: hides Back and Skip when skipBack={false}, and shows Done calling onDone when provided', async () => {
+    const c = controls();
+    const onDone = jest.fn();
+    await render(<Controls status="running" controls={c} skipBack={false} onDone={onDone} />);
+
+    expect(screen.queryByRole('button', { name: 'Back' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Skip to next phase' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Pause' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Stop' })).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
+    expect(onDone).toHaveBeenCalledTimes(1);
+  });
 });
