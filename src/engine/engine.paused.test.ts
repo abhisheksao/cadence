@@ -133,6 +133,23 @@ describe('Engine: paused reminders and limits (EX4–EX7, EX10)', () => {
     expect(events).toContain('status:stopped');
   });
 
+  it('EX6: a stall of more than 2 s across the pause limit still offers the limit second, due now', () => {
+    const { engine, scheduler, clock, pausedOps } = setupPaused([timed('A', 60)], { pauseLimitSec: 5 });
+    engine.start();
+    scheduler.advance(3_000);
+    engine.pause();
+    scheduler.advance(2_000); // paused secs up to 3 offered
+
+    scheduler.suspend(6_000); // frozen past the limit, which was due 3 s ago
+    scheduler.advance(100);
+    const now = clock.now();
+    const limit = pausedOps.filter(({ op }) => op.pausedSec === 5);
+    expect(limit).toHaveLength(1);
+    expect(limit[0].op.at).toBe(now);
+    expect(pausedOps.some(({ op }) => op.pausedSec === 4)).toBe(false); // ordinary stale seconds still dropped
+    expect(engine.snapshot().status).toBe('stopped');
+  });
+
   it('EX7: without pauseLimitSec or without pausedCueFor, nothing is offered while paused and there is no limit', () => {
     const noLimit = setupPaused([timed('Task', 60)]);
     noLimit.engine.start();

@@ -631,6 +631,23 @@ describe('Engine: complete, maxSec, pausedElapsedMs, and end snapshots (EX1–EX
     expect(completions).toEqual([]);
   });
 
+  it('EX3: a stall of more than 2 s across maxSec still offers the limit second, due now', () => {
+    const overtime = { kind: 'overtime', title: 'Task', durationSec: null, maxSec: 5 } as Phase;
+    const { engine, scheduler, clock, ops, completions } = setupWithEvents([timed('Chunk', 2), overtime]);
+    engine.start();
+    scheduler.advance(2_000 + 2_000); // 2 s into overtime; secs up to 3 offered
+    const before = ops.length;
+
+    scheduler.suspend(6_000); // frozen past the limit: now 8 s into overtime, limit was due 3 s ago
+    scheduler.advance(100);
+    const now = clock.now();
+    const limit = ops.slice(before).filter((op) => op.index === 1 && op.sec === 5);
+    expect(limit).toHaveLength(1);
+    expect(limit[0].at).toBe(now);
+    expect(engine.snapshot().status).toBe('stopped');
+    expect(completions).toEqual([]);
+  });
+
   it('EX8: snapshot().pausedElapsedMs is now - pausedAt while paused, else 0', () => {
     const { engine, scheduler } = setupWithEvents([timed('A', 30)]);
     expect(engine.snapshot().pausedElapsedMs).toBe(0);
