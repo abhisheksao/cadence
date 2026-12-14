@@ -50,6 +50,8 @@ hours rather than minutes, and the reminders are sparse.
   field starts as "Task", which the user can overwrite.
 - Q: Should the app remind the user while a task is paused? → A: Yes, every 5 minutes paused: a
   soft beep and "<name> is paused." ("Task is paused." with the default name).
+- Q: Is there a limit on paused reminders? → A: Yes, 2 hours of pause, like overtime; then the task
+  stops by itself.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -194,7 +196,8 @@ chunk, in overtime, while paused, and after Done or Stop.
 - **Pause**: pausing stops the clock; the next reminder, the time-up, and overtime all move later
   by the paused time. Reminders count working time, not wall-clock time since Start. While paused,
   the app gives a soft beep and "<name> is paused." every 5 minutes (FR-025), in a chunk or in
-  overtime, until the user resumes, taps Done, or stops. Resuming resets this count.
+  overtime, until the user resumes, taps Done, or stops. Resuming resets this count. After 2 hours
+  paused in one go, the task stops by itself (FR-025).
 - **No Skip or Back**: the task timer does not offer the spec 001 Skip and Back controls, so the
   planned time can only be shortened by tapping Done. The notification's Skip button is replaced
   by Done (FR-024).
@@ -300,7 +303,7 @@ chunk, in overtime, while paused, and after Done or Stop.
   with the spec 006 countdown to the end of the chunk; in overtime "Overtime: <name>" with the time
   over counting up; and "Paused · " in front while paused. Its action buttons MUST be Pause/Resume
   and Done (FR-024).
-- **FR-022**: After the task ends with Done, Stop, or the overtime limit, the screen MUST say
+- **FR-022**: After the task ends with Done, Stop, the overtime limit, or the pause limit, the screen MUST say
   "Done" or "Stopped" with the elapsed time and the time over (if any), and offer Start again,
   returning to the settings view.
 - **FR-023**: The home screen MUST show a Task timer tile that opens the task timer screen. While a
@@ -314,7 +317,9 @@ chunk, in overtime, while paused, and after Done or Stop.
   from the countdown beeps) followed by "<name> is paused." each time a further 5 minutes of pause
   pass (at 5, 10, 15 … minutes), with the screen off and with the same timing accuracy and ducking
   as other cues. It MUST stop on resume, Done, or Stop, and MUST be rebuilt by recovery if the app
-  is killed while paused. Other modes stay silent while paused.
+  is killed while paused. After 2 hours paused in one go, the app MUST say "Stopping <name> after
+  2 hours paused." in place of the last paused reminder and end the session as stopped. Other
+  modes stay silent while paused.
 
 ### Key Entities
 
@@ -358,7 +363,8 @@ chunk, in overtime, while paused, and after Done or Stop.
 - Times are set in 5-minute steps. Reminders more often than every 5 minutes would interrupt rather
   than help, and 8 hours covers a working day.
 - Overtime is capped at 2 hours (clarified) so a forgotten task does not keep the phone awake
-  indefinitely; a task therefore runs for at most 10 hours.
+  indefinitely; a task therefore runs for at most 10 hours of task time. A single pause is
+  capped at 2 hours for the same reason (clarified).
 - 5 recent tasks are enough for repeated daily tasks without needing a list to manage; there is no
   way to rename, reorder, or delete entries other than by starting newer tasks.
 - The screen turns off as usual during a task; there is no "Keep screen on" option.
