@@ -4,9 +4,10 @@ import { Text } from 'react-native';
 import { defaultSettings as defaultBreatheSettings } from '@/breathe/settings';
 import { breatheDefinition } from '@/modes/breathe';
 import { routineDefinition } from '@/modes/routine';
+import { modes } from '@/modes';
 import { runWalkDefinition } from '@/modes/runWalk';
 import { sampleDefinition } from '@/modes/sample';
-import { taskTimerDefinition } from '@/modes/taskTimer';
+import { TASK_TIMER_MODE_ID, taskTimerDefinition } from '@/modes/taskTimer';
 import { defaultRoutine } from '@/routine/defaults';
 import { defaultSettings } from '@/runWalk/settings';
 import type { SessionState } from '@/session/controller';
@@ -200,6 +201,16 @@ describe('Home screen (FR-019)', () => {
       withState(null);
       await renderRouter(routes);
       expect(screen.queryByText('In progress')).toBeNull();
+    });
+
+    it('TU10: a recovered task session route is /task-timer and opening the tile shows the task screen', async () => {
+      expect(modes.get(TASK_TIMER_MODE_ID)?.route).toBe('/task-timer');
+      withState(live(taskTimer, 'paused'));
+      const router = renderRouter(routes);
+      await router;
+      await fireEvent.press(screen.getByRole('button', { name: /^Task timer, in progress/ }));
+      expect(router.getPathname()).toBe('/task-timer');
+      expect(screen.getByText('Task timer screen')).toBeOnTheScreen();
     });
   });
 });

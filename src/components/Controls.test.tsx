@@ -49,5 +49,19 @@ describe('Controls', () => {
 
     await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
     expect(onDone).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('button', { name: /Mute|Unmute/ })).toBeNull();
+  });
+
+  it('shows Mute/Unmute when onMute is passed and calls onMute(!muted)', async () => {
+    const c = controls();
+    const onMute = jest.fn();
+    const { rerender } = await render(<Controls status="running" controls={c} muted={false} onMute={onMute} />);
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Mute' }));
+    expect(onMute).toHaveBeenCalledWith(true);
+
+    await rerender(<Controls status="running" controls={c} muted onMute={onMute} />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Unmute' }));
+    expect(onMute).toHaveBeenCalledWith(false);
   });
 });

@@ -1,5 +1,7 @@
 import type { SessionSnapshot } from '@/engine/types';
+import { taskTimerDefinition } from '@/modes/taskTimer';
 import type { SessionDefinition } from '@/session/types';
+import { defaultSettings } from '@/taskTimer/settings';
 
 import { formatClock, notificationState } from './notification';
 
@@ -249,5 +251,102 @@ describe('notificationState (NS1–NS5)', () => {
     });
     expect(notificationState({ ...taskDef, muted: true }, snap)?.muted).toBe(true);
     expect(notificationState(makeDefinition('Other'), snap)).toMatchObject({ action: 'skip', muted: null });
+  });
+
+  describe('taskTimerDefinition notification states (US4, T058)', () => {
+    const fourChunks = taskTimerDefinition({
+      ...defaultSettings(),
+      name: 'Write report',
+      totalSec: 7_200,
+      split: 'every',
+      intervalSec: 1_800,
+    });
+    const oneChunk = taskTimerDefinition({
+      ...defaultSettings(),
+      name: 'Write report',
+      totalSec: 1_800,
+      split: 'every',
+      intervalSec: 1_800,
+    });
+
+    it('formats Chunk 2 of 4 with countdown timer', () => {
+      const snap: SessionSnapshot = {
+        status: 'running',
+        index: 1,
+        phase: fourChunks.phases[1],
+        phaseElapsedMs: 300_000,
+        phaseRemainingMs: 1_500_000,
+        totalElapsedMs: 2_100_000,
+        pausedElapsedMs: 0,
+      };
+      expect(notificationState(fourChunks, snap)).toEqual({
+        title: 'Write report',
+        text: 'Chunk 2 of 4: Write report',
+        timer: { kind: 'countdown', remainingMs: 1_500_000 },
+        paused: false,
+        action: 'done',
+        muted: false,
+      });
+    });
+
+    it('formats single chunk without "Chunk 1 of 1"', () => {
+      const snap: SessionSnapshot = {
+        status: 'running',
+        index: 0,
+        phase: oneChunk.phases[0],
+        phaseElapsedMs: 120_000,
+        phaseRemainingMs: 1_680_000,
+        totalElapsedMs: 120_000,
+        pausedElapsedMs: 0,
+      };
+      expect(notificationState(oneChunk, snap)).toEqual({
+        title: 'Write report',
+        text: 'Write report',
+        timer: { kind: 'countdown', remainingMs: 1_680_000 },
+        paused: false,
+        action: 'done',
+        muted: false,
+      });
+    });
+
+    it('formats Overtime with elapsed timer', () => {
+      const snap: SessionSnapshot = {
+        status: 'running',
+        index: 4,
+        phase: fourChunks.phases[4],
+        phaseElapsedMs: 125_000,
+        phaseRemainingMs: null,
+        totalElapsedMs: 7_325_000,
+        pausedElapsedMs: 0,
+      };
+      expect(notificationState(fourChunks, snap)).toEqual({
+        title: 'Write report',
+        text: 'Overtime: Write report',
+        timer: { kind: 'elapsed', elapsedMs: 125_000 },
+        paused: false,
+        action: 'done',
+        muted: false,
+      });
+    });
+
+    it('formats Paused · Chunk 2 of 4: Write report · m:ss left', () => {
+      const snap: SessionSnapshot = {
+        status: 'paused',
+        index: 1,
+        phase: fourChunks.phases[1],
+        phaseElapsedMs: 300_000,
+        phaseRemainingMs: 1_500_000,
+        totalElapsedMs: 2_100_000,
+        pausedElapsedMs: 60_000,
+      };
+      expect(notificationState(fourChunks, snap)).toEqual({
+        title: 'Write report',
+        text: 'Paused · Chunk 2 of 4: Write report · 25:00 left',
+        timer: null,
+        paused: true,
+        action: 'done',
+        muted: false,
+      });
+    });
   });
 });

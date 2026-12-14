@@ -287,3 +287,24 @@ describe('TaskTimerScreen: US3 recent tasks (TU4, TU5)', () => {
     });
   });
 });
+
+describe('TaskTimerScreen: US5 mid-task mute (TU8)', () => {
+  it('TU8: Mute/Unmute calls controller.setMuted, follows state.definition.muted, shows Muted badge, and leaves vibrateOnly unchanged', async () => {
+    expect(store.get().settings.vibrateOnly).toBe(false);
+
+    withSession(taskState(0, { status: 'running', definition: { ...definition, muted: false } }));
+    const { rerender } = await render(<TaskTimerScreen />);
+
+    expect(screen.queryByText('Muted')).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Mute' }));
+    expect(controller.setMuted).toHaveBeenCalledWith(true);
+    expect(store.get().settings.vibrateOnly).toBe(false);
+
+    withSession(taskState(0, { status: 'running', definition: { ...definition, muted: true } }));
+    await rerender(<TaskTimerScreen />);
+
+    expect(screen.getByText('Muted')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Unmute' }));
+    expect(controller.setMuted).toHaveBeenCalledWith(false);
+  });
+});
