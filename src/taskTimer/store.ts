@@ -1,26 +1,61 @@
 import type { KeyValueStore } from '@/storage/types';
 
-import { defaultSettings } from './settings';
-import type { TaskTimerSettings, TaskTimerValue } from './types';
+import { LIMITS, defaultSettings, displayName, maxChunkCount } from './settings';
+import type { RecentTask, TaskTimerSettings, TaskTimerValue } from './types';
 
 /** Storage key of the task timer value (settings + recent list). */
 export const TASK_TIMER_KEY = 'task-timer:v1';
+const MAX_RECENT = 5;
 
-const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null;
+const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
-function isSettings(v: unknown): v is TaskTimerSettings {
-  if (!isObject(v)) return false;
+function snapClamp(raw: unknown, min: number, max: number, step: number, fallback: number): number {
+  if (typeof raw !== 'number' || !Number.isFinite(raw)) return fallback;
+  const snapped = Math.round(raw / step) * step;
+  return Math.max(min, Math.min(max, snapped));
+}
+
+function repairSettings(raw: unknown): TaskTimerSettings {
+  const d = defaultSettings();
+  if (!isObject(raw)) return d;
+  const totalSec = snapClamp(raw.totalSec, LIMITS.totalSec.min, LIMITS.totalSec.max, LIMITS.totalSec.step, d.totalSec);
+  const intervalSec = snapClamp(
+    raw.intervalSec,
+    LIMITS.intervalSec.min,
+    totalSec,
+    LIMITS.intervalSec.step,
+    Math.min(d.intervalSec, totalSec),
+  );
+  const maxChunks = maxChunkCount(totalSec);
+  const chunkCount = snapClamp(
+    raw.chunkCount,
+    LIMITS.chunkCount.min,
+    maxChunks,
+    LIMITS.chunkCount.step,
+    Math.min(d.chunkCount, maxChunks),
+  );
+  const name = typeof raw.name === 'string' ? raw.name.slice(0, LIMITS.nameMaxLength) : d.name;
+  const split = raw.split === 'every' || raw.split === 'equal' ? raw.split : d.split;
+  const warnFiveMin = typeof raw.warnFiveMin === 'boolean' ? raw.warnFiveMin : d.warnFiveMin;
+  const vibrateOnly = typeof raw.vibrateOnly === 'boolean' ? raw.vibrateOnly : d.vibrateOnly;
+  return { name, totalSec, split, intervalSec, chunkCount, warnFiveMin, vibrateOnly };
+}
+
+function repairRecentEntry(raw: unknown): RecentTask | null {
+  if (!isObject(raw) || typeof raw.name !== 'string') return null;
+  const repaired = repairSettings(raw);
+  return { ...repaired, name: displayName({ name: repaired.name }) };
+}
+
+export function sameTaskSettings(a: TaskTimerSettings, b: TaskTimerSettings): boolean {
   return (
-    typeof v.name === 'string' &&
-    typeof v.totalSec === 'number' &&
-    Number.isFinite(v.totalSec) &&
-    (v.split === 'every' || v.split === 'equal') &&
-    typeof v.intervalSec === 'number' &&
-    Number.isFinite(v.intervalSec) &&
-    typeof v.chunkCount === 'number' &&
-    Number.isFinite(v.chunkCount) &&
-    typeof v.warnFiveMin === 'boolean' &&
-    typeof v.vibrateOnly === 'boolean'
+    a.name === b.name &&
+    a.totalSec === b.totalSec &&
+    a.split === b.split &&
+    a.intervalSec === b.intervalSec &&
+    a.chunkCount === b.chunkCount &&
+    a.warnFiveMin === b.warnFiveMin &&
+    a.vibrateOnly === b.vibrateOnly
   );
 }
 
@@ -34,9 +69,19 @@ export function parseTaskTimer(raw: string | null): TaskTimerValue | null {
     return null;
   }
   if (!isObject(value) || value.version !== 1) return null;
-  if (!isSettings(value.settings) || !Array.isArray(value.recent)) return null;
-  if (!value.recent.every(isSettings)) return null;
-  return value as TaskTimerValue;
+
+  const settings = repairSettings(value.settings);
+  const recent: RecentTask[] = [];
+  if (Array.isArray(value.recent)) {
+    for (const item of value.recent) {
+      const entry = repairRecentEntry(item);
+      if (!entry) continue;
+      if (recent.some((existing) => sameTaskSettings(existing, entry))) continue;
+      recent.push(entry);
+      if (recent.length >= MAX_RECENT) break;
+    }
+  }
+  return { version: 1, settings, recent };
 }
 
 /**
@@ -72,6 +117,24 @@ export class TaskTimerStore {
     this.value = next;
     this.save(next);
     this.listeners.forEach((l) => l(next));
+  }
+
+  /** Records a started task at the top of recent (trimmed, deduplicated, max 5) (TS13). */
+  recordStart(settings: TaskTimerSettings) {
+    const entry: RecentTask = { ...settings, name: displayName(settings) };
+    this.update((v) => ({
+      ...v,
+      recent: [entry, ...v.recent.filter((r) => !sameTaskSettings(r, entry))].slice(0, MAX_RECENT),
+    }));
+  }
+
+  /** Copies recent entry `index` into settings without touching `recent` (TS14). */
+  applyRecent(index: number) {
+    this.update((v) => {
+      const entry = v.recent[index];
+      if (!entry) return v;
+      return { ...v, settings: { ...entry } };
+    });
   }
 
   private save(value: TaskTimerValue) {

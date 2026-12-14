@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View, useColorScheme } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Switch, View, useColorScheme } from 'react-native';
 
 import { Controls } from '@/components/Controls';
+import { Stepper } from '@/components/Stepper';
 import { TaskTimerLiveView } from '@/components/TaskTimerLiveView';
 import { Text, TextInput } from '@/components/Text';
 import { formatClock } from '@/format/clock';
@@ -9,8 +10,29 @@ import { TASK_TIMER_MODE_ID, taskTimerDefinition } from '@/modes/taskTimer';
 import type { SessionState } from '@/session/controller';
 import { useKeepScreenOn } from '@/session/useKeepScreenOn';
 import { useSession } from '@/session/useSession';
-import { LIMITS, setName } from '@/taskTimer/settings';
+import {
+  LIMITS,
+  QUICK_INTERVALS,
+  adjust,
+  canAdjust,
+  chunkSummary,
+  formatCompactDuration,
+  quickState,
+  setInterval,
+  setName,
+  setSplit,
+  setVibrateOnly,
+} from '@/taskTimer/settings';
+import type { RecentTask } from '@/taskTimer/types';
 import { useTaskTimer } from '@/taskTimer/useTaskTimer';
+
+function formatRecentRow(entry: RecentTask): string {
+  const splitText =
+    entry.split === 'every'
+      ? `every ${formatCompactDuration(entry.intervalSec)}`
+      : `${entry.chunkCount} parts`;
+  return `${entry.name} · ${formatCompactDuration(entry.totalSec)} · ${splitText}${entry.vibrateOnly ? ' · vibrate' : ''}`;
+}
 
 /**
  * Runs the task timer mode. Shows live controls while a task-timer session is running or paused,
@@ -19,7 +41,7 @@ import { useTaskTimer } from '@/taskTimer/useTaskTimer';
  */
 export default function TaskTimerScreen() {
   const { state, controller } = useSession();
-  const { settings, store } = useTaskTimer();
+  const { settings, recent, store } = useTaskTimer();
   const dark = useColorScheme() === 'dark';
   const color = dark ? '#E6EDF3' : '#0E1116';
   const inputBg = dark ? '#1A1F27' : '#F2F4F7';
@@ -77,6 +99,7 @@ export default function TaskTimerScreen() {
 
   const start = () => {
     setDismissedSession(null);
+    store.recordStart(settings);
     controller.start(taskTimerDefinition(settings)).catch((e: unknown) => {
       console.warn('Could not start the task', e);
     });
@@ -95,6 +118,136 @@ export default function TaskTimerScreen() {
             style={[styles.input, { color, backgroundColor: inputBg, borderColor: border }]}
           />
         </View>
+
+        <Stepper
+          label="Total"
+          value={formatCompactDuration(settings.totalSec)}
+          canDecrease={canAdjust(settings, 'totalSec', -1)}
+          canIncrease={canAdjust(settings, 'totalSec', 1)}
+          onChange={(dir) => store.update((v) => ({ ...v, settings: adjust(v.settings, 'totalSec', dir) }))}
+        />
+
+        <View style={styles.splitRow}>
+          {(
+            [
+              ['every', 'Remind every'],
+              ['equal', 'Split into'],
+            ] as const
+          ).map(([mode, label]) => {
+            const selected = settings.split === mode;
+            return (
+              <Pressable
+                key={mode}
+                accessibilityRole="button"
+                accessibilityLabel={label}
+                accessibilityState={{ selected }}
+                onPress={() => store.update((v) => ({ ...v, settings: setSplit(v.settings, mode) }))}
+                style={({ pressed }) => [
+                  styles.splitButton,
+                  {
+                    backgroundColor: selected ? '#FF7A45' : inputBg,
+                    borderColor: selected ? '#FF7A45' : border,
+                    opacity: pressed ? 0.75 : 1,
+                  },
+                ]}
+              >
+                <Text style={[styles.splitText, { color: selected ? '#0E1116' : color }]}>{label}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+
+        {settings.split === 'every' ? (
+          <>
+            <View style={styles.quickRow}>
+              {QUICK_INTERVALS.map((sec) => {
+                const { selected, disabled } = quickState(settings, sec);
+                const label = `${sec / 60} min`;
+                return (
+                  <Pressable
+                    key={sec}
+                    accessibilityRole="button"
+                    accessibilityLabel={label}
+                    accessibilityState={{ selected, disabled }}
+                    disabled={disabled}
+                    onPress={() => store.update((v) => ({ ...v, settings: setInterval(v.settings, sec) }))}
+                    style={({ pressed }) => [
+                      styles.quickButton,
+                      {
+                        backgroundColor: selected ? '#FF7A45' : inputBg,
+                        borderColor: selected ? '#FF7A45' : border,
+                        opacity: disabled ? 0.35 : pressed ? 0.75 : 1,
+                      },
+                    ]}
+                  >
+                    <Text style={[styles.quickText, { color: selected ? '#0E1116' : color }]}>{label}</Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+            <Stepper
+              label="Remind every"
+              value={formatCompactDuration(settings.intervalSec)}
+              canDecrease={canAdjust(settings, 'intervalSec', -1)}
+              canIncrease={canAdjust(settings, 'intervalSec', 1)}
+              onChange={(dir) => store.update((v) => ({ ...v, settings: adjust(v.settings, 'intervalSec', dir) }))}
+            />
+          </>
+        ) : (
+          <Stepper
+            label="Split into"
+            value={`${settings.chunkCount} parts`}
+            canDecrease={canAdjust(settings, 'chunkCount', -1)}
+            canIncrease={canAdjust(settings, 'chunkCount', 1)}
+            onChange={(dir) => store.update((v) => ({ ...v, settings: adjust(v.settings, 'chunkCount', dir) }))}
+          />
+        )}
+
+        <Text style={[styles.summary, { color }]}>{chunkSummary(settings)}</Text>
+
+        <View style={styles.switches}>
+          <View style={styles.switchRow}>
+            <Text style={[styles.switchLabel, { color }]}>Warn 5 minutes before the end</Text>
+            <Switch
+              accessibilityLabel="Warn 5 minutes before the end"
+              value={settings.warnFiveMin}
+              onValueChange={(val) =>
+                store.update((v) => ({ ...v, settings: { ...v.settings, warnFiveMin: val } }))
+              }
+            />
+          </View>
+          <View style={styles.switchRow}>
+            <Text style={[styles.switchLabel, { color }]}>Vibrate only</Text>
+            <Switch
+              accessibilityLabel="Vibrate only"
+              value={settings.vibrateOnly}
+              onValueChange={(val) => store.update((v) => ({ ...v, settings: setVibrateOnly(v.settings, val) }))}
+            />
+          </View>
+        </View>
+
+        {recent.length > 0 ? (
+          <View style={styles.recent}>
+            <Text style={[styles.label, { color }]}>Recent</Text>
+            {recent.map((entry, i) => {
+              const rowText = formatRecentRow(entry);
+              return (
+                <Pressable
+                  key={`${i}-${rowText}`}
+                  accessibilityRole="button"
+                  accessibilityLabel={rowText}
+                  onPress={() => store.applyRecent(i)}
+                  style={({ pressed }) => [
+                    styles.recentRow,
+                    { backgroundColor: inputBg, borderColor: border, opacity: pressed ? 0.75 : 1 },
+                  ]}
+                >
+                  <Text style={[styles.recentText, { color }]}>{rowText}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        ) : null}
       </ScrollView>
 
       <Pressable
@@ -113,7 +266,7 @@ const styles = StyleSheet.create({
   container: { flex: 1, padding: 16, gap: 12 },
   live: { padding: 24, gap: 32, alignItems: 'center' },
   settings: { flex: 1 },
-  settingsContent: { gap: 16 },
+  settingsContent: { gap: 12 },
   field: { gap: 6 },
   label: { fontSize: 15, fontWeight: '600' },
   input: {
@@ -123,6 +276,31 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     fontSize: 18,
   },
+  splitRow: { flexDirection: 'row', gap: 8 },
+  splitButton: {
+    flex: 1,
+    paddingVertical: 10,
+    borderRadius: 12,
+    borderWidth: 1,
+    alignItems: 'center',
+  },
+  splitText: { fontSize: 15, fontWeight: '600' },
+  quickRow: { flexDirection: 'row', gap: 8 },
+  quickButton: {
+    flex: 1,
+    paddingVertical: 10,
+    borderRadius: 10,
+    borderWidth: 1,
+    alignItems: 'center',
+  },
+  quickText: { fontSize: 14, fontWeight: '600' },
+  summary: { fontSize: 15, opacity: 0.75, textAlign: 'center', paddingVertical: 4 },
+  switches: { gap: 12, paddingTop: 4 },
+  switchRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  switchLabel: { fontSize: 16, flex: 1 },
+  recent: { gap: 8, paddingTop: 8 },
+  recentRow: { borderWidth: 1, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12 },
+  recentText: { fontSize: 15 },
   endedContainer: { flex: 1, padding: 24, justifyContent: 'space-between' },
   ended: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 8 },
   endedTitle: { fontSize: 28, fontWeight: '700' },

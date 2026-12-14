@@ -52,6 +52,7 @@ export function taskTimerDefinition(settings: TaskTimerSettings): SessionDefinit
       overtimeEverySec,
     },
     keepScreenOn: false,
+    muted: settings.vibrateOnly,
     notificationAction: 'done',
     pauseLimitSec: PAUSE_LIMIT_SEC,
   };
@@ -81,12 +82,16 @@ function handlerFor(definition: SessionDefinition<TaskVoice>): CueHandler {
     cueFor({ phase, index, sec, remaining, next, isPhaseStart }) {
       if (phase.kind === 'overtime') {
         if (phase.maxSec !== undefined && sec === phase.maxSec) {
-          return { type: 'say', text: `Stopping ${voice.name} after 2 hours over.`, interrupt: true };
+          return [
+            { type: 'say', text: `Stopping ${voice.name} after 2 hours over.`, interrupt: true },
+            { type: 'vibrate', pattern: [800] },
+          ];
         }
         if (isPhaseStart && sec === 0) {
           return [
             { type: 'chime' },
             { type: 'say', text: `Time's up for ${voice.name}. Tap Done when you finish.`, offsetMs: 700, interrupt: true },
+            { type: 'vibrate', pattern: [800] },
           ];
         }
         if (isPhaseStart && sec > 0) {
@@ -96,6 +101,7 @@ function handlerFor(definition: SessionDefinition<TaskVoice>): CueHandler {
           return [
             { type: 'beep' },
             { type: 'say', text: `${spokenHoursMinutes(sec)} over.`, offsetMs: 400 },
+            { type: 'vibrate', pattern: [200, 150, 200] },
           ];
         }
         return null;
@@ -111,11 +117,14 @@ function handlerFor(definition: SessionDefinition<TaskVoice>): CueHandler {
         }
         const doneSec = elapsedBefore[index] ?? 0;
         const leftSec = total - doneSec;
-        return {
-          type: 'say',
-          text: `${spokenHoursMinutes(doneSec)} done. ${spokenHoursMinutes(leftSec)} left.`,
-          interrupt: true,
-        };
+        return [
+          {
+            type: 'say',
+            text: `${spokenHoursMinutes(doneSec)} done. ${spokenHoursMinutes(leftSec)} left.`,
+            interrupt: true,
+          },
+          { type: 'vibrate', pattern: [200, 150, 200] },
+        ];
       }
 
       if (remaining === 1) return { type: 'beepLast' };
@@ -127,7 +136,10 @@ function handlerFor(definition: SessionDefinition<TaskVoice>): CueHandler {
         (phase.durationSec ?? 0) > FIVE_MIN_WARN_SEC &&
         remaining === FIVE_MIN_WARN_SEC
       ) {
-        return { type: 'say', text: '5 minutes left.' };
+        return [
+          { type: 'say', text: '5 minutes left.' },
+          { type: 'vibrate', pattern: [200] },
+        ];
       }
 
       return null;
@@ -137,17 +149,22 @@ function handlerFor(definition: SessionDefinition<TaskVoice>): CueHandler {
       return [
         { type: 'chime' },
         { type: 'say', text: `${voice.name} is done.`, offsetMs: 700 },
+        { type: 'vibrate', pattern: [800] },
       ];
     },
 
     pausedCueFor({ pausedSec }) {
       if (pausedSec === PAUSE_LIMIT_SEC) {
-        return { type: 'say', text: `Stopping ${voice.name} after 2 hours paused.`, interrupt: true };
+        return [
+          { type: 'say', text: `Stopping ${voice.name} after 2 hours paused.`, interrupt: true },
+          { type: 'vibrate', pattern: [800] },
+        ];
       }
       if (pausedSec > 0 && pausedSec < PAUSE_LIMIT_SEC && pausedSec % PAUSED_REMINDER_SEC === 0) {
         return [
           { type: 'softBeep' },
           { type: 'say', text: `${voice.name} is paused.`, offsetMs: 400 },
+          { type: 'vibrate', pattern: [80] },
         ];
       }
       return null;

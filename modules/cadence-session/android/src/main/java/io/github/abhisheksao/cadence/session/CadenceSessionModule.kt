@@ -2,6 +2,7 @@ package io.github.abhisheksao.cadence.session
 
 import android.content.Context
 import android.content.Intent
+import android.media.AudioAttributes
 import android.os.Build
 import android.os.SystemClock
 import android.os.VibrationEffect
@@ -15,6 +16,16 @@ import java.lang.ref.WeakReference
 
 class CadenceSessionModule : Module() {
   private var focus: Focus? = null
+
+  private fun getVibrator(context: Context): Vibrator? {
+    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+      val vm = context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager
+      vm?.defaultVibrator
+    } else {
+      @Suppress("DEPRECATION")
+      context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
+    }
+  }
 
   private fun getFocus(): Focus? {
     if (focus == null) {
@@ -163,18 +174,31 @@ class CadenceSessionModule : Module() {
 
     Function("vibrate") { ms: Long ->
       val context = appContext.reactContext ?: return@Function
-      val vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        val vm = context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager
-        vm?.defaultVibrator
-      } else {
-        @Suppress("DEPRECATION")
-        context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
-      }
+      val vibrator = getVibrator(context) ?: return@Function
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-        vibrator?.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE))
+        vibrator.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE))
       } else {
         @Suppress("DEPRECATION")
-        vibrator?.vibrate(ms)
+        vibrator.vibrate(ms)
+      }
+    }
+
+    Function("vibratePattern") { timings: List<Double> ->
+      val context = appContext.reactContext ?: return@Function
+      if (timings.isEmpty()) return@Function
+      val vibrator = getVibrator(context) ?: return@Function
+      val pattern = LongArray(timings.size + 1) { idx ->
+        if (idx == 0) 0L else timings[idx - 1].toLong().coerceAtLeast(0L)
+      }
+      val attrs = AudioAttributes.Builder()
+        .setUsage(AudioAttributes.USAGE_ALARM)
+        .build()
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        @Suppress("DEPRECATION")
+        vibrator.vibrate(VibrationEffect.createWaveform(pattern, -1), attrs)
+      } else {
+        @Suppress("DEPRECATION")
+        vibrator.vibrate(pattern, -1, attrs)
       }
     }
   }

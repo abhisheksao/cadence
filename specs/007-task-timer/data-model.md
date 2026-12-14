@@ -64,7 +64,7 @@ name is not a string, is dropped; its numbers are repaired like the settings; th
 
 `chunkSummary(settings)` gives the screen text (FR-005): `"4 chunks of 30 minutes"`,
 `"3 chunks: 45 + 45 + 30 minutes"`, `"1 chunk of 2 hours"`, and past 4 uneven chunks
-`"13 chunks of 35 minutes, last 25 minutes"` (8 h every 35 min). Equal chunks that differ by a
+`"14 chunks of 35 minutes, last 25 minutes"` (8 h every 35 min). Equal chunks that differ by a
 second count as equal (`"7 chunks of 17 minutes"`). Lengths here are shown rounded to the nearest minute,
 as `h:mm` from 1 hour up (e.g. `"2 chunks of 1:30"`).
 

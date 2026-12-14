@@ -147,20 +147,20 @@ summary, all saved; vibrate-only cues.
 
 ### Tests for User Story 2 (write first, confirm they fail) ⚠️
 
-- [ ] T040 [P] [US2] Extend src/taskTimer/settings.test.ts: TS2–TS6, TS9 (`chunkSummary` texts from data-model.md), TS15
-- [ ] T041 [P] [US2] Extend src/taskTimer/store.test.ts: TS10 field-by-field repair (wrong types, out of range, off-step, interval above total, chunk count above max, broken recent entries dropped, recent cut to 5 and deduplicated)
-- [ ] T042 [P] [US2] Extend src/modes/taskTimer.test.ts: TD6 and TC16 (one `vibrate` cue per key moment with the patterns in data-model.md; none for TC1–TC3, TC5, TC11)
-- [ ] T043 [P] [US2] Extend src/session/controller.test.ts with a task-timer run: muted from the start, only the TC16 vibrations reach the `FakeCuePlayer` and no focus is requested
-- [ ] T044 [P] [US2] Extend src/screens/TaskTimerScreen.test.tsx: total stepper, "Remind every"/"Split into" choice with the active stepper, quick choices (selected/disabled per TS5), warning switch, "Vibrate only" switch, chunk summary updating on each change (TU2)
-- [ ] T045 [P] [US2] Create src/platform/audio.android.test.ts: `vibratePattern` calls the native function with the timings and does nothing when the module is missing
+- [X] T040 [P] [US2] Extend src/taskTimer/settings.test.ts: TS2–TS6, TS9 (`chunkSummary` texts from data-model.md), TS15
+- [X] T041 [P] [US2] Extend src/taskTimer/store.test.ts: TS10 field-by-field repair (wrong types, out of range, off-step, interval above total, chunk count above max, broken recent entries dropped, recent cut to 5 and deduplicated)
+- [X] T042 [P] [US2] Extend src/modes/taskTimer.test.ts: TD6 and TC16 (one `vibrate` cue per key moment with the patterns in data-model.md; none for TC1–TC3, TC5, TC11)
+- [X] T043 [P] [US2] Extend src/session/controller.test.ts with a task-timer run: muted from the start, only the TC16 vibrations reach the `FakeCuePlayer` and no focus is requested
+- [X] T044 [P] [US2] Extend src/screens/TaskTimerScreen.test.tsx: total stepper, "Remind every"/"Split into" choice with the active stepper, quick choices (selected/disabled per TS5), warning switch, "Vibrate only" switch, chunk summary updating on each change (TU2)
+- [X] T045 [P] [US2] Create src/platform/audio.android.test.ts: `vibratePattern` calls the native function with the timings and does nothing when the module is missing
 
 ### Implementation for User Story 2
 
-- [ ] T046 [US2] Add `adjust`, `canAdjust`, `QUICK_INTERVALS`, `setInterval`, `quickState`, `setSplit`, `setVibrateOnly`, `chunkSummary` to src/taskTimer/settings.ts to pass T040
-- [ ] T047 [US2] Add field-by-field repair to `parseTaskTimer` in src/taskTimer/store.ts to pass T041
-- [ ] T048 [US2] Add `muted: vibrateOnly` to `taskTimerDefinition` and the TC16 `vibrate` cues to the handler in src/modes/taskTimer.ts to pass T042 and T043
-- [ ] T049 [US2] Add the settings controls to src/screens/TaskTimerScreen.tsx (reuse src/components/Stepper.tsx) to pass T044
-- [ ] T050 [US2] Native `vibratePattern(timings)` (TN6, R15) in CadenceSessionModule.kt: `VibrationEffect.createWaveform([0, …timings], -1)` with `AudioAttributes` usage `USAGE_ALARM` on API 26+, the long-array form with the same attributes below; finish src/platform/audio.android.ts to pass T045. Build with `npx expo run:android`
+- [X] T046 [US2] Add `adjust`, `canAdjust`, `QUICK_INTERVALS`, `setInterval`, `quickState`, `setSplit`, `setVibrateOnly`, `chunkSummary` to src/taskTimer/settings.ts to pass T040
+- [X] T047 [US2] Add field-by-field repair to `parseTaskTimer` in src/taskTimer/store.ts to pass T041
+- [X] T048 [US2] Add `muted: vibrateOnly` to `taskTimerDefinition` and the TC16 `vibrate` cues to the handler in src/modes/taskTimer.ts to pass T042 and T043
+- [X] T049 [US2] Add the settings controls to src/screens/TaskTimerScreen.tsx (reuse src/components/Stepper.tsx) to pass T044
+- [X] T050 [US2] Native `vibratePattern(timings)` (TN6, R15) in CadenceSessionModule.kt: `VibrationEffect.createWaveform([0, …timings], -1)` with `AudioAttributes` usage `USAGE_ALARM` on API 26+, the long-array form with the same attributes below; finish src/platform/audio.android.ts to pass T045. Build with `npx expo run:android`
 - [ ] T051 [US2] 🔧 device: K1, K7, K8, K19, K20
 
 **Checkpoint**: any total and split work; a task started with "Vibrate only" only vibrates.
@@ -175,13 +175,13 @@ summary, all saved; vibrate-only cues.
 
 ### Tests for User Story 3 (write first, confirm they fail) ⚠️
 
-- [ ] T052 [P] [US3] Extend src/taskTimer/store.test.ts: TS13 (`recordStart` trims, puts on top, moves an equal entry instead of duplicating, keeps 5) and TS14 (`applyRecent` copies all seven fields, leaves `recent` alone)
-- [ ] T053 [P] [US3] Extend src/screens/TaskTimerScreen.test.tsx: TU4 Start also calls `recordStart`; TU5 list hidden when empty, row text incl. " · vibrate", tap applies without starting
+- [X] T052 [P] [US3] Extend src/taskTimer/store.test.ts: TS13 (`recordStart` trims, puts on top, moves an equal entry instead of duplicating, keeps 5) and TS14 (`applyRecent` copies all seven fields, leaves `recent` alone)
+- [X] T053 [P] [US3] Extend src/screens/TaskTimerScreen.test.tsx: TU4 Start also calls `recordStart`; TU5 list hidden when empty, row text incl. " · vibrate", tap applies without starting
 
 ### Implementation for User Story 3
 
-- [ ] T054 [US3] Add `recordStart` and `applyRecent` to `TaskTimerStore` in src/taskTimer/store.ts to pass T052
-- [ ] T055 [US3] Add the recent list and the `recordStart` call to src/screens/TaskTimerScreen.tsx to pass T053
+- [X] T054 [US3] Add `recordStart` and `applyRecent` to `TaskTimerStore` in src/taskTimer/store.ts to pass T052
+- [X] T055 [US3] Add the recent list and the `recordStart` call to src/screens/TaskTimerScreen.tsx to pass T053
 - [ ] T056 [US3] 🔧 device: K9, K21
 
 **Checkpoint**: repeated tasks start in 3 taps.

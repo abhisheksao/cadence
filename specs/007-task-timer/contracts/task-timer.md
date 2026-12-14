@@ -19,7 +19,7 @@ Durations in phrases use `spokenHoursMinutes` (R7): "2 hours", "1 hour 30 minute
 | TS6 | `setSplit(s, split)` | Changes only `split`; the other split's value is kept | FR-006 |
 | TS7 | `setName(s, text)` | Keeps the first 40 characters as typed (no trimming); `displayName(s)` trims and gives `"Task"` when empty | FR-003 |
 | TS8 | `chunkLengths(totalSec, split)` | As in the data-model table; sum always equals `totalSec`; every entry an integer ≥ 1 | FR-006 |
-| TS9 | `chunkSummary(s)` | Texts as in the data model ("4 chunks of 30 minutes", "3 chunks: 45 + 45 + 30 minutes", "13 chunks of 35 minutes, last 25 minutes", "1 chunk of 2 hours") | FR-005 |
+| TS9 | `chunkSummary(s)` | Texts as in the data model ("4 chunks of 30 minutes", "3 chunks: 45 + 45 + 30 minutes", "14 chunks of 35 minutes, last 25 minutes", "1 chunk of 2 hours") | FR-005 |
 | TS10 | `parseTaskTimer(raw)` | Unreadable, non-object or other version → `null`; otherwise each field repaired on its own (data model), recent entries repaired, deduplicated, cut to 5 | FR-004 |
 | TS11 | `TaskTimerStore.get()` | Loads synchronously; on `null` uses defaults and an empty list and saves them without notifying | FR-004 |
 | TS12 | `TaskTimerStore.update(fn)` | Saves the whole value under `task-timer:v1` on every change and notifies; a new store over the same key reads the same value | FR-004 |
