@@ -103,16 +103,14 @@ describe('taskTimerMode.cueFor (TC1–TC15)', () => {
   });
 
   it('TC4: chunk i > 0 start says elapsed done and remaining left', () => {
-    expect(reportHandler.cueFor(op(reportDef, 1, 0, true))).toEqual({
-      type: 'say',
-      text: '30 minutes done. 1 hour 30 minutes left.',
-      interrupt: true,
-    });
-    expect(reportHandler.cueFor(op(reportDef, 3, 0, true))).toEqual({
-      type: 'say',
-      text: '1 hour 30 minutes done. 30 minutes left.',
-      interrupt: true,
-    });
+    expect(reportHandler.cueFor(op(reportDef, 1, 0, true))).toEqual([
+      { type: 'say', text: '30 minutes done. 1 hour 30 minutes left.', interrupt: true },
+      { type: 'vibrate', pattern: [200, 150, 200] },
+    ]);
+    expect(reportHandler.cueFor(op(reportDef, 3, 0, true))).toEqual([
+      { type: 'say', text: '1 hour 30 minutes done. 30 minutes left.', interrupt: true },
+      { type: 'vibrate', pattern: [200, 150, 200] },
+    ]);
   });
 
   it.each([
@@ -129,10 +127,10 @@ describe('taskTimerMode.cueFor (TC1–TC15)', () => {
     // Non-last chunk at remaining 300 -> null
     expect(reportHandler.cueFor(op(reportDef, 0, 1800 - 300, false))).toBeNull();
     // Last chunk (index 3, duration 1800 > 300) at remaining 300 -> warning
-    expect(reportHandler.cueFor(op(reportDef, 3, 1800 - 300, false))).toEqual({
-      type: 'say',
-      text: '5 minutes left.',
-    });
+    expect(reportHandler.cueFor(op(reportDef, 3, 1800 - 300, false))).toEqual([
+      { type: 'say', text: '5 minutes left.' },
+      { type: 'vibrate', pattern: [200] },
+    ]);
 
     // warnFiveMin off -> null
     const noWarnDef = taskTimerDefinition(settings({ warnFiveMin: false }));
@@ -140,11 +138,10 @@ describe('taskTimerMode.cueFor (TC1–TC15)', () => {
 
     // Last chunk <= 300 s -> null
     const shortLastDef = taskTimerDefinition(settings({ totalSec: 600, intervalSec: 300, warnFiveMin: true }));
-    expect(taskTimerMode.cueFor(shortLastDef).cueFor(op(shortLastDef, 1, 0, true))).toEqual({
-      type: 'say',
-      text: '5 minutes done. 5 minutes left.',
-      interrupt: true,
-    });
+    expect(taskTimerMode.cueFor(shortLastDef).cueFor(op(shortLastDef, 1, 0, true))).toEqual([
+      { type: 'say', text: '5 minutes done. 5 minutes left.', interrupt: true },
+      { type: 'vibrate', pattern: [200, 150, 200] },
+    ]);
     const shortLastSingle = taskTimerDefinition(settings({ totalSec: 600, split: 'equal', chunkCount: 2, warnFiveMin: true }));
     expect(taskTimerMode.cueFor(shortLastSingle).cueFor(op(shortLastSingle, 1, 1, false))).toBeNull();
   });
@@ -153,6 +150,7 @@ describe('taskTimerMode.cueFor (TC1–TC15)', () => {
     expect(reportHandler.cueFor(op(reportDef, 4, 0, true))).toEqual([
       { type: 'chime' },
       { type: 'say', text: "Time's up for Write report. Tap Done when you finish.", offsetMs: 700, interrupt: true },
+      { type: 'vibrate', pattern: [800] },
     ]);
   });
 
@@ -160,19 +158,20 @@ describe('taskTimerMode.cueFor (TC1–TC15)', () => {
     expect(reportHandler.cueFor(op(reportDef, 4, 1800, false))).toEqual([
       { type: 'beep' },
       { type: 'say', text: '30 minutes over.', offsetMs: 400 },
+      { type: 'vibrate', pattern: [200, 150, 200] },
     ]);
     expect(reportHandler.cueFor(op(reportDef, 4, 3600, false))).toEqual([
       { type: 'beep' },
       { type: 'say', text: '1 hour over.', offsetMs: 400 },
+      { type: 'vibrate', pattern: [200, 150, 200] },
     ]);
   });
 
   it('TC10: overtime at sec === maxSec says stopping phrase', () => {
-    expect(reportHandler.cueFor(op(reportDef, 4, 7200, false))).toEqual({
-      type: 'say',
-      text: 'Stopping Write report after 2 hours over.',
-      interrupt: true,
-    });
+    expect(reportHandler.cueFor(op(reportDef, 4, 7200, false))).toEqual([
+      { type: 'say', text: 'Stopping Write report after 2 hours over.', interrupt: true },
+      { type: 'vibrate', pattern: [800] },
+    ]);
   });
 
   it('TC11: catch-up / recovery (isPhaseStart with sec > 0) announces remaining in chunk or time over in overtime', () => {
@@ -194,6 +193,7 @@ describe('taskTimerMode.cueFor (TC1–TC15)', () => {
     expect(reportHandler.completion(1_000_000)).toEqual([
       { type: 'chime' },
       { type: 'say', text: 'Write report is done.', offsetMs: 700 },
+      { type: 'vibrate', pattern: [800] },
     ]);
   });
 
@@ -207,17 +207,38 @@ describe('taskTimerMode.cueFor (TC1–TC15)', () => {
     expect(reportHandler.pausedCueFor?.(pausedOp(300))).toEqual([
       { type: 'softBeep' },
       { type: 'say', text: 'Write report is paused.', offsetMs: 400 },
+      { type: 'vibrate', pattern: [80] },
     ]);
-    expect(reportHandler.pausedCueFor?.(pausedOp(7200))).toEqual({
-      type: 'say',
-      text: 'Stopping Write report after 2 hours paused.',
-      interrupt: true,
-    });
+    expect(reportHandler.pausedCueFor?.(pausedOp(7200))).toEqual([
+      { type: 'say', text: 'Stopping Write report after 2 hours paused.', interrupt: true },
+      { type: 'vibrate', pattern: [800] },
+    ]);
     expect(reportHandler.pausedCueFor?.(pausedOp(299))).toBeNull();
   });
 
   it('TC15: every other second returns null', () => {
     expect(reportHandler.cueFor(op(reportDef, 0, 10, false))).toBeNull();
     expect(reportHandler.cueFor(op(reportDef, 4, 10, false))).toBeNull();
+  });
+
+  it('TD6 & TC16: muted equals vibrateOnly, and handler emits vibrate cues regardless of muted', () => {
+    const mutedDef = taskTimerDefinition(settings({ name: 'Write report', vibrateOnly: true }));
+    const unmutedDef = taskTimerDefinition(settings({ name: 'Write report', vibrateOnly: false }));
+    expect(mutedDef.muted).toBe(true);
+    expect(unmutedDef.muted).toBe(false);
+
+    const mutedHandler = taskTimerMode.cueFor(mutedDef);
+    const unmutedHandler = taskTimerMode.cueFor(unmutedDef);
+
+    // Identical output whether muted or not
+    expect(mutedHandler.cueFor(op(mutedDef, 1, 0, true))).toEqual(unmutedHandler.cueFor(op(unmutedDef, 1, 0, true)));
+
+    // TC1-TC3, TC5, TC11 contain no vibrate cues
+    const list = (c: ReturnType<typeof mutedHandler.cueFor>) => (c === null ? [] : Array.isArray(c) ? c : [c]);
+    expect(list(mutedHandler.cueFor(op(mutedDef, 0, 0, true))).some((c) => c.type === 'vibrate')).toBe(false);
+    expect(list(mutedHandler.cueFor(op(mutedDef, 0, 1797, false))).some((c) => c.type === 'vibrate')).toBe(false);
+    expect(list(mutedHandler.cueFor(op(mutedDef, 0, 1799, false))).some((c) => c.type === 'vibrate')).toBe(false);
+    expect(list(mutedHandler.cueFor(op(mutedDef, 1, 120, true))).some((c) => c.type === 'vibrate')).toBe(false);
+    expect(list(mutedHandler.cueFor(op(mutedDef, 4, 120, true))).some((c) => c.type === 'vibrate')).toBe(false);
   });
 });

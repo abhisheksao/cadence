@@ -1,5 +1,7 @@
 import type { CueHandler } from '@/engine/types';
 import { createModeRegistry } from '@/modes/registry';
+import { taskTimerDefinition, taskTimerMode } from '@/modes/taskTimer';
+import { defaultSettings as defaultTaskSettings } from '@/taskTimer/settings';
 import { FakeClock, FakeScheduler } from '@/test-utils/fakeClock';
 import { FakeBackgroundHost, FakeCuePlayer, MemoryStore } from '@/test-utils/fakes';
 
@@ -1095,6 +1097,46 @@ describe('SessionController: task timer additions (CT1–CT8, TR6)', () => {
       await controller.resumeInterrupted(recovery.assessment);
       expect(controller.getState()?.definition.muted).toBe(true);
     }
+  });
+
+  it('US2 & TC16: muted task timer run sends only TC16 vibrations to FakeCuePlayer and never audible cues', async () => {
+    const clock = new FakeClock(T0);
+    const scheduler = new FakeScheduler(clock);
+    const player = new FakeCuePlayer();
+    const background = new FakeBackgroundHost();
+    const store = new MemoryStore();
+    const modes = createModeRegistry();
+    modes.register(taskTimerMode);
+    const controller = new SessionController({ clock, scheduler, player, background, store, modes });
+
+    const def = taskTimerDefinition({
+      ...defaultTaskSettings(),
+      name: 'Write report',
+      totalSec: 600,
+      split: 'every',
+      intervalSec: 300,
+      vibrateOnly: true,
+    });
+    expect(def.muted).toBe(true);
+
+    await controller.start(def);
+    scheduler.advance(360_000); // chunk 1 end -> chunk 2, 1 min in
+    controller.pause();
+    scheduler.advance(301_000); // 5-min paused reminder
+    controller.resume();
+    scheduler.advance(240_000); // chunk 2 end -> overtime
+    scheduler.advance(300_000); // 5-min overtime reminder
+    controller.complete();
+
+    expect(player.played.length).toBeGreaterThan(0);
+    expect(player.played.every((p) => p.cue.type === 'vibrate')).toBe(true);
+    expect(player.played.map((p) => [p.at - T0, p.cue])).toEqual([
+      [300_000, { type: 'vibrate', pattern: [200, 150, 200] }], // chunk end
+      [660_000, { type: 'vibrate', pattern: [80] }], // paused reminder
+      [901_000, { type: 'vibrate', pattern: [800] }], // time-up
+      [1_201_000, { type: 'vibrate', pattern: [200, 150, 200] }], // overtime reminder
+      [1_201_000, { type: 'vibrate', pattern: [800] }], // Done
+    ]);
   });
 });
 

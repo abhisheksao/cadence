@@ -50,19 +50,25 @@ describe('taskTimer engine integration (US1)', () => {
       [298_000, 0, { type: 'beep' }],
       [299_000, 0, { type: 'beepLast' }],
       [300_000, 1, { type: 'say', text: '5 minutes done. 5 minutes left.', interrupt: true }],
+      [300_000, 1, { type: 'vibrate', pattern: [200, 150, 200] }],
       [660_000, 1, { type: 'softBeep' }],
       [660_400, 1, { type: 'say', text: 'Write report is paused.', offsetMs: 400 }],
+      [660_000, 1, { type: 'vibrate', pattern: [80] }],
       [898_000, 1, { type: 'beep' }],
       [899_000, 1, { type: 'beep' }],
       [900_000, 1, { type: 'beepLast' }],
       [901_000, 2, { type: 'chime' }],
       [901_700, 2, { type: 'say', text: "Time's up for Write report. Tap Done when you finish.", offsetMs: 700, interrupt: true }],
+      [901_000, 2, { type: 'vibrate', pattern: [800] }],
       [1_201_000, 2, { type: 'beep' }],
       [1_201_400, 2, { type: 'say', text: '5 minutes over.', offsetMs: 400 }],
+      [1_201_000, 2, { type: 'vibrate', pattern: [200, 150, 200] }],
       [1_501_000, 2, { type: 'beep' }],
       [1_501_400, 2, { type: 'say', text: '10 minutes over.', offsetMs: 400 }],
+      [1_501_000, 2, { type: 'vibrate', pattern: [200, 150, 200] }],
       [1_501_000, 2, { type: 'chime' }],
       [1_501_700, 2, { type: 'say', text: 'Write report is done.', offsetMs: 700 }],
+      [1_501_000, 2, { type: 'vibrate', pattern: [800] }],
     ]);
     expect(engine.snapshot()).toMatchObject({
       status: 'done',
@@ -88,11 +94,10 @@ describe('taskTimer engine integration (US1)', () => {
       phaseElapsedMs: 7_200_000,
       totalElapsedMs: 7_800_000,
     });
-    expect(cues.at(-1)).toEqual({
-      cue: { type: 'say', text: 'Stopping Task after 2 hours over.', interrupt: true },
-      at: T0 + 7_800_000,
-      phase: 1,
-    });
+    expect(cues.slice(-2)).toEqual([
+      { cue: { type: 'say', text: 'Stopping Task after 2 hours over.', interrupt: true }, at: T0 + 7_800_000, phase: 1 },
+      { cue: { type: 'vibrate', pattern: [800] }, at: T0 + 7_800_000, phase: 1 },
+    ]);
   });
 
   it('stops automatically after the 2-hour pause limit', () => {
@@ -117,10 +122,9 @@ describe('taskTimer engine integration (US1)', () => {
     });
     const pausedSay = cues.filter((c) => c.cue.type === 'say' && c.cue.text === 'Task is paused.');
     expect(pausedSay).toHaveLength(23); // every 5 min from 5 to 115 min
-    expect(cues.at(-1)).toEqual({
-      cue: { type: 'say', text: 'Stopping Task after 2 hours paused.', interrupt: true },
-      at: T0 + 60_000 + 7_200_000,
-      phase: 0,
-    });
+    expect(cues.slice(-2)).toEqual([
+      { cue: { type: 'say', text: 'Stopping Task after 2 hours paused.', interrupt: true }, at: T0 + 60_000 + 7_200_000, phase: 0 },
+      { cue: { type: 'vibrate', pattern: [800] }, at: T0 + 60_000 + 7_200_000, phase: 0 },
+    ]);
   });
 });
