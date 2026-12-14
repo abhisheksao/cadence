@@ -1,9 +1,10 @@
 import { createModeRegistry } from './registry';
 import type { ModeDefinition } from './types';
 
+// The registry ignores the route; a real one keeps typed routes (.expo/types) happy.
 const mode = (id: string): ModeDefinition => ({
   id,
-  route: `/${id}`,
+  route: '/sample',
   cueFor: () => ({ cueFor: () => null, completion: () => null }),
 });
 
