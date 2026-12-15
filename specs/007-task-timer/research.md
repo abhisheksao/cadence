@@ -53,6 +53,7 @@ considered. Codes (EX, TC, TS, TN, TR, TU) refer to [contracts/](./contracts/).
   The mode's handler says the stopping phrase on the last offered second (`sec === maxSec`, or
   `pausedSec === pauseLimitSec`). The controller winds the service down on an engine-initiated
   `stopped` as it does on `done`, so the phrase is heard.
+
 - **Rationale**: the limits live in plain data, so recovery and validation see them, and the
   engine stays the one place that decides when a session ends. The handler stays pure.
 - **Alternatives**: a controller timer (not on the session clock, lost on recovery); a timed

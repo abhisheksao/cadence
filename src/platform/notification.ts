@@ -2,9 +2,7 @@ import type { Phase, SessionSnapshot } from '@/engine/types';
 import type { SessionDefinition } from '@/session/types';
 
 export type NotificationTimer =
-  | { kind: 'countdown'; remainingMs: number }
-  | { kind: 'elapsed'; elapsedMs: number }
-  | null;
+  { kind: 'countdown'; remainingMs: number } | { kind: 'elapsed'; elapsedMs: number } | null;
 
 export type NotificationState = {
   title: string;

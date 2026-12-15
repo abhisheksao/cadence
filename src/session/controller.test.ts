@@ -157,16 +157,12 @@ describe('SessionController: start', () => {
     // Second boundary + phase change at 2,000 ms notifies.
     scheduler.advance(100);
     expect(listener).toHaveBeenCalledTimes(2);
-    expect(listener).toHaveBeenLastCalledWith(
-      expect.objectContaining({ index: 1 }),
-    );
+    expect(listener).toHaveBeenLastCalledWith(expect.objectContaining({ index: 1 }));
 
     // Pause notifies.
     controller.pause();
     expect(listener).toHaveBeenCalledTimes(3);
-    expect(listener).toHaveBeenLastCalledWith(
-      expect.objectContaining({ status: 'paused' }),
-    );
+    expect(listener).toHaveBeenLastCalledWith(expect.objectContaining({ status: 'paused' }));
 
     // Ticks while paused do not notify.
     scheduler.advance(500);
@@ -175,9 +171,7 @@ describe('SessionController: start', () => {
     // Resume notifies.
     controller.resume();
     expect(listener).toHaveBeenCalledTimes(4);
-    expect(listener).toHaveBeenLastCalledWith(
-      expect.objectContaining({ status: 'running' }),
-    );
+    expect(listener).toHaveBeenLastCalledWith(expect.objectContaining({ status: 'running' }));
   });
 });
 
@@ -424,10 +418,7 @@ describe('SessionController: recovery', () => {
     clock.setElapsed(100_000);
 
     const def = definition('Run', [60, 60]);
-    store.data.set(
-      RECORD_KEY,
-      JSON.stringify(toRecord(def, snapshotAt(0, 20_000), T0, clock)),
-    );
+    store.data.set(RECORD_KEY, JSON.stringify(toRecord(def, snapshotAt(0, 20_000), T0, clock)));
 
     // Wall clock jumps forward by 10 minutes (600_000 ms), but real elapsed only advances by 30_000 ms (to 130_000 ms)
     clock.set(T0 + 600_000);
@@ -853,10 +844,7 @@ describe('SessionController: task timer additions (CT1–CT8, TR6)', () => {
           { type: 'vibrate', pattern: [200] },
         ],
         completion: () => [{ type: 'chime' }, { type: 'vibrate', pattern: [800] }],
-        pausedCueFor: (op) =>
-          op.pausedSec === 5
-            ? [{ type: 'softBeep' }, { type: 'vibrate', pattern: [80] }]
-            : null,
+        pausedCueFor: (op) => (op.pausedSec === 5 ? [{ type: 'softBeep' }, { type: 'vibrate', pattern: [80] }] : null),
       }),
     });
     const controller = new SessionController({ clock, scheduler, player, background, store, modes });
@@ -1139,4 +1127,3 @@ describe('SessionController: task timer additions (CT1–CT8, TR6)', () => {
     ]);
   });
 });
-

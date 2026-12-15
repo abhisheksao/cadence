@@ -49,7 +49,7 @@ tile's "In progress" are reused unchanged, except where noted below.
 
 - **Decision**: One JSON value under `run-walk:v1` in the spec 001 `KeyValueStore`. Shape:
   `{ version: 1, warmupSec, runSec, walkSec, rounds, cooldownSec, announceRound, halfway, timeLeft,
-  keepScreenOn }`. A `RunWalkStore` (in `src/runWalk/store.ts`) mirrors `RoutineStore`: loads
+keepScreenOn }`. A `RunWalkStore` (in `src/runWalk/store.ts`) mirrors `RoutineStore`: loads
   synchronously on first use, keeps the value in memory, notifies subscribers, and writes the
   whole value on every change. `parseRunWalk` returns null for unreadable JSON or another version
   (then the defaults are used and saved). Unlike the routine, a readable v1 value with an
@@ -108,7 +108,7 @@ tile's "In progress" are reused unchanged, except where noted below.
   - ended (the last `run-walk` session is done or stopped): a "Complete" or "Stopped" banner with
     total elapsed, above the settings view, and the Start button reads "Start again";
   - settings: presets, steppers, voice switches, keep-screen-on switch, total, Start.
-  Another mode's session never takes over the screen (FR-020).
+    Another mode's session never takes over the screen (FR-020).
 - **Rationale**: Same pattern as spec 002, and the ended state returns to the settings in place
   (FR-019).
 

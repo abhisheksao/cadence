@@ -125,19 +125,22 @@ describe('TaskTimerScreen: US1 (TU2–TU4, TU8–TU10)', () => {
   it.each([
     ['done', 'Done'],
     ['stopped', 'Stopped'],
-  ] as const)('TU9: ended view shows %s with elapsed time and Start again returning to settings', async (status, title) => {
-    withSession(taskState(0, { status, totalElapsedMs: 315_000 }));
-    await render(<TaskTimerScreen />);
+  ] as const)(
+    'TU9: ended view shows %s with elapsed time and Start again returning to settings',
+    async (status, title) => {
+      withSession(taskState(0, { status, totalElapsedMs: 315_000 }));
+      await render(<TaskTimerScreen />);
 
-    expect(screen.getByText(title)).toBeOnTheScreen();
-    expect(screen.getByText('5:15')).toBeOnTheScreen();
-    expect(screen.queryByText(/over$/)).toBeNull();
+      expect(screen.getByText(title)).toBeOnTheScreen();
+      expect(screen.getByText('5:15')).toBeOnTheScreen();
+      expect(screen.queryByText(/over$/)).toBeNull();
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Start again' }));
-    expect(controller.start).not.toHaveBeenCalled();
-    expect(screen.getByDisplayValue('Task')).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Start' })).toBeOnTheScreen();
-  });
+      await fireEvent.press(screen.getByRole('button', { name: 'Start again' }));
+      expect(controller.start).not.toHaveBeenCalled();
+      expect(screen.getByDisplayValue('Task')).toBeOnTheScreen();
+      expect(screen.getByRole('button', { name: 'Start' })).toBeOnTheScreen();
+    },
+  );
 
   it('TU9: ended view shows "<m:ss> over" when the last phase was overtime', async () => {
     withSession(

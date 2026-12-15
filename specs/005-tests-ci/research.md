@@ -11,8 +11,8 @@ This document records the design decisions and technical rationale for Spec 005 
   - `setup-gradle` provides robust caching for Gradle wrappers and dependency caches, drastically reducing clean build times from ~6–8 minutes to under 2 minutes.
   - Concurrency group `group: ci-${{ github.workflow }}-${{ github.ref }}` with `cancel-in-progress: true` automatically stops redundant runs when developers push additional commits to open PRs.
 - **Alternatives Considered**:
-  - *macOS runners*: Significantly more expensive (10x minute cost on GitHub) and unnecessary since Android builds run identically on Linux.
-  - *Custom Docker container*: Adds container maintenance overhead when GitHub's standard runner already has Android tools pre-installed.
+  - _macOS runners_: Significantly more expensive (10x minute cost on GitHub) and unnecessary since Android builds run identically on Linux.
+  - _Custom Docker container_: Adds container maintenance overhead when GitHub's standard runner already has Android tools pre-installed.
 
 ## Decision 2: Local-Equivalent APK Assembly on CI without EAS (R2)
 
@@ -22,8 +22,8 @@ This document records the design decisions and technical rationale for Spec 005 
   - Reproduces the exact local developer experience inside the CI runner without depending on EAS Build or third-party cloud services.
   - Uploading the APK artifact from PR runs allows reviewers and testers to download and verify the build on real hardware before approving PRs.
 - **Alternatives Considered**:
-  - *Building only JS bundle*: Insufficient, as native dependencies and config plugins (such as notification permissions, background service config) must be verified to build cleanly against Gradle.
-  - *EAS Build*: Explicitly prohibited by Cadence Constitution (Principle VI).
+  - _Building only JS bundle_: Insufficient, as native dependencies and config plugins (such as notification permissions, background service config) must be verified to build cleanly against Gradle.
+  - _EAS Build_: Explicitly prohibited by Cadence Constitution (Principle VI).
 
 ## Decision 3: Automated Release Packaging & Optional Keystore Signing (R3)
 
@@ -33,8 +33,8 @@ This document records the design decisions and technical rationale for Spec 005 
   - Allows public forks and fresh clones to create releases without failing due to missing secrets, while supporting production signing for the official release pipeline.
   - Cryptographic SHA-256 checksums provide verifiable integrity for distributed binaries.
 - **Alternatives Considered**:
-  - *Failing when secrets are missing*: Would break workflow on forks and development clones.
-  - *Manual GitHub Release creation*: Prone to human error, forgotten asset attachments, and lack of checksum generation.
+  - _Failing when secrets are missing_: Would break workflow on forks and development clones.
+  - _Manual GitHub Release creation_: Prone to human error, forgotten asset attachments, and lack of checksum generation.
 
 ## Decision 4: Maestro End-to-End Test Suite Architecture (R4)
 
@@ -44,8 +44,8 @@ This document records the design decisions and technical rationale for Spec 005 
   - Maestro commands like `lockDevice` and `unlockDevice` provide the exact capability needed to automate testing of screen-off sessions and foreground notifications.
   - Keeping Maestro execution local (per clarification Q2) avoids slow headless Android emulator boots (~15–20 min) on every PR in CI, ensuring PR checks finish in under 5 minutes.
 - **Alternatives Considered**:
-  - *Appium / Detox*: Detox requires complex native compilation hooks and often breaks across React Native New Architecture releases. Maestro is completely external and non-invasive.
-  - *Running emulator on every PR*: Too slow, prone to emulator freeze flakiness on standard CI runners.
+  - _Appium / Detox_: Detox requires complex native compilation hooks and often breaks across React Native New Architecture releases. Maestro is completely external and non-invasive.
+  - _Running emulator on every PR_: Too slow, prone to emulator freeze flakiness on standard CI runners.
 
 ## Decision 5: Code Coverage Collection and Threshold Enforcement (R5)
 
@@ -55,8 +55,8 @@ This document records the design decisions and technical rationale for Spec 005 
   - Core logic handles timing accuracy, session state machine, cue scheduling, and persistent storage—areas where high test coverage is critical.
   - UI components and screen layouts remain flexible for rapid iteration without fighting arbitrary coverage percentages.
 - **Alternatives Considered**:
-  - *Global 90% across entire repo*: Unnecessarily brittle for UI presentation code and platform adapter stubs.
-  - *No coverage enforcement*: Risks coverage regressions over time.
+  - _Global 90% across entire repo_: Unnecessarily brittle for UI presentation code and platform adapter stubs.
+  - _No coverage enforcement_: Risks coverage regressions over time.
 
 ## Decision 6: Automated Spec Traceability & Markdown Link Audit Script (R6)
 
@@ -69,4 +69,4 @@ This document records the design decisions and technical rationale for Spec 005 
     3. Source code and comments in `src/` contain ZERO references to `.md` files (enforcing the strict repository rule).
   - Eliminates manual review burden and guarantees repository hygiene on every CI run.
 - **Alternatives Considered**:
-  - *Generic markdown-lint tool*: Does not understand Spec Kit structure or the custom project rule forbidding `.md` references in `src/`.
+  - _Generic markdown-lint tool_: Does not understand Spec Kit structure or the custom project rule forbidding `.md` references in `src/`.

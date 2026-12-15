@@ -11,25 +11,25 @@ All times are milliseconds. "Wall time" is `Clock.now()` (`Date.now()` in produc
 
 One step of a session (FR-001).
 
-| Field | Type | Rules |
-|---|---|---|
-| `kind` | string | Free label the mode uses to pick cues (e.g. `warmup`, `step`, `inhale`) |
-| `title` | string | Non-empty |
-| `subtitle` | string? | Optional |
-| `durationSec` | integer ≥ 1, or `null` | `null` = untimed: waits for skip |
+| Field         | Type                   | Rules                                                                   |
+| ------------- | ---------------------- | ----------------------------------------------------------------------- |
+| `kind`        | string                 | Free label the mode uses to pick cues (e.g. `warmup`, `step`, `inhale`) |
+| `title`       | string                 | Non-empty                                                               |
+| `subtitle`    | string?                | Optional                                                                |
+| `durationSec` | integer ≥ 1, or `null` | `null` = untimed: waits for skip                                        |
 
 ## SessionDefinition
 
 Plain, JSON-serialisable description of a session (FR-026). Everything needed to rebuild the
 session and its cues after a relaunch.
 
-| Field | Type | Rules |
-|---|---|---|
-| `modeId` | string | Must match a registered `ModeDefinition` (`sample` in this spec) |
-| `title` | string | Shown in the notification |
-| `phases` | `Phase[]` | Non-empty (start is refused otherwise) |
-| `settings` | JSON object | Mode-specific (e.g. voice on/off); opaque to the engine |
-| `keepScreenOn` | boolean | FR-021a |
+| Field          | Type        | Rules                                                            |
+| -------------- | ----------- | ---------------------------------------------------------------- |
+| `modeId`       | string      | Must match a registered `ModeDefinition` (`sample` in this spec) |
+| `title`        | string      | Shown in the notification                                        |
+| `phases`       | `Phase[]`   | Non-empty (start is refused otherwise)                           |
+| `settings`     | JSON object | Mode-specific (e.g. voice on/off); opaque to the engine          |
+| `keepScreenOn` | boolean     | FR-021a                                                          |
 
 Validation: `validateDefinition(def)` returns a list of errors (empty phases, blank title,
 duration < 1 or non-integer, unknown mode). The controller refuses to start an invalid definition.
@@ -38,23 +38,23 @@ duration < 1 or non-integer, unknown mode). The controller refuses to start an i
 
 Registered per mode in `src/modes/registry.ts`.
 
-| Member | Purpose |
-|---|---|
-| `id` | Matches `SessionDefinition.modeId` |
+| Member        | Purpose                                                                            |
+| ------------- | ---------------------------------------------------------------------------------- |
+| `id`          | Matches `SessionDefinition.modeId`                                                 |
 | `cueFor(def)` | Returns the `CueHandler` (per-second cue choice + completion cue) for a definition |
 
 ## CueOpportunity
 
 Given to the mode once per whole second of each phase (FR-002).
 
-| Field | Type | Meaning |
-|---|---|---|
-| `phase`, `index` | `Phase`, number | Current phase and its position |
-| `sec` | integer ≥ 0 | Whole seconds elapsed in the phase |
-| `remaining` | integer or `null` | `durationSec - sec`; `null` for untimed phases |
-| `prev`, `next` | `Phase?` | Neighbouring phases |
-| `at` | wall time | When this second is due (may be up to 1 s in the future) |
-| `isPhaseStart` | boolean | `sec === 0`; also true for the catch-up announcement (FR-007) |
+| Field            | Type              | Meaning                                                       |
+| ---------------- | ----------------- | ------------------------------------------------------------- |
+| `phase`, `index` | `Phase`, number   | Current phase and its position                                |
+| `sec`            | integer ≥ 0       | Whole seconds elapsed in the phase                            |
+| `remaining`      | integer or `null` | `durationSec - sec`; `null` for untimed phases                |
+| `prev`, `next`   | `Phase?`          | Neighbouring phases                                           |
+| `at`             | wall time         | When this second is due (may be up to 1 s in the future)      |
+| `isPhaseStart`   | boolean           | `sec === 0`; also true for the catch-up announcement (FR-007) |
 
 ## Cue
 
@@ -87,28 +87,28 @@ finished phases), `lastSeenNow` (for the backwards-clock guard), last cue fired 
 
 Live state for screens (FR-012), emitted at least every 250 ms while running.
 
-| Field | Type |
-|---|---|
-| `status` | `idle \| running \| paused \| done \| stopped` |
-| `index`, `phase` | current phase |
-| `phaseElapsedMs` | elapsed in current phase |
-| `phaseRemainingMs` | `null` for untimed |
-| `totalElapsedMs` | completed phases + current |
+| Field              | Type                                           |
+| ------------------ | ---------------------------------------------- |
+| `status`           | `idle \| running \| paused \| done \| stopped` |
+| `index`, `phase`   | current phase                                  |
+| `phaseElapsedMs`   | elapsed in current phase                       |
+| `phaseRemainingMs` | `null` for untimed                             |
+| `totalElapsedMs`   | completed phases + current                     |
 
 ## SessionRecord
 
 Saved copy of a running/paused session (FR-023). Stored as JSON under `session-record:v1` in
 `expo-sqlite/kv-store`.
 
-| Field | Type | Rules |
-|---|---|---|
-| `version` | `1` | Records with another version are discarded |
-| `definition` | `SessionDefinition` | |
-| `status` | `running \| paused` | Never saved for terminal states (record is cleared) |
-| `index` | integer | Phase index at the last write |
-| `phaseStartAt` | wall time | Anchor of the current phase at the last write |
-| `pausedAt` | wall time or `null` | Set while paused |
-| `writtenAt` | wall time | Updated on every write; refreshed ≥ once a minute while running |
+| Field          | Type                | Rules                                                           |
+| -------------- | ------------------- | --------------------------------------------------------------- |
+| `version`      | `1`                 | Records with another version are discarded                      |
+| `definition`   | `SessionDefinition` |                                                                 |
+| `status`       | `running \| paused` | Never saved for terminal states (record is cleared)             |
+| `index`        | integer             | Phase index at the last write                                   |
+| `phaseStartAt` | wall time           | Anchor of the current phase at the last write                   |
+| `pausedAt`     | wall time or `null` | Set while paused                                                |
+| `writtenAt`    | wall time           | Updated on every write; refreshed ≥ once a minute while running |
 
 ### Recovery assessment (FR-024/025)
 
@@ -128,6 +128,6 @@ paused record is not refreshed, so a session paused for more than 60 minutes bef
 
 ## Flags
 
-| Key | Type | Purpose |
-|---|---|---|
+| Key                          | Type  | Purpose          |
+| ---------------------------- | ----- | ---------------- |
 | `battery-exemption-asked:v1` | `"1"` | FR-017: ask once |

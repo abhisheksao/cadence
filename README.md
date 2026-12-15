@@ -22,6 +22,7 @@ Spoken-cue timers that keep working with the screen off: a morning routine, run/
 ### Native foreground service & notification controls (spec 006)
 
 [Spec 006](specs/006-native-foreground-service/spec.md) replaces `react-native-background-actions` with a dedicated Kotlin Expo Module (`modules/cadence-session`):
+
 - **Native Android `mediaPlayback` foreground service**: Runs a headless JS task and holds a partial wake lock while the session is active.
 - **Notification chronometer & action controls**: Shows a live system countdown (or count-up for untimed steps) directly in the Android notification shade and lock screen. Supports direct Pause/Resume and Skip actions carrying validated session IDs.
 - **Sleep-proof clock**: Anchored to hardware monotonic `SystemClock.elapsedRealtime()`, ensuring cue scheduling and crash recovery ignore manual wall-clock or NTP adjustments mid-session.
@@ -31,6 +32,7 @@ Spoken-cue timers that keep working with the screen off: a morning routine, run/
 ### Tests & CI (spec 005)
 
 [Spec 005](specs/005-tests-ci/spec.md) establishes automated continuous integration, releases, end-to-end testing, and spec traceability:
+
 - **Continuous Integration (`ci.yml`)**: GitHub Actions pipeline for pull requests and pushes to `main` and `develop`, running lint, typecheck, spec verification, coverage-enforced unit tests, and assembling release APKs with artifact upload.
 - **Automated Releases (`release.yml`)**: Triggered on `v*` tag pushes to build the release APK, sign with keystore secrets (or fall back to unsigned release APK), generate SHA-256 checksums (`SHA256SUMS.txt`), and publish a GitHub Release with attached assets.
 - **Maestro E2E Testing**: Black-box declarative tests in `.maestro/` covering multi-mode navigation (`smoke.yaml`), live session controls (`session.yaml`), and screen-off background timing verification (`background.yaml`) with lock/unlock cycles.
@@ -115,15 +117,18 @@ See [specs/001-cue-engine/quickstart.md](specs/001-cue-engine/quickstart.md) for
 ### End-to-End Tests (Maestro)
 
 Cadence includes declarative black-box E2E flows in `.maestro/`:
+
 - `.maestro/smoke.yaml`: Launches app and navigates through all modes (Morning Routine, Run / walk, Breathe).
 - `.maestro/session.yaml`: Starts a session, verifies the live pacer and clock, and exercises pause, resume, and stop controls.
 - `.maestro/background.yaml`: Starts a session, locks the device screen (`lockDevice`), waits 6 seconds, unlocks (`unlockDevice`), and verifies session continuity.
 
 Prerequisites:
+
 - [Maestro CLI](https://maestro.mobile.dev/getting-started/installing-maestro): `curl -FsSL "https://get.maestro.mobile.dev" | bash`
 - An Android device or emulator visible in `adb devices`.
 
 Run all flows:
+
 ```bash
 npm run test:e2e
 ```
@@ -131,6 +136,7 @@ npm run test:e2e
 ## Releases
 
 Releases are published automatically via GitHub Actions whenever a version tag (`v*`) is pushed:
+
 1. Assembles release APK via `expo prebuild -p android` and Gradle `assembleRelease`.
 2. Signs the APK if repository keystore secrets are configured (or outputs standard release APK).
 3. Computes SHA-256 hash and produces `SHA256SUMS.txt`.

@@ -2,9 +2,7 @@ import { requireOptionalNativeModule } from 'expo';
 import type { EventSubscription } from 'expo-modules-core';
 
 export type NotificationTimer =
-  | { kind: 'countdown'; remainingMs: number }
-  | { kind: 'elapsed'; elapsedMs: number }
-  | null;
+  { kind: 'countdown'; remainingMs: number } | { kind: 'elapsed'; elapsedMs: number } | null;
 
 export type NotificationPayload = {
   title: string;
@@ -52,7 +50,7 @@ export interface CadenceSessionModule {
   // Events
   addListener<EventName extends keyof CadenceSessionModuleEvents>(
     eventName: EventName,
-    listener: CadenceSessionModuleEvents[EventName]
+    listener: CadenceSessionModuleEvents[EventName],
   ): EventSubscription;
 }
 

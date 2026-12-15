@@ -102,12 +102,15 @@ describe('adjust and canAdjust (BS1)', () => {
     ['postHoldSec', 30, 30, true, false],
     ['targetMinutes', 1, 2, false, true],
     ['targetMinutes', 30, 30, true, false],
-  ] as const)('%s: at %i, adjust +1 gives %i; canAdjust is (-1: %s, +1: %s)', (field, start, afterPlus, canMinus, canPlus) => {
-    const s = settings({ [field]: start });
-    expect(canAdjust(s, field as BreatheField, -1)).toBe(canMinus);
-    expect(canAdjust(s, field as BreatheField, 1)).toBe(canPlus);
-    expect(adjust(s, field as BreatheField, 1)[field as BreatheField]).toBe(afterPlus);
-  });
+  ] as const)(
+    '%s: at %i, adjust +1 gives %i; canAdjust is (-1: %s, +1: %s)',
+    (field, start, afterPlus, canMinus, canPlus) => {
+      const s = settings({ [field]: start });
+      expect(canAdjust(s, field as BreatheField, -1)).toBe(canMinus);
+      expect(canAdjust(s, field as BreatheField, 1)).toBe(canPlus);
+      expect(adjust(s, field as BreatheField, 1)[field as BreatheField]).toBe(afterPlus);
+    },
+  );
 
   it('adjust -1 clamps at min', () => {
     const s = settings({ inhaleSec: 1, holdSec: 0 });

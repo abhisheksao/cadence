@@ -13,7 +13,12 @@ type ModeTile = { name: string; description: string; route?: Href; modeId?: stri
 
 /** The modes. Those without a route are shown as coming soon until they ship (FR-019). */
 const MODES: ModeTile[] = [
-  { name: 'Morning routine', description: 'A guided set of exercises, each with its own timer.', route: '/routine', modeId: ROUTINE_MODE_ID },
+  {
+    name: 'Morning routine',
+    description: 'A guided set of exercises, each with its own timer.',
+    route: '/routine',
+    modeId: ROUTINE_MODE_ID,
+  },
   {
     name: 'Run / walk',
     description: 'Run and walk intervals, cued by voice while you listen to music.',

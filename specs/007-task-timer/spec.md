@@ -62,7 +62,7 @@ hours rather than minutes, and the reminders are sparse.
   pulses, 5-minute warning 1 short, time-up 1 long, overtime reminder 2 short, paused reminder
   1 very short, Done or a limit stop 1 long. No vibration for the start or the 3-2-1 countdown.
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Get reminded through a timed task (Priority: P1)
 
@@ -260,7 +260,7 @@ off, feel the next reminder vibrate, unmute it from the screen, and hear the nex
 - **Long or odd task names**: names are trimmed and limited to 40 characters. The name is spoken
   as typed; the app does not check that it reads well aloud.
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -372,17 +372,18 @@ off, feel the next reminder vibrate, unmute it from the screen, and hear the nex
   Instead it MUST vibrate, with the screen off and the same timing accuracy as other cues, at
   these moments only:
 
-  | Moment | Pattern |
-  |---|---|
-  | Chunk end (FR-012) | 2 short pulses |
-  | 5-minute warning (FR-013) | 1 short pulse |
-  | Time-up (FR-014) | 1 long pulse |
-  | Overtime reminder (FR-014) | 2 short pulses |
-  | Paused reminder (FR-025) | 1 very short pulse |
-  | Done (FR-015), overtime or pause limit (FR-016, FR-025) | 1 long pulse |
+  | Moment                                                  | Pattern            |
+  | ------------------------------------------------------- | ------------------ |
+  | Chunk end (FR-012)                                      | 2 short pulses     |
+  | 5-minute warning (FR-013)                               | 1 short pulse      |
+  | Time-up (FR-014)                                        | 1 long pulse       |
+  | Overtime reminder (FR-014)                              | 2 short pulses     |
+  | Paused reminder (FR-025)                                | 1 very short pulse |
+  | Done (FR-015), overtime or pause limit (FR-016, FR-025) | 1 long pulse       |
 
   The start, the 3-2-1 countdown, and recovery announcements MUST NOT vibrate. Vibrations MUST be
   felt with the ringer on silent.
+
 - **FR-027**: While a task is running or paused, the user MUST be able to mute and unmute it from
   the live screen and from the notification. The change MUST apply from the next cue, MUST survive
   recovery after an OS kill, and MUST NOT change the stored setting or the recent list. A task
@@ -403,7 +404,7 @@ off, feel the next reminder vibrate, unmute it from the screen, and hear the nex
   tapped. Each chunk becomes one phase that knows its number, the chunk count, and the elapsed and
   remaining task time at its end; overtime is a final phase; the title is the task name.
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 

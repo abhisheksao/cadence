@@ -136,9 +136,7 @@ export function runCheck(repoRoot = process.cwd()) {
   const codeResult = auditSourceCodeForMarkdownRefs(repoRoot);
 
   const ok =
-    specResult.missingDocs.length === 0 &&
-    linkResult.brokenLinks.length === 0 &&
-    codeResult.violations.length === 0;
+    specResult.missingDocs.length === 0 && linkResult.brokenLinks.length === 0 && codeResult.violations.length === 0;
 
   return {
     ok,

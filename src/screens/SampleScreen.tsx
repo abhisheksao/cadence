@@ -21,9 +21,7 @@ export default function SampleScreen() {
   return (
     <View style={styles.container}>
       {state ? <SessionView state={state} /> : null}
-      {state?.backgroundWarning ? (
-        <Text style={styles.warning}>Cues may stop when the screen is off</Text>
-      ) : null}
+      {state?.backgroundWarning ? <Text style={styles.warning}>Cues may stop when the screen is off</Text> : null}
       {state ? <Controls status={state.status} controls={controller} /> : null}
       {live ? null : (
         <View style={styles.starts}>
@@ -52,7 +50,13 @@ const styles = StyleSheet.create({
   container: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 24, padding: 24 },
   warning: { color: '#E5A00D', fontSize: 15, fontWeight: '600', textAlign: 'center' },
   starts: { gap: 12, alignSelf: 'stretch' },
-  button: { backgroundColor: '#2A313C', borderRadius: 14, paddingHorizontal: 28, paddingVertical: 16, alignItems: 'center' },
+  button: {
+    backgroundColor: '#2A313C',
+    borderRadius: 14,
+    paddingHorizontal: 28,
+    paddingVertical: 16,
+    alignItems: 'center',
+  },
   primary: { backgroundColor: '#FF7A45' },
   buttonText: { color: '#E6EDF3', fontSize: 18, fontWeight: '700' },
   primaryText: { color: '#0E1116' },

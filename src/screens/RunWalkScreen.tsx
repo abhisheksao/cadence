@@ -6,14 +6,7 @@ import { RunWalkLiveView } from '@/components/RunWalkLiveView';
 import { Stepper } from '@/components/Stepper';
 import { formatClock } from '@/format/clock';
 import { RUN_WALK_MODE_ID, runWalkDefinition } from '@/modes/runWalk';
-import {
-  PRESETS,
-  adjust,
-  applyPreset,
-  canAdjust,
-  matchingPreset,
-  totalSec,
-} from '@/runWalk/settings';
+import { PRESETS, adjust, applyPreset, canAdjust, matchingPreset, totalSec } from '@/runWalk/settings';
 import { useRunWalk } from '@/runWalk/useRunWalk';
 import { useKeepScreenOn } from '@/session/useKeepScreenOn';
 import { useSession } from '@/session/useSession';
@@ -214,5 +207,3 @@ const styles = StyleSheet.create({
   start: { backgroundColor: '#FF7A45', borderRadius: 14, paddingVertical: 18, alignItems: 'center' },
   startText: { color: '#0E1116', fontSize: 20, fontWeight: '700' },
 });
-
-

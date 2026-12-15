@@ -14,8 +14,7 @@ export function toRecord(
   snapshot: SessionSnapshot,
   now: number,
   clock?:
-    | { elapsed?: () => number | null; bootCount?: () => number | null }
-    | { elapsedAt?: number; bootCount?: number },
+    { elapsed?: () => number | null; bootCount?: () => number | null } | { elapsedAt?: number; bootCount?: number },
 ): SessionRecord {
   const paused = snapshot.status === 'paused';
   const pausedAt = paused ? now - (snapshot.pausedElapsedMs ?? 0) : null;
@@ -27,14 +26,24 @@ export function toRecord(
     if ('elapsed' in clock && typeof clock.elapsed === 'function') {
       const e = clock.elapsed();
       if (typeof e === 'number' && Number.isFinite(e) && e >= 0) elapsedAt = e;
-    } else if ('elapsedAt' in clock && typeof clock.elapsedAt === 'number' && Number.isFinite(clock.elapsedAt) && clock.elapsedAt >= 0) {
+    } else if (
+      'elapsedAt' in clock &&
+      typeof clock.elapsedAt === 'number' &&
+      Number.isFinite(clock.elapsedAt) &&
+      clock.elapsedAt >= 0
+    ) {
       elapsedAt = clock.elapsedAt;
     }
 
     if ('bootCount' in clock && typeof clock.bootCount === 'function') {
       const b = clock.bootCount();
       if (typeof b === 'number' && Number.isInteger(b) && b >= 0) bootCount = b;
-    } else if ('bootCount' in clock && typeof clock.bootCount === 'number' && Number.isInteger(clock.bootCount) && clock.bootCount >= 0) {
+    } else if (
+      'bootCount' in clock &&
+      typeof clock.bootCount === 'number' &&
+      Number.isInteger(clock.bootCount) &&
+      clock.bootCount >= 0
+    ) {
       bootCount = clock.bootCount;
     }
   }

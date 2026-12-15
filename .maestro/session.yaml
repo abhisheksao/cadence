@@ -4,28 +4,28 @@ appId: io.github.abhisheksao.cadence
     clearState: true
 
 # Open Breathe mode
-- tapOn: "Breathe"
-- assertVisible: "Start"
+- tapOn: 'Breathe'
+- assertVisible: 'Start'
 
 # Start breathing session
-- tapOn: "Start"
+- tapOn: 'Start'
 
 # Verify visual indicator (breath-pacer) and live controls
 - assertVisible:
-    id: "breath-pacer"
-- assertVisible: "Pause"
-- assertVisible: "Stop"
+    id: 'breath-pacer'
+- assertVisible: 'Pause'
+- assertVisible: 'Stop'
 
 # Test pause control
-- tapOn: "Pause"
-- assertVisible: "Resume"
-- assertVisible: "Paused"
+- tapOn: 'Pause'
+- assertVisible: 'Resume'
+- assertVisible: 'Paused'
 
 # Test resume control
-- tapOn: "Resume"
-- assertVisible: "Pause"
+- tapOn: 'Resume'
+- assertVisible: 'Pause'
 
 # Test stop control
-- tapOn: "Stop"
+- tapOn: 'Stop'
 - assertVisible:
-    text: "Stopped"
+    text: 'Stopped'

@@ -1,0 +1,10 @@
+# Generated or managed by tools
+android/
+ios/
+.expo/
+assets/
+package-lock.json
+bun.lock
+# Spec Kit and Claude Code files, updated by their installers
+.claude/
+.specify/

@@ -81,9 +81,7 @@ export function BreatheLiveView({ state }: { state: SessionState }) {
         </View>
       </View>
 
-      <Text style={[styles.elapsedTotal, { color }]}>
-        {`${formatClock(elapsedSec)} / ${formatClock(totalSec)}`}
-      </Text>
+      <Text style={[styles.elapsedTotal, { color }]}>{`${formatClock(elapsedSec)} / ${formatClock(totalSec)}`}</Text>
       {status === 'paused' ? <Text style={styles.badge}>Paused</Text> : null}
     </View>
   );

@@ -44,28 +44,28 @@ on-device steps N1–N21 (quickstart)
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-checked after Phase 1 design.*
+_GATE: Must pass before Phase 0 research. Re-checked after Phase 1 design._
 
 - [x] **I. Screen-off reliability**: foreground service + headless task + partial wake lock. The
-  clock is still injected (`Clock`); production switches from `Date.now()` to a session clock
-  driven by `elapsedRealtime`. Reading of "wall-clock timestamps": the principle forbids summing
-  ticks and requires real elapsed time; a sleep-inclusive clock anchored to wall time meets that
-  better than `Date.now()`, which is the gap 001 deferred here. No amendment needed; this reading
-  is recorded here and in research R3.
+      clock is still injected (`Clock`); production switches from `Date.now()` to a session clock
+      driven by `elapsedRealtime`. Reading of "wall-clock timestamps": the principle forbids summing
+      ticks and requires real elapsed time; a sleep-inclusive clock anchored to wall time meets that
+      better than `Date.now()`, which is the gap 001 deferred here. No amendment needed; this reading
+      is recorded here and in research R3.
 - [x] **II. Duck, never pause**: one focus owner requests `GAIN_TRANSIENT_MAY_DUCK`, released 1 s
-  after the last cue; expo-audio set to request no focus (R4).
+      after the last cue; expo-audio set to request no focus (R4).
 - [x] **III. Offline & private**: no network; no new permissions (VIBRATE, WAKE_LOCK, FGS types,
-  POST_NOTIFICATIONS already present). Lock-screen text is the session/phase title only.
+      POST_NOTIFICATIONS already present). Lock-screen text is the session/phase title only.
 - [x] **IV. Android-first, iOS-ready**: module is Android-only behind `BackgroundHost`,
-  `SessionClock`, `AudioFocus` interfaces with `*.android.ts` / `*.ios.ts`
-  files. iOS keeps `Date.now()`, expo-speech and a no-op host; nothing here blocks 008.
+      `SessionClock`, `AudioFocus` interfaces with `*.android.ts` / `*.ios.ts`
+      files. iOS keeps `Date.now()`, expo-speech and a no-op host; nothing here blocks 008.
 - [x] **V. CNG**: local Expo module with its own manifest; `plugins/withBackgroundActions.js`
-  removed; `android/` stays generated.
+      removed; `android/` stays generated.
 - [x] **VI. Local builds**: `expo prebuild` + Gradle only.
 - [x] **VII. Test-first**: each story's Jest tests and device steps come before its code in
-  tasks; native adapter covered by device steps (allowed for screen-off/focus/OEM behavior).
+      tasks; native adapter covered by device steps (allowed for screen-off/focus/OEM behavior).
 - [x] **VIII. Quality gates**: strict TS, no `any`; module created with `create-expo-module
-  --local`; library removed with `npm uninstall`.
+--local`; library removed with `npm uninstall`.
 - [x] **IX. Traceability**: spec updated for the swipe-away decision (Q2) made during planning.
 
 Post-design re-check: still passes. No Complexity Tracking entries.
@@ -141,11 +141,11 @@ Each story: failing tests committed as `test(006): …`, then `feat(006): …`.
 
 ## Risks
 
-| Risk | Mitigation |
-|---|---|
-| Deep link from the notification pushes a duplicate screen | `+native-intent.tsx` rewrite / navigate semantics; device check N2 |
-| `onTaskRemoved` not delivered on some OEM builds | 10 s heartbeat watchdog still stops the service; record then offers resume (N9) |
-| Activity destroyed by the OS mid-session silences expo-speech | Known limitation from 001 (R2); not seen on the test phone |
-| OEM suppresses vibration during a call | Accept; documented in device results (N16) |
-| Wake lock raises battery use on long sessions | Held only while a session is live; 10-min timeout renewed by heartbeat |
-| Silent lock-screen notifications hidden by default on some Android versions | Channel importance tuned on device (N6); LOW → DEFAULT without sound if needed |
+| Risk                                                                        | Mitigation                                                                      |
+| --------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Deep link from the notification pushes a duplicate screen                   | `+native-intent.tsx` rewrite / navigate semantics; device check N2              |
+| `onTaskRemoved` not delivered on some OEM builds                            | 10 s heartbeat watchdog still stops the service; record then offers resume (N9) |
+| Activity destroyed by the OS mid-session silences expo-speech               | Known limitation from 001 (R2); not seen on the test phone                      |
+| OEM suppresses vibration during a call                                      | Accept; documented in device results (N16)                                      |
+| Wake lock raises battery use on long sessions                               | Held only while a session is live; 10-min timeout renewed by heartbeat          |
+| Silent lock-screen notifications hidden by default on some Android versions | Channel importance tuned on device (N6); LOW → DEFAULT without sound if needed  |

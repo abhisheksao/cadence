@@ -57,8 +57,12 @@ describe('taskTimerDefinition (TD1–TD5)', () => {
   it('TD5: every definition built from settings in range passes validateDefinition', () => {
     const known = (id: string) => id === TASK_TIMER_MODE_ID;
     expect(validateDefinition(taskTimerDefinition(settings()), known)).toEqual([]);
-    expect(validateDefinition(taskTimerDefinition(settings({ totalSec: 28800, split: 'equal', chunkCount: 9 })), known)).toEqual([]);
-    expect(validateDefinition(taskTimerDefinition(settings({ name: '', totalSec: 600, intervalSec: 600 })), known)).toEqual([]);
+    expect(
+      validateDefinition(taskTimerDefinition(settings({ totalSec: 28800, split: 'equal', chunkCount: 9 })), known),
+    ).toEqual([]);
+    expect(
+      validateDefinition(taskTimerDefinition(settings({ name: '', totalSec: 600, intervalSec: 600 })), known),
+    ).toEqual([]);
   });
 });
 
@@ -66,7 +70,12 @@ describe('taskTimerMode.cueFor (TC1–TC15)', () => {
   const reportDef = taskTimerDefinition(settings({ name: 'Write report' }));
   const reportHandler = taskTimerMode.cueFor(reportDef);
 
-  const op = (def: ReturnType<typeof taskTimerDefinition>, index: number, sec: number, isPhaseStart = sec === 0): CueOpportunity => {
+  const op = (
+    def: ReturnType<typeof taskTimerDefinition>,
+    index: number,
+    sec: number,
+    isPhaseStart = sec === 0,
+  ): CueOpportunity => {
     const phase = def.phases[index];
     return {
       phase,
@@ -142,11 +151,13 @@ describe('taskTimerMode.cueFor (TC1–TC15)', () => {
       { type: 'say', text: '5 minutes done. 5 minutes left.', interrupt: true },
       { type: 'vibrate', pattern: [200, 150, 200] },
     ]);
-    const shortLastSingle = taskTimerDefinition(settings({ totalSec: 600, split: 'equal', chunkCount: 2, warnFiveMin: true }));
+    const shortLastSingle = taskTimerDefinition(
+      settings({ totalSec: 600, split: 'equal', chunkCount: 2, warnFiveMin: true }),
+    );
     expect(taskTimerMode.cueFor(shortLastSingle).cueFor(op(shortLastSingle, 1, 1, false))).toBeNull();
   });
 
-  it('TC8: overtime start plays chime and Time\'s up phrase', () => {
+  it("TC8: overtime start plays chime and Time's up phrase", () => {
     expect(reportHandler.cueFor(op(reportDef, 4, 0, true))).toEqual([
       { type: 'chime' },
       { type: 'say', text: "Time's up for Write report. Tap Done when you finish.", offsetMs: 700, interrupt: true },

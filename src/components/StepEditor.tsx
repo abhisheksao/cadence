@@ -95,7 +95,12 @@ export function StepEditor({ step, position, canMoveUp, canMoveDown, canDelete, 
         )}
       </View>
       <View style={styles.row}>
-        <IconButton label={`Move ${label.toLowerCase()} up`} text="↑" disabled={!canMoveUp} onPress={() => onMove(-1)} />
+        <IconButton
+          label={`Move ${label.toLowerCase()} up`}
+          text="↑"
+          disabled={!canMoveUp}
+          onPress={() => onMove(-1)}
+        />
         <IconButton
           label={`Move ${label.toLowerCase()} down`}
           text="↓"
@@ -109,7 +114,17 @@ export function StepEditor({ step, position, canMoveUp, canMoveDown, canDelete, 
   );
 }
 
-function IconButton({ label, text, disabled, onPress }: { label: string; text: string; disabled: boolean; onPress: () => void }) {
+function IconButton({
+  label,
+  text,
+  disabled,
+  onPress,
+}: {
+  label: string;
+  text: string;
+  disabled: boolean;
+  onPress: () => void;
+}) {
   return (
     <Pressable
       accessibilityRole="button"
@@ -140,6 +155,14 @@ const styles = StyleSheet.create({
     fontVariant: ['tabular-nums'],
   },
   spacer: { flex: 1 },
-  icon: { minWidth: 44, minHeight: 40, borderRadius: 10, backgroundColor: '#2A313C', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
+  icon: {
+    minWidth: 44,
+    minHeight: 40,
+    borderRadius: 10,
+    backgroundColor: '#2A313C',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 12,
+  },
   iconText: { color: '#E6EDF3', fontSize: 16, fontWeight: '700' },
 });

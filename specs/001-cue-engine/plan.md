@@ -45,25 +45,25 @@ has no React Native imports; no hand-edited `android/`/`ios/`
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+_GATE: Must pass before Phase 0 research. Re-check after Phase 1 design._
 
 - [x] **I. Screen-off reliability**: foreground service (R5); engine timing from the wall clock
-  via an injected `Clock` (R1, R2)
+      via an injected `Clock` (R1, R2)
 - [x] **II. Duck, never pause**: `duckOthers` requests transient ducking focus per sound and
-  releases it; speech ducked via a silent-clip focus hold (R3)
+      releases it; speech ducked via a silent-clip focus hold (R3)
 - [x] **III. Offline & private**: no network code; timing log stays on-device with no user text;
-  each permission justified in R5
+      each permission justified in R5
 - [x] **IV. Android-first, iOS-ready**: `BackgroundHost` port with `.android.ts`/`.ios.ts`; no
-  `Platform.OS` branches in shared code. iOS blocker noted: background execution needs spec 008
+      `Platform.OS` branches in shared code. iOS blocker noted: background execution needs spec 008
 - [x] **V. CNG**: foreground service type via `plugins/withBackgroundActions.js`; permissions in
-  `app.json`; `android/` and `ios/` stay git-ignored
+      `app.json`; `android/` and `ios/` stay git-ignored
 - [x] **VI. Local builds**: `expo run:android` and Gradle only (quickstart §2)
 - [x] **VII. Test-first**: every guarantee E1–E16 / C1–C8 and the pure helpers get a failing test
-  first; on-device checks D1–D11 are written as tasks before the code they verify
+      first; on-device checks D1–D11 are written as tasks before the code they verify
 - [x] **VIII. Quality gates**: strict TS; `npm run check` = lint + typecheck + tests; deps via
-  `npx expo install`; ESLint config added in setup
+      `npx expo install`; ESLint config added in setup
 - [x] **IX. Traceability**: research R1 changed the clock decision (monotonic → wall clock with a
-  backwards guard), so spec FR-004 and the clock-change edge case were updated in this branch
+      backwards guard), so spec FR-004 and the clock-change edge case were updated in this branch
 
 **Post-design re-check (after Phase 1)**: still passing. The only new runtime code that touches
 native APIs is behind the three ports in [contracts/platform.md](./contracts/platform.md).
@@ -157,12 +157,12 @@ Ordered so each slice is test-first and leaves `npm run check` green:
 
 ## Risks
 
-| Risk | Mitigation |
-|---|---|
-| Silent-clip ducking feels choppy between close cues | Keep the hold across cues < 1.5 s apart; tune on device; native focus in 006 |
+| Risk                                                  | Mitigation                                                                                    |
+| ----------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Silent-clip ducking feels choppy between close cues   | Keep the hold across cues < 1.5 s apart; tune on device; native focus in 006                  |
 | Background library breaks on RN 0.86 New Architecture | Prior implementation ran on the same SDK; if it fails, pull spec 006's native service forward |
-| Forward clock change jumps the session | Documented in spec; real fix (sleep-proof clock) in 006 |
-| OEM kills despite exemption | Recovery (FR-023–026) limits the damage; D10 checks `am_kill` |
+| Forward clock change jumps the session                | Documented in spec; real fix (sleep-proof clock) in 006                                       |
+| OEM kills despite exemption                           | Recovery (FR-023–026) limits the damage; D10 checks `am_kill`                                 |
 
 ## Complexity Tracking
 

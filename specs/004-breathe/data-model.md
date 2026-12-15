@@ -6,17 +6,17 @@ Entities for [spec.md](./spec.md); decisions in [research.md](./research.md). Sp
 
 Key `breathe:v1` in the spec 001 `KeyValueStore`, stored as a single JSON object.
 
-| Field | Type | Range / step | Default | Description |
-|---|---|---|---|---|
-| `version` | `1` | constant | `1` | Schema version |
-| `inhaleSec` | integer | 1–30, step 1 | 4 | Inhalation duration |
-| `holdSec` | integer | 0–30, step 1 (0 = none) | 4 | Hold after inhalation |
-| `exhaleSec` | integer | 1–30, step 1 | 4 | Exhalation duration |
-| `postHoldSec` | integer | 0–30, step 1 (0 = none) | 4 | Hold after exhalation |
-| `targetMinutes` | integer | 1–30, step 1 | 3 | Target exercise duration |
-| `prepEnabled` | boolean | boolean | true | 5-second get-ready countdown |
-| `cueStyle` | `'voice' \| 'count' \| 'tones'` | enum | `'voice'` | Audio cue style |
-| `keepScreenOn` | boolean | boolean | false | Keep screen awake while live |
+| Field           | Type                            | Range / step            | Default   | Description                  |
+| --------------- | ------------------------------- | ----------------------- | --------- | ---------------------------- |
+| `version`       | `1`                             | constant                | `1`       | Schema version               |
+| `inhaleSec`     | integer                         | 1–30, step 1            | 4         | Inhalation duration          |
+| `holdSec`       | integer                         | 0–30, step 1 (0 = none) | 4         | Hold after inhalation        |
+| `exhaleSec`     | integer                         | 1–30, step 1            | 4         | Exhalation duration          |
+| `postHoldSec`   | integer                         | 0–30, step 1 (0 = none) | 4         | Hold after exhalation        |
+| `targetMinutes` | integer                         | 1–30, step 1            | 3         | Target exercise duration     |
+| `prepEnabled`   | boolean                         | boolean                 | true      | 5-second get-ready countdown |
+| `cueStyle`      | `'voice' \| 'count' \| 'tones'` | enum                    | `'voice'` | Audio cue style              |
+| `keepScreenOn`  | boolean                         | boolean                 | false     | Keep screen awake while live |
 
 ### Parsing and Field Repair (`parseBreathe`)
 
@@ -28,12 +28,12 @@ Key `breathe:v1` in the spec 001 `KeyValueStore`, stored as a single JSON object
 
 ## Presets (hardcoded)
 
-| ID | Name | Inhale | Hold | Exhale | Post-Hold | Target Min | Calculated Cycles | Actual Time |
-|---|---|---|---|---|---|---|---|---|
-| `box` | Box (4-4-4-4) | 4 | 4 | 4 | 4 | 3 min | 11 cycles | 181s (2:56 + 5s prep) |
-| `4-7-8` | 4-7-8 Relax | 4 | 7 | 8 | 0 | 2 min | 6 cycles | 119s (1:54 + 5s prep) |
-| `3-4-7` | 3-4-7 Calm | 3 | 4 | 7 | 0 | 2 min | 9 cycles | 131s (2:06 + 5s prep) |
-| `coherent` | Coherent (5-5) | 5 | 0 | 5 | 0 | 5 min | 30 cycles | 305s (5:00 + 5s prep) |
+| ID         | Name           | Inhale | Hold | Exhale | Post-Hold | Target Min | Calculated Cycles | Actual Time           |
+| ---------- | -------------- | ------ | ---- | ------ | --------- | ---------- | ----------------- | --------------------- |
+| `box`      | Box (4-4-4-4)  | 4      | 4    | 4      | 4         | 3 min      | 11 cycles         | 181s (2:56 + 5s prep) |
+| `4-7-8`    | 4-7-8 Relax    | 4      | 7    | 8      | 0         | 2 min      | 6 cycles          | 119s (1:54 + 5s prep) |
+| `3-4-7`    | 3-4-7 Calm     | 3      | 4    | 7      | 0         | 2 min      | 9 cycles          | 131s (2:06 + 5s prep) |
+| `coherent` | Coherent (5-5) | 5      | 0    | 5      | 0         | 5 min      | 30 cycles         | 305s (5:00 + 5s prep) |
 
 A preset is marked selected if and only if all four breath phase durations (`inhaleSec`, `holdSec`, `exhaleSec`, `postHoldSec`) and `targetMinutes` match the preset definition.
 

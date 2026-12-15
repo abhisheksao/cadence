@@ -45,7 +45,7 @@ in the app, the cues, the timing guarantees, and session recovery stay as specif
   skipped; a phase-start cue is replaced by one short vibration. Other skipped cues (per-second
   counts, warnings, beeps) are silent and still.
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Same screen-off reliability, own service (Priority: P1) 🎯 MVP
 
@@ -181,8 +181,7 @@ cues resume afterwards, and music ducked (not paused) for each cue before and af
 2. **Given** a phone call is already in progress, **When** a cue (speech, beep, or chime) comes
    due, **Then** it does not play, and it is not replayed after the call. If it was a phase-start
    cue, the phone vibrates once briefly instead; other cues are skipped with no vibration.
-3. **Given** a phrase is playing, **When** a call starts, **Then** the phrase is cut off (as in
-   001) and later cues are skipped until the call ends.
+3. **Given** a phrase is playing, **When** a call starts, **Then** the phrase is cut off (as in 001) and later cues are skipped until the call ends.
 4. **Given** a call has ended, **When** the next cue comes due, **Then** it plays on time.
 5. **Given** the user starts music in another app mid-session (which keeps audio focus for good),
    **When** the next cue comes due, **Then** the cue still plays, ducking that music (Cadence is
@@ -219,7 +218,7 @@ cues resume afterwards, and music ducked (not paused) for each cue before and af
 - **Phone rebooted mid-session**: the service does not restart on its own; recovery on next
   launch follows 001.
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -327,7 +326,7 @@ cues resume afterwards, and music ducked (not paused) for each cue before and af
 - **Saved session record** (from 001): extended with the sleep-proof clock reading and a way to
   tell whether the phone has restarted since it was saved.
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 

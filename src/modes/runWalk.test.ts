@@ -67,7 +67,9 @@ describe('runWalkDefinition', () => {
   });
 
   it('WD3: copies keep screen on and the voice options', () => {
-    const def = runWalkDefinition(settings({ keepScreenOn: true, announceRound: false, halfway: true, timeLeft: false }));
+    const def = runWalkDefinition(
+      settings({ keepScreenOn: true, announceRound: false, halfway: true, timeLeft: false }),
+    );
     expect(def).toMatchObject({
       modeId: RUN_WALK_MODE_ID,
       title: 'Run / walk',
@@ -308,7 +310,15 @@ describe('run/walk: engine run (SC-002, SC-003)', () => {
       store: new MemoryStore(),
       modes,
     });
-    const short = settings({ warmupSec: 60, runSec: 120, walkSec: 30, rounds: 2, cooldownSec: 60, halfway: false, timeLeft: false });
+    const short = settings({
+      warmupSec: 60,
+      runSec: 120,
+      walkSec: 30,
+      rounds: 2,
+      cooldownSec: 60,
+      halfway: false,
+      timeLeft: false,
+    });
     await controller.start(runWalkDefinition(short));
     scheduler.advance(401_000);
 

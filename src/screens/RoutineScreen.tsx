@@ -54,7 +54,11 @@ export default function RoutineScreen() {
           <Text style={[styles.endedTitle, { color }]} accessibilityRole="header">
             {session.status === 'done' ? 'All done' : 'Stopped'}
           </Text>
-          <StepList steps={session.definition.phases} currentIndex={session.index} finished={session.status === 'done'} />
+          <StepList
+            steps={session.definition.phases}
+            currentIndex={session.index}
+            finished={session.status === 'done'}
+          />
         </View>
       ) : (
         <FlatList

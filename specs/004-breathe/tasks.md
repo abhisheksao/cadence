@@ -1,6 +1,5 @@
 ---
-
-description: "Task list for spec 004: guided breathing (breathe)"
+description: 'Task list for spec 004: guided breathing (breathe)'
 ---
 
 # Tasks: Guided Breathing (Breathe)

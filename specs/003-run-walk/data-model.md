@@ -7,18 +7,18 @@ Entities for [spec.md](./spec.md); decisions in [research.md](./research.md). Sp
 
 Key `run-walk:v1` in the spec 001 `KeyValueStore`, one JSON value.
 
-| Field | Type | Range / step | Default |
-|---|---|---|---|
-| `version` | `1` | | `1` |
-| `warmupSec` | integer | 0–1800, step 60 (0 = none) | 300 |
-| `runSec` | integer | 15–1800, step 15 | 60 |
-| `walkSec` | integer | 15–1800, step 15 | 90 |
-| `rounds` | integer | 1–30, step 1 | 8 |
-| `cooldownSec` | integer | 0–1800, step 60 (0 = none) | 300 |
-| `announceRound` | boolean | | true |
-| `halfway` | boolean | | true |
-| `timeLeft` | boolean | | true |
-| `keepScreenOn` | boolean | | false |
+| Field           | Type    | Range / step               | Default |
+| --------------- | ------- | -------------------------- | ------- |
+| `version`       | `1`     |                            | `1`     |
+| `warmupSec`     | integer | 0–1800, step 60 (0 = none) | 300     |
+| `runSec`        | integer | 15–1800, step 15           | 60      |
+| `walkSec`       | integer | 15–1800, step 15           | 90      |
+| `rounds`        | integer | 1–30, step 1               | 8       |
+| `cooldownSec`   | integer | 0–1800, step 60 (0 = none) | 300     |
+| `announceRound` | boolean |                            | true    |
+| `halfway`       | boolean |                            | true    |
+| `timeLeft`      | boolean |                            | true    |
+| `keepScreenOn`  | boolean |                            | false   |
 
 **Parsing** (`parseRunWalk`): unreadable JSON, a non-object, or `version !== 1` → `null` (the
 store then uses and saves the defaults). Otherwise each number is rounded to its step and
@@ -27,12 +27,12 @@ a boolean takes its default.
 
 ## Preset (fixed in the app)
 
-| Label | `runSec` | `walkSec` | `rounds` |
-|---|---|---|---|
-| 1:00 / 1:30 ×8 | 60 | 90 | 8 |
-| 1:30 / 2:00 ×6 | 90 | 120 | 6 |
-| 2:00 / 1:00 ×6 | 120 | 60 | 6 |
-| 5:00 / 1:00 ×4 | 300 | 60 | 4 |
+| Label          | `runSec` | `walkSec` | `rounds` |
+| -------------- | -------- | --------- | -------- |
+| 1:00 / 1:30 ×8 | 60       | 90        | 8        |
+| 1:30 / 2:00 ×6 | 90       | 120       | 6        |
+| 2:00 / 1:00 ×6 | 120      | 60        | 6        |
+| 5:00 / 1:00 ×4 | 300      | 60        | 4        |
 
 A preset is selected exactly when all three values match the settings.
 

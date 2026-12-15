@@ -47,22 +47,22 @@ font fix)
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+_GATE: Must pass before Phase 0 research. Re-check after Phase 1 design._
 
 - [x] **I. Screen-off reliability**: workouts run through the spec 001 controller, engine and
-  foreground service; no new timing code (R1)
+      foreground service; no new timing code (R1)
 - [x] **II. Duck, never pause**: only the existing cue types (`say`, `beep`, `beepLast`, `chime`)
-  are used, so ducking is unchanged (R2)
+      are used, so ducking is unchanged (R2)
 - [x] **III. Offline & private**: settings stay in on-device storage; no network code and no new
-  permissions; the timing log carries no spoken text
+      permissions; the timing log carries no spoken text
 - [x] **IV. Android-first, iOS-ready**: no platform-specific code added
 - [x] **V. CNG**: no native configuration changes
 - [x] **VI. Local builds**: unchanged (quickstart §2)
 - [x] **VII. Test-first**: every guarantee WC1–WC14, WD1–WD4, WS1–WS6 and WU1–WU8 gets a failing
-  test first; on-device checks W1–W15 are tasks
+      test first; on-device checks W1–W15 are tasks
 - [x] **VIII. Quality gates**: strict TS; `npm run check`; no dependency changes
 - [x] **IX. Traceability**: FR-018 and User Story 3 scenario 5 are amended in this branch to the
-  notification text the design produces (R5)
+      notification text the design produces (R5)
 
 **Post-design re-check (after Phase 1)**: still passing. The new code is pure logic (mode,
 settings, parse), a store over the existing port, and one screen with two components.

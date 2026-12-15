@@ -33,7 +33,7 @@ app. This spec adds the workout settings, the presets, the run/walk cues, and th
 - Q: How are lengths and rounds set? → A: − / + step buttons only (15 s for run/walk, 1 round, 1
   min for warm-up/cool-down); no typed entry.
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Run a cued interval workout (Priority: P1)
 
@@ -173,7 +173,7 @@ notification at each phase change and while paused.
   open and a workout is running or paused. The setting is read when Start is tapped and is part of
   the workout snapshot.
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -200,8 +200,7 @@ notification at each phase change and while paused.
 **The workout**
 
 - **FR-007**: The workout MUST consist of, in order: a 10-second get-ready phase; a warm-up walk if
-  warm-up is above 0; for each round a run then a walk; and a cool-down walk if cool-down is above
-  0. When there is a cool-down, the last round MUST have no walk.
+  warm-up is above 0; for each round a run then a walk; and a cool-down walk if cool-down is above 0. When there is a cool-down, the last round MUST have no walk.
 - **FR-008**: Starting the workout MUST run it as a session of the cue engine from spec 001, titled
   "Run / walk" in the notification. All spec 001 guarantees apply: screen-off timing, ducking,
   controls, notification, recovery, and the timing log.
@@ -214,6 +213,7 @@ notification at each phase change and while paused.
   - cool-down: "Now cool down. Walk for <duration>."
 
   Durations are spoken in minutes and seconds (e.g. "1 minute 30 seconds").
+
 - **FR-010**: In every phase except get-ready, the app MUST say "<Phase> ends in" (Warm up, Run,
   Walk, or Cool down) when 5 seconds remain, then beep when 3, 2, and 1 seconds remain. In
   get-ready it MUST only beep. Before a phase change the beep at 1 second MUST be the higher final
@@ -262,7 +262,7 @@ notification at each phase change and while paused.
   tapped. Each get-ready, warm-up, run, walk, and cool-down becomes one phase; runs and walks carry
   their round; the title is "Run / walk".
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 

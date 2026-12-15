@@ -388,4 +388,3 @@ function hasVisibleChange(prev: SessionState | null, next: SessionState): boolea
     Math.floor(prev.totalElapsedMs / 1_000) !== Math.floor(next.totalElapsedMs / 1_000)
   );
 }
-

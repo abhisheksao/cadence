@@ -35,7 +35,13 @@ function cuesAt(r: Routine, index: number, sec: number, isPhaseStart = sec === 0
 
 describe('routineDefinition', () => {
   it('turns each step into a phase with "Step N of M" and keeps the screen on', () => {
-    const def = routineDefinition(routine([['Water', 60], ['  ', null], ['Stretch', 300]]));
+    const def = routineDefinition(
+      routine([
+        ['Water', 60],
+        ['  ', null],
+        ['Stretch', 300],
+      ]),
+    );
     expect(def).toMatchObject({ modeId: ROUTINE_MODE_ID, title: 'Morning routine', settings: {}, keepScreenOn: true });
     expect(def.phases).toEqual([
       { kind: 'step', title: 'Water', subtitle: 'Step 1 of 3', durationSec: 60 },
@@ -56,7 +62,13 @@ describe('routineDefinition', () => {
 });
 
 describe('routine cues', () => {
-  const r = routine([['Water', 60], ['Make the bed', null], ['Stretch', 150], ['Breathing', 180], ['Plan', 15]]);
+  const r = routine([
+    ['Water', 60],
+    ['Make the bed', null],
+    ['Stretch', 150],
+    ['Breathing', 180],
+    ['Plan', 15],
+  ]);
   const say = (text: string, interrupt?: boolean) => ({ type: 'say', text, ...(interrupt ? { interrupt } : {}) });
 
   it('RC1: greets and announces the first step with its duration', () => {
@@ -86,7 +98,10 @@ describe('routine cues', () => {
     [30, true],
     [60, true],
   ])('RC5: a %i s step says "10 seconds." → %s', (duration, spoken) => {
-    const one = routine([['A', duration], ['B', 60]]);
+    const one = routine([
+      ['A', duration],
+      ['B', 60],
+    ]);
     expect(cuesAt(one, 0, duration - 10)).toEqual(spoken ? [say('10 seconds.')] : []);
   });
 

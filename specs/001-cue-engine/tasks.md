@@ -1,6 +1,5 @@
 ---
-
-description: "Task list for spec 001: cue engine and background session"
+description: 'Task list for spec 001: cue engine and background session'
 ---
 
 # Tasks: Cue Engine and Background Session
@@ -34,18 +33,18 @@ its own.
 
 **Purpose**: Router, test tooling, lint, native config, and sound assets. No behaviour yet.
 
-- [X] T001 Install Expo Router and its peers with `npx expo install expo-router react-native-safe-area-context react-native-screens expo-linking expo-constants expo-status-bar`; set `"main": "expo-router/entry"` in package.json; delete App.tsx and index.ts
-- [X] T002 Install runtime modules with `npx expo install expo-audio expo-speech expo-keep-awake expo-intent-launcher expo-sqlite react-native-background-actions` (package.json)
-- [X] T003 Install test tooling with `npx expo install jest-expo jest @types/jest @testing-library/react-native -- --dev`; add `"jest": { "preset": "jest-expo" }` to package.json, plus the transformIgnorePatterns entry from the Expo unit-testing guide extended with `react-native-background-actions`
-- [X] T004 Run `npx expo lint` once to generate the ESLint config (eslint.config.js); keep the Expo defaults
-- [X] T005 Update tsconfig.json: keep `strict: true`, add `"types": ["jest"]` and `"paths": { "@/*": ["./src/*"] }`
-- [X] T006 Add npm scripts to package.json: `test` (`jest`), `test:watch` (`jest --watch`), `lint` (`expo lint`), `typecheck` (`tsc --noEmit`), `check` (`npm run lint && npm run typecheck && npm test`), `sounds` (`node scripts/gen-sounds.mjs`), `timing-report` (`node scripts/timing-report.mjs`)
-- [X] T007 Write a smoke test src/test-utils/smoke.test.ts (`expect(1 + 1).toBe(2)`) and confirm `npm run check` passes; delete the smoke test once the first real test lands (T014)
-- [X] T008 [P] Create the config plugin plugins/withBackgroundActions.js that declares `com.asterinet.react.bgactions.RNBackgroundActionsTask` as a service with `android:foregroundServiceType="mediaPlayback"` and `android:exported="false"` via `withAndroidManifest` (research R5)
-- [X] T009 Update app.json: `name` "Cadence", `slug` "cadence", `userInterfaceStyle` "automatic", `experiments.typedRoutes: true`; plugins `expo-router`, `["expo-audio", { "enableBackgroundPlayback": true }]`, `./plugins/withBackgroundActions`, `expo-sqlite`; `android.permissions` POST_NOTIFICATIONS, WAKE_LOCK, FOREGROUND_SERVICE, FOREGROUND_SERVICE_MEDIA_PLAYBACK, REQUEST_IGNORE_BATTERY_OPTIMIZATIONS (research R5)
-- [X] T010 [P] Write scripts/gen-sounds.mjs: 44.1 kHz 16-bit mono WAV writer plus sine tones with a short attack and exponential decay; output assets/sounds/beep.wav (short mid tone), beep-last.wav (longer, higher tone), chime.wav (two-note rising chime), silence.wav (1 s of zeros) (research R11)
-- [X] T011 Run `npm run sounds` and commit the four files in assets/sounds/
-- [X] T012 Run `npx expo prebuild -p android --clean` into a throwaway check: confirm the merged AndroidManifest has the service type and permissions, then delete android/ (it stays git-ignored, Principle V)
+- [x] T001 Install Expo Router and its peers with `npx expo install expo-router react-native-safe-area-context react-native-screens expo-linking expo-constants expo-status-bar`; set `"main": "expo-router/entry"` in package.json; delete App.tsx and index.ts
+- [x] T002 Install runtime modules with `npx expo install expo-audio expo-speech expo-keep-awake expo-intent-launcher expo-sqlite react-native-background-actions` (package.json)
+- [x] T003 Install test tooling with `npx expo install jest-expo jest @types/jest @testing-library/react-native -- --dev`; add `"jest": { "preset": "jest-expo" }` to package.json, plus the transformIgnorePatterns entry from the Expo unit-testing guide extended with `react-native-background-actions`
+- [x] T004 Run `npx expo lint` once to generate the ESLint config (eslint.config.js); keep the Expo defaults
+- [x] T005 Update tsconfig.json: keep `strict: true`, add `"types": ["jest"]` and `"paths": { "@/*": ["./src/*"] }`
+- [x] T006 Add npm scripts to package.json: `test` (`jest`), `test:watch` (`jest --watch`), `lint` (`expo lint`), `typecheck` (`tsc --noEmit`), `check` (`npm run lint && npm run typecheck && npm test`), `sounds` (`node scripts/gen-sounds.mjs`), `timing-report` (`node scripts/timing-report.mjs`)
+- [x] T007 Write a smoke test src/test-utils/smoke.test.ts (`expect(1 + 1).toBe(2)`) and confirm `npm run check` passes; delete the smoke test once the first real test lands (T014)
+- [x] T008 [P] Create the config plugin plugins/withBackgroundActions.js that declares `com.asterinet.react.bgactions.RNBackgroundActionsTask` as a service with `android:foregroundServiceType="mediaPlayback"` and `android:exported="false"` via `withAndroidManifest` (research R5)
+- [x] T009 Update app.json: `name` "Cadence", `slug` "cadence", `userInterfaceStyle` "automatic", `experiments.typedRoutes: true`; plugins `expo-router`, `["expo-audio", { "enableBackgroundPlayback": true }]`, `./plugins/withBackgroundActions`, `expo-sqlite`; `android.permissions` POST_NOTIFICATIONS, WAKE_LOCK, FOREGROUND_SERVICE, FOREGROUND_SERVICE_MEDIA_PLAYBACK, REQUEST_IGNORE_BATTERY_OPTIMIZATIONS (research R5)
+- [x] T010 [P] Write scripts/gen-sounds.mjs: 44.1 kHz 16-bit mono WAV writer plus sine tones with a short attack and exponential decay; output assets/sounds/beep.wav (short mid tone), beep-last.wav (longer, higher tone), chime.wav (two-note rising chime), silence.wav (1 s of zeros) (research R11)
+- [x] T011 Run `npm run sounds` and commit the four files in assets/sounds/
+- [x] T012 Run `npx expo prebuild -p android --clean` into a throwaway check: confirm the merged AndroidManifest has the service type and permissions, then delete android/ (it stays git-ignored, Principle V)
 
 **Checkpoint**: `npm run check` is green, and the app config generates a valid manifest.
 
@@ -59,23 +58,23 @@ its own.
 
 ### Tests first
 
-- [X] T013 [P] Write src/test-utils/fakeClock.test.ts: `FakeClock.now()` returns the set time; `advance(ms)` moves it; `FakeScheduler.every(100, fn)` + `scheduler.advance(clock, 1000)` calls `fn` 10 times in order with the clock advanced before each call; `jitter` option delays individual calls by a seeded random 0–300 ms; cancel stops calls; `suspend(clock, ms)` moves the clock without running callbacks (simulates the OS suspending the app)
-- [X] T014 [P] Write src/session/validate.test.ts: `validateDefinition` returns no errors for a valid definition; returns an error each for empty `phases`, blank `title`, `durationSec` 0, negative, or non-integer, and an unknown `modeId` (data-model "SessionDefinition")
-- [X] T015 [P] Write src/modes/registry.test.ts: `registerMode` then `getMode(id)` returns it; unknown id returns undefined; registering the same id twice throws (`createModeRegistry()` so tests stay isolated)
-- [X] T016 [P] Write src/storage/kv.test.ts with a jest mock of `expo-sqlite/kv-store`: `getSync` returns the stored value or null; `set` and `remove` call `setItem` and `removeItem`
+- [x] T013 [P] Write src/test-utils/fakeClock.test.ts: `FakeClock.now()` returns the set time; `advance(ms)` moves it; `FakeScheduler.every(100, fn)` + `scheduler.advance(clock, 1000)` calls `fn` 10 times in order with the clock advanced before each call; `jitter` option delays individual calls by a seeded random 0–300 ms; cancel stops calls; `suspend(clock, ms)` moves the clock without running callbacks (simulates the OS suspending the app)
+- [x] T014 [P] Write src/session/validate.test.ts: `validateDefinition` returns no errors for a valid definition; returns an error each for empty `phases`, blank `title`, `durationSec` 0, negative, or non-integer, and an unknown `modeId` (data-model "SessionDefinition")
+- [x] T015 [P] Write src/modes/registry.test.ts: `registerMode` then `getMode(id)` returns it; unknown id returns undefined; registering the same id twice throws (`createModeRegistry()` so tests stay isolated)
+- [x] T016 [P] Write src/storage/kv.test.ts with a jest mock of `expo-sqlite/kv-store`: `getSync` returns the stored value or null; `set` and `remove` call `setItem` and `removeItem`
 
 ### Implementation
 
-- [X] T017 Create src/engine/clock.ts with the `Clock` and `Scheduler` interfaces and `systemClock` (`Date.now()`) and `systemScheduler` (`setInterval`) per contracts/engine.md
-- [X] T018 Create src/engine/types.ts with `Phase`, `CueOpportunity`, `Cue`, `CueHandler`, `EngineEvents`, `Status`, `SessionSnapshot` per contracts/engine.md and data-model.md
-- [X] T019 Implement src/test-utils/fakeClock.ts (`FakeClock`, `FakeScheduler`) to pass T013
-- [X] T020 Create src/session/types.ts with `SessionDefinition<S>`, `SessionRecord`, `ResumeAssessment`, `RecoveryResult` per data-model.md
-- [X] T021 Create src/modes/types.ts (`ModeDefinition`) and implement src/modes/registry.ts to pass T015
-- [X] T022 Implement src/session/validate.ts to pass T014
-- [X] T023 [P] Create the port interfaces: src/audio/types.ts (`CuePlayer`), src/platform/background.ts (`BackgroundHost`), src/storage/types.ts (`KeyValueStore`) per contracts/platform.md
-- [X] T024 [P] Create test doubles in src/test-utils/fakes.ts: `FakeCuePlayer` (records `play(cue, at)` and `silence()` calls), `FakeBackgroundHost` (records calls; `start` result configurable), `MemoryStore` (in-memory `KeyValueStore`)
-- [X] T025 Implement src/storage/kv.ts: `KeyValueStore` over `expo-sqlite/kv-store` (`getItemSync`, `setItem`, `removeItem`) to pass T016 (research R7)
-- [X] T026 Create a minimal src/app/_layout.tsx (Expo Router `Stack`, dark/light background from the system scheme) and a placeholder src/app/index.tsx so the app launches
+- [x] T017 Create src/engine/clock.ts with the `Clock` and `Scheduler` interfaces and `systemClock` (`Date.now()`) and `systemScheduler` (`setInterval`) per contracts/engine.md
+- [x] T018 Create src/engine/types.ts with `Phase`, `CueOpportunity`, `Cue`, `CueHandler`, `EngineEvents`, `Status`, `SessionSnapshot` per contracts/engine.md and data-model.md
+- [x] T019 Implement src/test-utils/fakeClock.ts (`FakeClock`, `FakeScheduler`) to pass T013
+- [x] T020 Create src/session/types.ts with `SessionDefinition<S>`, `SessionRecord`, `ResumeAssessment`, `RecoveryResult` per data-model.md
+- [x] T021 Create src/modes/types.ts (`ModeDefinition`) and implement src/modes/registry.ts to pass T015
+- [x] T022 Implement src/session/validate.ts to pass T014
+- [x] T023 [P] Create the port interfaces: src/audio/types.ts (`CuePlayer`), src/platform/background.ts (`BackgroundHost`), src/storage/types.ts (`KeyValueStore`) per contracts/platform.md
+- [x] T024 [P] Create test doubles in src/test-utils/fakes.ts: `FakeCuePlayer` (records `play(cue, at)` and `silence()` calls), `FakeBackgroundHost` (records calls; `start` result configurable), `MemoryStore` (in-memory `KeyValueStore`)
+- [x] T025 Implement src/storage/kv.ts: `KeyValueStore` over `expo-sqlite/kv-store` (`getItemSync`, `setItem`, `removeItem`) to pass T016 (research R7)
+- [x] T026 Create a minimal src/app/_layout.tsx (Expo Router `Stack`, dark/light background from the system scheme) and a placeholder src/app/index.tsx so the app launches
 
 **Checkpoint**: foundation ready. `npm run check` is green; `npx expo start` shows a placeholder home.
 
@@ -90,26 +89,26 @@ the completion chime.
 
 ### Tests for User Story 1 (write first, confirm they fail) ⚠️
 
-- [X] T027 [P] [US1] Write src/engine/engine.test.ts, block "timing": E1 (empty phases → stays idle), E2 (one `cueFor` per whole second with `at = phaseStart + sec*1000` across 3 timed phases), E3 (cues handed out ≤ 1000 ms before `at`, in order), E4 (phase boundaries exact even when ticks arrive 300 ms late), E5 (60 simulated minutes with `FakeScheduler` jitter: every `at` equals its planned offset exactly), E14 (`completion(at)` once with exact end time), E15 (snapshots emitted at least every 250 ms while running)
-- [X] T028 [P] [US1] Add block "catch-up" to src/engine/engine.test.ts: E6, where a 25 s gap with no ticks across 2 phase boundaries yields exactly one `isPhaseStart` (for the landing phase) and no per-second cues more than 2000 ms late
-- [X] T029 [P] [US1] Write src/audio/latency.test.ts: `startDelay(at, now, latency)` returns `at - latency - now` (0 if negative); `TtsLatency` starts at 400, updates as an EMA (0.7 old / 0.3 sample) of `onStart - sent + 80`, clamps to 100–900, and ignores samples flagged as queued
-- [X] T030 [P] [US1] Write src/audio/timingLog.test.ts: `formatCueLog({type, planned, actual, phase})` returns exactly `CADENCE_CUE v=1 type=beep planned=… actual=… err=… phase=…` per contracts/timing-log.md, with `err = actual - planned`, and contains no spoken text
-- [X] T031 [P] [US1] Write src/modes/sample.test.ts: `sampleDefinition()` passes `validateDefinition`, has the 4 phases from quickstart.md with `keepScreenOn: true`; `cueFor` returns `say(title)` at each phase start, beeps at 3 and 2 remaining and `beepLast` at 1 remaining in phases 1 and 3, beeps at 3/2/1 remaining in phase 4, "Halfway" at 10 s of phase 3, nothing for an untimed phase after its start; `completion` returns chime then `say('Sample complete')` 700 ms later
-- [X] T032 [P] [US1] Write src/session/controller.test.ts, block "start": C1 (invalid definition rejected; valid one calls `background.prepare()` then `background.start()` then starts the engine), C2 (engine cues reach `player.play(cue, at)`), C5 (after `done`, `background.stop()` is called no sooner than 4 s later), C6 (starting a second session stops the first and silences the player); use `FakeClock`, `FakeScheduler`, and fakes from T024
-- [X] T033 [P] [US1] Write src/audio/cuePlayer.test.ts block "scheduling" with jest mocks for `expo-audio` and `expo-speech` and fake timers: a beep due at `at` plays 120 ms early; a `say` is spoken `TtsLatency` ms early; `interrupt: true` calls `Speech.stop()` before speaking; `silence()` cancels pending timers and calls `Speech.stop()`; one CADENCE_CUE line is logged per cue on playback start / `onStart`
-- [X] T034 [P] [US1] Write src/platform/background.android.test.ts block "service" with a mock of the background library: `start` calls `BackgroundService.start` with the title, text, and `foregroundServiceType: ['mediaPlayback']` and resolves true; resolves false if it throws; `update` calls `updateNotification`; `stop` calls `stop`
-- [X] T035 [P] [US1] Write src/screens/SampleScreen.test.tsx (React Native Testing Library, session module mocked): pressing Start calls `controller.start` with the sample definition; the current phase title and status from the snapshot are shown
+- [x] T027 [P] [US1] Write src/engine/engine.test.ts, block "timing": E1 (empty phases → stays idle), E2 (one `cueFor` per whole second with `at = phaseStart + sec*1000` across 3 timed phases), E3 (cues handed out ≤ 1000 ms before `at`, in order), E4 (phase boundaries exact even when ticks arrive 300 ms late), E5 (60 simulated minutes with `FakeScheduler` jitter: every `at` equals its planned offset exactly), E14 (`completion(at)` once with exact end time), E15 (snapshots emitted at least every 250 ms while running)
+- [x] T028 [P] [US1] Add block "catch-up" to src/engine/engine.test.ts: E6, where a 25 s gap with no ticks across 2 phase boundaries yields exactly one `isPhaseStart` (for the landing phase) and no per-second cues more than 2000 ms late
+- [x] T029 [P] [US1] Write src/audio/latency.test.ts: `startDelay(at, now, latency)` returns `at - latency - now` (0 if negative); `TtsLatency` starts at 400, updates as an EMA (0.7 old / 0.3 sample) of `onStart - sent + 80`, clamps to 100–900, and ignores samples flagged as queued
+- [x] T030 [P] [US1] Write src/audio/timingLog.test.ts: `formatCueLog({type, planned, actual, phase})` returns exactly `CADENCE_CUE v=1 type=beep planned=… actual=… err=… phase=…` per contracts/timing-log.md, with `err = actual - planned`, and contains no spoken text
+- [x] T031 [P] [US1] Write src/modes/sample.test.ts: `sampleDefinition()` passes `validateDefinition`, has the 4 phases from quickstart.md with `keepScreenOn: true`; `cueFor` returns `say(title)` at each phase start, beeps at 3 and 2 remaining and `beepLast` at 1 remaining in phases 1 and 3, beeps at 3/2/1 remaining in phase 4, "Halfway" at 10 s of phase 3, nothing for an untimed phase after its start; `completion` returns chime then `say('Sample complete')` 700 ms later
+- [x] T032 [P] [US1] Write src/session/controller.test.ts, block "start": C1 (invalid definition rejected; valid one calls `background.prepare()` then `background.start()` then starts the engine), C2 (engine cues reach `player.play(cue, at)`), C5 (after `done`, `background.stop()` is called no sooner than 4 s later), C6 (starting a second session stops the first and silences the player); use `FakeClock`, `FakeScheduler`, and fakes from T024
+- [x] T033 [P] [US1] Write src/audio/cuePlayer.test.ts block "scheduling" with jest mocks for `expo-audio` and `expo-speech` and fake timers: a beep due at `at` plays 120 ms early; a `say` is spoken `TtsLatency` ms early; `interrupt: true` calls `Speech.stop()` before speaking; `silence()` cancels pending timers and calls `Speech.stop()`; one CADENCE_CUE line is logged per cue on playback start / `onStart`
+- [x] T034 [P] [US1] Write src/platform/background.android.test.ts block "service" with a mock of the background library: `start` calls `BackgroundService.start` with the title, text, and `foregroundServiceType: ['mediaPlayback']` and resolves true; resolves false if it throws; `update` calls `updateNotification`; `stop` calls `stop`
+- [x] T035 [P] [US1] Write src/screens/SampleScreen.test.tsx (React Native Testing Library, session module mocked): pressing Start calls `controller.start` with the sample definition; the current phase title and status from the snapshot are shown
 
 ### Implementation for User Story 1
 
-- [X] T036 [US1] Implement `Engine` construction, `start`, the 100 ms tick, phase advancement by exact duration, look-ahead cue firing, stale-cue dropping, single catch-up phase start, completion, `snapshot`, and `subscribe` in src/engine/engine.ts to pass T027–T028 (research R2)
-- [X] T037 [P] [US1] Implement src/audio/latency.ts to pass T029
-- [X] T038 [P] [US1] Implement src/audio/timingLog.ts to pass T030 (logs via `console.info`)
-- [X] T039 [US1] Implement src/audio/cuePlayer.ts to pass T033: `init()` (create players for beep, beep-last, chime; warm up TTS with `Speech.getAvailableVoicesAsync()`; for now `setAudioModeAsync({ shouldPlayInBackground: true, playsInSilentMode: true })`), `play(cue, at)` scheduling with latency.ts (beeps 120 ms early, speech by `TtsLatency`; `interrupt` stops queued speech), timing log on playback start / `onStart`, and `silence()` cancelling timers and `Speech.stop()`
-- [X] T040 [US1] Implement src/platform/background.android.ts `start`/`update`/`stop` to pass T034, with the background library (task title and text, `foregroundServiceType: ['mediaPlayback']`, the task promise resolving on `keepAliveUntil`; `start` returns false on error) and a placeholder `prepare()` that resolves; create src/platform/background.ios.ts with no-op methods (`start` resolves true)
-- [X] T041 [US1] Implement src/modes/sample.ts (definition + `ModeDefinition` with id `sample`) to pass T031 and register it in src/modes/index.ts
-- [X] T042 [US1] Implement `SessionController` `start`, cue forwarding, completion wind-down (4 s), and single-session rule in src/session/controller.ts to pass T032; add the `useSession` hook in src/session/useSession.ts and a module-level controller wired to the real adapters in src/session/index.ts
-- [X] T043 [US1] Create a minimal src/screens/SampleScreen.tsx to pass T035 (a Start button, the current phase title, and the status), route src/app/sample.tsx re-exporting it, and link to it from src/app/index.tsx
+- [x] T036 [US1] Implement `Engine` construction, `start`, the 100 ms tick, phase advancement by exact duration, look-ahead cue firing, stale-cue dropping, single catch-up phase start, completion, `snapshot`, and `subscribe` in src/engine/engine.ts to pass T027–T028 (research R2)
+- [x] T037 [P] [US1] Implement src/audio/latency.ts to pass T029
+- [x] T038 [P] [US1] Implement src/audio/timingLog.ts to pass T030 (logs via `console.info`)
+- [x] T039 [US1] Implement src/audio/cuePlayer.ts to pass T033: `init()` (create players for beep, beep-last, chime; warm up TTS with `Speech.getAvailableVoicesAsync()`; for now `setAudioModeAsync({ shouldPlayInBackground: true, playsInSilentMode: true })`), `play(cue, at)` scheduling with latency.ts (beeps 120 ms early, speech by `TtsLatency`; `interrupt` stops queued speech), timing log on playback start / `onStart`, and `silence()` cancelling timers and `Speech.stop()`
+- [x] T040 [US1] Implement src/platform/background.android.ts `start`/`update`/`stop` to pass T034, with the background library (task title and text, `foregroundServiceType: ['mediaPlayback']`, the task promise resolving on `keepAliveUntil`; `start` returns false on error) and a placeholder `prepare()` that resolves; create src/platform/background.ios.ts with no-op methods (`start` resolves true)
+- [x] T041 [US1] Implement src/modes/sample.ts (definition + `ModeDefinition` with id `sample`) to pass T031 and register it in src/modes/index.ts
+- [x] T042 [US1] Implement `SessionController` `start`, cue forwarding, completion wind-down (4 s), and single-session rule in src/session/controller.ts to pass T032; add the `useSession` hook in src/session/useSession.ts and a module-level controller wired to the real adapters in src/session/index.ts
+- [x] T043 [US1] Create a minimal src/screens/SampleScreen.tsx to pass T035 (a Start button, the current phase title, and the status), route src/app/sample.tsx re-exporting it, and link to it from src/app/index.tsx
 - [ ] T044 [US1] On device: build with `npx expo run:android` and run quickstart D3 (screen off, every cue on time, chime, notification gone after the session). Record the result in the PR description
 
 **Checkpoint**: MVP. The sample session runs to completion with the screen off.
@@ -124,15 +123,15 @@ the completion chime.
 
 ### Tests for User Story 2 (write first, confirm they fail) ⚠️
 
-- [X] T045 [P] [US2] Add block "controls" to src/engine/engine.test.ts: E7 (pause freezes elapsed; resume after 7 s shifts every later `at` by 7000; a cue handed out early but due after the pause is handed out again on resume), E8 (pause/skip/back/stop call `onCancelPending` first), E9 (skip starts the next phase at sec 0; skip in the last phase → `done` + completion), E10 (back at 3.5 s restarts the phase; back at 2 s goes to the previous phase; back in the first phase at 1 s restarts it; works while paused), E11 (untimed phase never ends by itself; elapsed keeps counting), E12 (stop → `stopped`, no completion), E13 (clock moved back 30 s mid-phase: elapsed does not decrease and later `at` values stay on schedule)
-- [X] T046 [P] [US2] Add block "controls" to src/session/controller.test.ts: pause/skip/back/stop call `player.silence()` within the same call (FR-010); stop calls `background.stop()` immediately
-- [X] T047 [P] [US2] Write src/components/Controls.test.tsx (React Native Testing Library): renders Pause while running and Resume while paused, Skip, Back, Stop; each button calls the matching controller method; buttons have accessibility labels
+- [x] T045 [P] [US2] Add block "controls" to src/engine/engine.test.ts: E7 (pause freezes elapsed; resume after 7 s shifts every later `at` by 7000; a cue handed out early but due after the pause is handed out again on resume), E8 (pause/skip/back/stop call `onCancelPending` first), E9 (skip starts the next phase at sec 0; skip in the last phase → `done` + completion), E10 (back at 3.5 s restarts the phase; back at 2 s goes to the previous phase; back in the first phase at 1 s restarts it; works while paused), E11 (untimed phase never ends by itself; elapsed keeps counting), E12 (stop → `stopped`, no completion), E13 (clock moved back 30 s mid-phase: elapsed does not decrease and later `at` values stay on schedule)
+- [x] T046 [P] [US2] Add block "controls" to src/session/controller.test.ts: pause/skip/back/stop call `player.silence()` within the same call (FR-010); stop calls `background.stop()` immediately
+- [x] T047 [P] [US2] Write src/components/Controls.test.tsx (React Native Testing Library): renders Pause while running and Resume while paused, Skip, Back, Stop; each button calls the matching controller method; buttons have accessibility labels
 
 ### Implementation for User Story 2
 
-- [X] T048 [US2] Implement `pause`, `resume`, `skip`, `back` (3 s rule), `stop`, untimed phases, and the backwards-clock guard (shift anchors when `now < lastSeenNow`) in src/engine/engine.ts to pass T045
-- [X] T049 [US2] Wire controller control methods to the engine and `player.silence()` in src/session/controller.ts to pass T046
-- [X] T050 [US2] Implement src/components/Controls.tsx to pass T047 and add it to src/screens/SampleScreen.tsx
+- [x] T048 [US2] Implement `pause`, `resume`, `skip`, `back` (3 s rule), `stop`, untimed phases, and the backwards-clock guard (shift anchors when `now < lastSeenNow`) in src/engine/engine.ts to pass T045
+- [x] T049 [US2] Wire controller control methods to the engine and `player.silence()` in src/session/controller.ts to pass T046
+- [x] T050 [US2] Implement src/components/Controls.tsx to pass T047 and add it to src/screens/SampleScreen.tsx
 - [ ] T051 [US2] On device: run quickstart D5 and confirm audio stops within 300 ms of each tap (SC-005)
 
 **Checkpoint**: US1 and US2 both work on their own.
@@ -148,11 +147,11 @@ D9 pass.
 
 ### Tests for User Story 3 (write first, confirm they fail) ⚠️
 
-- [X] T052 [US3] Add block "ducking" to src/audio/cuePlayer.test.ts (mocks from the US1 cue-player test): `init()` calls `setAudioModeAsync` with `interruptionMode: 'duckOthers'`, `shouldPlayInBackground: true`, `playsInSilentMode: true`; a `say` cue starts the looping silence player before `Speech.speak` and pauses it on `onDone`, `onStopped`, and `onError`; the silence player keeps running for 1 s after a phrase, so phrases less than 1 s apart share one hold; `silence()` pauses it; if the silence player stops without being asked mid-phrase (another app took focus, e.g. a call), `Speech.stop()` is called and later phrases are skipped until the player resumes on its own (focus regained), at which point it is paused again (spec edge case "phone call"; research R3)
+- [x] T052 [US3] Add block "ducking" to src/audio/cuePlayer.test.ts (mocks from the US1 cue-player test): `init()` calls `setAudioModeAsync` with `interruptionMode: 'duckOthers'`, `shouldPlayInBackground: true`, `playsInSilentMode: true`; a `say` cue starts the looping silence player before `Speech.speak` and pauses it on `onDone`, `onStopped`, and `onError`; the silence player keeps running for 1 s after a phrase, so phrases less than 1 s apart share one hold; `silence()` pauses it; if the silence player stops without being asked mid-phrase (another app took focus, e.g. a call), `Speech.stop()` is called and later phrases are skipped until the player resumes on its own (focus regained), at which point it is paused again (spec edge case "phone call"; research R3)
 
 ### Implementation for User Story 3
 
-- [X] T053 [US3] Update src/audio/cuePlayer.ts to pass T052: set `interruptionMode: 'duckOthers'`, create a looping `silence.wav` player, and hold it during speech, and skip/stop speech when the hold player cannot play (research R3)
+- [x] T053 [US3] Update src/audio/cuePlayer.ts to pass T052: set `interruptionMode: 'duckOthers'`, create a looping `silence.wav` player, and hold it during speech, and skip/stop speech when the hold player cannot play (research R3)
 - [ ] T054 [US3] On device: run quickstart D4 (music dips for beeps and speech, returns, never pauses), D9 (silent/vibrate mode), and D11 (phone call). If the music pumps badly between close cues, tune the hold window in src/audio/cuePlayer.ts and note it in research.md R3
 
 **Checkpoint**: Cues and the user's music coexist.
@@ -243,7 +242,7 @@ device, D1 passes.
 
 **Purpose**: Timing measurement, long-run validation, docs, and final gates.
 
-- [x] T086 [P] Write scripts/timing-report.test.mjs (run by Jest via `testMatch` including `scripts/**/*.test.mjs`) with fixtures in scripts/__fixtures__/: parses CADENCE_CUE lines and ignores other lines; computes p50/p95 of |err| per type; computes first-5 vs last-5-minute p95; returns failure when beeps p95 > 150, speech p95 > 300, or drift > 50 ms
+- [x] T086 [P] Write scripts/timing-report.test.mjs (run by Jest via `testMatch` including `scripts/**/*.test.mjs`) with fixtures in scripts/**fixtures**/: parses CADENCE_CUE lines and ignores other lines; computes p50/p95 of |err| per type; computes first-5 vs last-5-minute p95; returns failure when beeps p95 > 150, speech p95 > 300, or drift > 50 ms
 - [x] T087 Implement scripts/timing-report.mjs (pure `analyse(lines)` + CLI with `--no-fail`) to pass T086
 - [ ] T088 On device: run quickstart D10 three times (60-minute soak, screen off) and capture the timing log; run `npm run timing-report cues.log`; check `adb logcat -b events` for `am_kill` of the app. Record the SC-001/SC-002/SC-003 results in the PR description
 - [x] T089 [P] Update README.md: what spec 001 delivers, how to run tests (`npm run check`), how to build locally, and a link to specs/001-cue-engine/quickstart.md

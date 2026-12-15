@@ -27,7 +27,7 @@ Everything that makes timing and audio reliable comes from spec 001 and is reuse
 - Q: How is session length configured? → A: Target minutes only (e.g. 1 to 30 minutes, 1-minute steps). The system calculates the number of full breath cycles required (`Math.max(1, Math.round((targetMinutes * 60) / cycleSec))`) and displays the actual total time and cycle count.
 - Q: How long should the preparation / get-ready phase be? → A: Fixed 5 seconds ("Get ready to breathe" with 3, 2, 1 beeps) with a toggle to disable preparation and start immediately.
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Breathe with a guided preset (Priority: P1) 🎯 MVP
 
@@ -95,7 +95,7 @@ When looking at the screen, the user sees an animated visual pacer (expanding ci
 - **Session interruption & recovery**: If the app is killed mid-session by the operating system, relaunching the app MUST offer to resume the breathing session at the appropriate cycle and phase based on the elapsed wall clock (spec 001 recovery).
 - **Corrupted stored settings**: If stored JSON settings in persistent storage are missing or corrupted, the system MUST fallback safely to default Box Breathing (4-4-4-4, 3 minutes) without crashing.
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -135,7 +135,7 @@ When looking at the screen, the user sees an animated visual pacer (expanding ci
 - **BreathePreset**: Predefined configuration template with `id`, `name`, `description`, `inhaleSec`, `holdSec`, `exhaleSec`, `postHoldSec`, and `targetMinutes`.
 - **BreathePhaseKind**: Phase discriminator within a cycle: `'prep' | 'inhale' | 'hold' | 'exhale' | 'post-hold'`.
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 

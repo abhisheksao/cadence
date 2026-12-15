@@ -201,9 +201,7 @@ describe('Android background host: service (US1)', () => {
       },
       keepAliveUntil: Promise.resolve(),
     });
-    expect(mockModule.startService).toHaveBeenCalledWith(
-      expect.objectContaining({ action: 'done', muted: false }),
-    );
+    expect(mockModule.startService).toHaveBeenCalledWith(expect.objectContaining({ action: 'done', muted: false }));
 
     const updated = {
       title: 'Write report',

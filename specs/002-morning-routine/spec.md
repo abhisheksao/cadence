@@ -30,7 +30,7 @@ app. This spec adds the routine itself, its cues, the Edit screen, and the routi
 - Q: What protects against deleting a step by mistake? → A: The step is deleted right away, then "Step deleted · Undo" shows for about 5 seconds. Undo restores the step in the same place.
 - Q: How does the user get back to a routine after leaving its screen? → A: Opening Morning routine shows the live routine session, and the home tile shows "In progress" while it runs or is paused. If another mode's session is running, the routine screen shows its normal Start view.
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Run my morning routine with spoken guidance (Priority: P1)
 
@@ -168,7 +168,7 @@ untouched on the routine screen for longer than its screen timeout and confirm t
 - **Many steps**: the editor and step list scroll; the routine is limited to a maximum number of
   steps.
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -246,7 +246,7 @@ untouched on the routine screen for longer than its screen timeout and confirm t
 - **Routine session**: a spec 001 session built from a snapshot of the routine when Start is
   tapped. Each step becomes one phase; the title is "Morning routine".
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 

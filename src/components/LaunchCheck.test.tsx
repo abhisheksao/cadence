@@ -16,7 +16,12 @@ jest.mock('@/session', () => ({
 }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 jest.mock('@/modes', () => {
-  const routes: Record<string, string> = { sample: '/sample', routine: '/routine', 'run-walk': '/run-walk', breathe: '/breathe' };
+  const routes: Record<string, string> = {
+    sample: '/sample',
+    routine: '/routine',
+    'run-walk': '/run-walk',
+    breathe: '/breathe',
+  };
   return { modes: { get: (id: string) => (routes[id] ? { id, route: routes[id] } : undefined) } };
 });
 

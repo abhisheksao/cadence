@@ -28,9 +28,7 @@ import { useTaskTimer } from '@/taskTimer/useTaskTimer';
 
 function formatRecentRow(entry: RecentTask): string {
   const splitText =
-    entry.split === 'every'
-      ? `every ${formatCompactDuration(entry.intervalSec)}`
-      : `${entry.chunkCount} parts`;
+    entry.split === 'every' ? `every ${formatCompactDuration(entry.intervalSec)}` : `${entry.chunkCount} parts`;
   return `${entry.name} · ${formatCompactDuration(entry.totalSec)} · ${splitText}${entry.vibrateOnly ? ' · vibrate' : ''}`;
 }
 
@@ -82,9 +80,7 @@ export default function TaskTimerScreen() {
             {formatClock(Math.floor(session.totalElapsedMs / 1_000))}
           </Text>
           {isOvertime ? (
-            <Text style={styles.endedOver}>
-              {`${formatClock(Math.floor(session.phaseElapsedMs / 1_000))} over`}
-            </Text>
+            <Text style={styles.endedOver}>{`${formatClock(Math.floor(session.phaseElapsedMs / 1_000))} over`}</Text>
           ) : null}
         </View>
         <Pressable
@@ -213,9 +209,7 @@ export default function TaskTimerScreen() {
             <Switch
               accessibilityLabel="Warn 5 minutes before the end"
               value={settings.warnFiveMin}
-              onValueChange={(val) =>
-                store.update((v) => ({ ...v, settings: { ...v.settings, warnFiveMin: val } }))
-              }
+              onValueChange={(val) => store.update((v) => ({ ...v, settings: { ...v.settings, warnFiveMin: val } }))}
             />
           </View>
           <View style={styles.switchRow}>

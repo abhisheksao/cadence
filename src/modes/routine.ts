@@ -40,7 +40,11 @@ function handlerFor(definition: SessionDefinition): CueHandler {
       if (isPhaseStart) {
         const greeting = index === 0 ? 'Good morning. ' : '';
         const how = d === null ? 'Tap Done when finished.' : `${spokenDuration(d)}.`;
-        return { type: 'say', text: `${greeting}Step ${index + 1} of ${count}. ${phase.title}. ${how}`, interrupt: true };
+        return {
+          type: 'say',
+          text: `${greeting}Step ${index + 1} of ${count}. ${phase.title}. ${how}`,
+          interrupt: true,
+        };
       }
       if (d === null || remaining === null) return null;
       if (remaining === 60 && d >= MINUTE_WARNING_MIN_SEC) return { type: 'say', text: 'One minute left.' };
@@ -51,10 +55,7 @@ function handlerFor(definition: SessionDefinition): CueHandler {
       return null;
     },
     completion(): Cue[] {
-      return [
-        { type: 'chime' },
-        { type: 'say', text: 'Routine complete. Have a great day.', offsetMs: 700 },
-      ];
+      return [{ type: 'chime' }, { type: 'say', text: 'Routine complete. Have a great day.', offsetMs: 700 }];
     },
   };
 }

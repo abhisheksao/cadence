@@ -29,6 +29,7 @@
     "eslint-config-expo": "~57.0.2",
     "jest": "~29.7.0",
     "jest-expo": "~57.0.6",
+    "prettier": "^3.10.3",
     "typescript": "~6.0.3"
   },
   "scripts": {
@@ -43,9 +44,11 @@
     "test:e2e": "node scripts/run-e2e.mjs",
     "typecheck": "tsc --noEmit",
     "check:specs": "node scripts/check-spec-links.mjs",
-    "check": "npm run lint && npm run typecheck && npm run check:specs && npm test",
+    "check": "npm run lint && npm run typecheck && npm run format:check && npm run check:specs && npm test",
     "sounds": "node scripts/gen-sounds.mjs",
-    "timing-report": "node scripts/timing-report.mjs"
+    "timing-report": "node scripts/timing-report.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "private": true,
   "jest": {

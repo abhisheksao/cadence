@@ -25,6 +25,7 @@ Establish automated CI and release automation via GitHub Actions, black-box E2E 
 **Performance Goals**: CI execution under 5 minutes with warm Gradle/npm cache; PR checks run without delay; E2E flows execute in under 3 minutes locally
 
 **Constraints**:
+
 - Strictly local build commands (`expo prebuild -p android --no-install` + `./gradlew assembleRelease`); NO EAS Build, Submit, or Update (Principle VI)
 - Zero `.md` file references in source code and comments (`src/`)
 - 80% line and branch coverage threshold on core logic (`src/engine/`, `src/session/`, `src/modes/`, `src/storage/`)
@@ -32,7 +33,7 @@ Establish automated CI and release automation via GitHub Actions, black-box E2E 
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+_GATE: Must pass before Phase 0 research. Re-check after Phase 1 design._
 
 - [x] **I. Screen-off reliability**: Background session timing and notification persistence are verified end-to-end via Maestro `background.yaml` (`lockDevice` / `unlockDevice`).
 - [x] **II. Duck, never pause**: Existing audio ducking guarantees remain untouched and tested via Jest unit suites.

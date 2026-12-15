@@ -43,7 +43,7 @@ reference device, is used as evidence where noted ("prior implementation").
 ## R3. Audio ducking (Principle II)
 
 - **Decision**: `expo-audio` with `setAudioModeAsync({ interruptionMode: 'duckOthers',
-  shouldPlayInBackground: true, playsInSilentMode: true })`. Beeps and the chime are
+shouldPlayInBackground: true, playsInSilentMode: true })`. Beeps and the chime are
   `expo-audio` players.
 - **Findings** (expo-audio `sdk-57` Android source, `AudioModule.kt`): with `duckOthers` the module
   requests `AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK` when a player starts and abandons focus when no
@@ -136,8 +136,8 @@ reference device, is used as evidence where noted ("prior implementation").
 ## R9. Navigation shell
 
 - **Decision**: Expo Router with routes in `src/app/`: `npx expo install expo-router
-  react-native-safe-area-context react-native-screens expo-linking expo-constants
-  expo-status-bar`; `package.json` `main` set to `expo-router/entry`; `typedRoutes` enabled;
+react-native-safe-area-context react-native-screens expo-linking expo-constants
+expo-status-bar`; `package.json` `main` set to `expo-router/entry`; `typedRoutes` enabled;
   `@/*` path alias to `src/*`. Delete the template's `App.tsx` and `index.ts`.
 
 ## R10. Test setup (Principle VII)

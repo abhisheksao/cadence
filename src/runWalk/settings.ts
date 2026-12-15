@@ -57,11 +57,7 @@ export function applyPreset(s: RunWalkSettings, p: Preset): RunWalkSettings {
 
 /** The preset matching run, walk, and rounds, or null when any one differs (FR-003, WS2). */
 export function matchingPreset(s: RunWalkSettings): Preset | null {
-  return (
-    PRESETS.find(
-      (p) => p.runSec === s.runSec && p.walkSec === s.walkSec && p.rounds === s.rounds,
-    ) ?? null
-  );
+  return PRESETS.find((p) => p.runSec === s.runSec && p.walkSec === s.walkSec && p.rounds === s.rounds) ?? null;
 }
 
 /** Total workout duration in seconds, matching the definition's phases (FR-006, WS3). */
@@ -70,4 +66,3 @@ export function totalSec(s: RunWalkSettings): number {
   const walks = s.cooldownSec > 0 ? s.rounds - 1 : s.rounds;
   return ready + s.warmupSec + s.rounds * s.runSec + walks * s.walkSec + s.cooldownSec;
 }
-

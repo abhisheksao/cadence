@@ -1,6 +1,5 @@
 ---
-
-description: "Task list for spec 002: morning routine"
+description: 'Task list for spec 002: morning routine'
 ---
 
 # Tasks: Morning Routine

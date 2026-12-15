@@ -4,15 +4,7 @@ import { BreatheLiveView } from '@/components/BreatheLiveView';
 import { Controls } from '@/components/Controls';
 import { Stepper } from '@/components/Stepper';
 import { Text } from '@/components/Text';
-import {
-  PRESETS,
-  adjust,
-  applyPreset,
-  calculateCycles,
-  canAdjust,
-  matchingPreset,
-  totalSec,
-} from '@/breathe/settings';
+import { PRESETS, adjust, applyPreset, calculateCycles, canAdjust, matchingPreset, totalSec } from '@/breathe/settings';
 import type { BreatheCueStyle } from '@/breathe/types';
 import { useBreathe } from '@/breathe/useBreathe';
 import { formatClock } from '@/format/clock';
@@ -82,9 +74,7 @@ export default function BreatheScreen() {
                 onPress={() => store.update((s) => applyPreset(s, p))}
                 style={[styles.preset, active ? styles.presetActive : { backgroundColor: card }]}
               >
-                <Text style={[styles.presetText, { color: active ? '#FFFFFF' : color }]}>
-                  {p.name}
-                </Text>
+                <Text style={[styles.presetText, { color: active ? '#FFFFFF' : color }]}>{p.name}</Text>
               </Pressable>
             );
           })}
@@ -142,9 +132,7 @@ export default function BreatheScreen() {
                     onPress={() => store.update((s) => ({ ...s, cueStyle: cs.id }))}
                     style={[styles.styleChip, active ? styles.styleChipActive : { backgroundColor: card }]}
                   >
-                    <Text style={[styles.styleChipText, { color: active ? '#FFFFFF' : color }]}>
-                      {cs.label}
-                    </Text>
+                    <Text style={[styles.styleChipText, { color: active ? '#FFFFFF' : color }]}>{cs.label}</Text>
                   </Pressable>
                 );
               })}
@@ -193,7 +181,12 @@ export default function BreatheScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   live: { flexGrow: 1, justifyContent: 'space-around', alignItems: 'center', padding: 24 },
-  ended: { alignItems: 'center', paddingVertical: 16, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: '#CCCCCC' },
+  ended: {
+    alignItems: 'center',
+    paddingVertical: 16,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderColor: '#CCCCCC',
+  },
   endedTitle: { fontSize: 24, fontWeight: '700' },
   endedElapsed: { fontSize: 32, fontVariant: ['tabular-nums'] },
   settings: { flex: 1 },

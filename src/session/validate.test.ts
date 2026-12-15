@@ -87,9 +87,7 @@ describe('validateDefinition', () => {
     });
 
     it('rejects non-boolean muted when present', () => {
-      expect(
-        validateDefinition({ ...valid(), muted: 'yes' as unknown as boolean }, known).length,
-      ).toBeGreaterThan(0);
+      expect(validateDefinition({ ...valid(), muted: 'yes' as unknown as boolean }, known).length).toBeGreaterThan(0);
     });
   });
 });

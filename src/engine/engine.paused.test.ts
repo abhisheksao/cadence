@@ -8,10 +8,7 @@ const timed = (title: string, durationSec: number): Phase => ({ kind: 'chunk', t
 
 function setupPaused(
   phases: Phase[],
-  {
-    pauseLimitSec,
-    withPausedHandler = true,
-  }: { pauseLimitSec?: number; withPausedHandler?: boolean } = {},
+  { pauseLimitSec, withPausedHandler = true }: { pauseLimitSec?: number; withPausedHandler?: boolean } = {},
 ) {
   const clock = new FakeClock(T0);
   const scheduler = new FakeScheduler(clock);

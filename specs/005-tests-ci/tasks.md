@@ -1,6 +1,7 @@
 # Tasks: Tests & CI (Spec 005)
 
 **Input**: Design documents from `/specs/005-tests-ci/`
+
 - Spec: [spec.md](./spec.md)
 - Plan: [plan.md](./plan.md)
 - Research: [research.md](./research.md)

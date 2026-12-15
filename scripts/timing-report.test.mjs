@@ -45,7 +45,13 @@ describe('analyse', () => {
 
   it('compares the first and last 5 minutes of the session', () => {
     const MIN = 60_000;
-    const lines = [cue('beep', 0, 10), cue('beep', 4 * MIN, 20), cue('beep', 30 * MIN, 999), cue('beep', 56 * MIN, 30), cue('beep', 60 * MIN, 40)];
+    const lines = [
+      cue('beep', 0, 10),
+      cue('beep', 4 * MIN, 20),
+      cue('beep', 30 * MIN, 999),
+      cue('beep', 56 * MIN, 30),
+      cue('beep', 60 * MIN, 40),
+    ];
     expect(analyse(lines).types.beep).toMatchObject({ firstP95: 20, lastP95: 40 });
   });
 
@@ -72,9 +78,7 @@ describe('analyse', () => {
   it('fails when the last 5 minutes are more than 50 ms worse than the first (SC-002)', () => {
     const report = analyse(fixture('drift.log'));
     expect(report.ok).toBe(false);
-    expect(report.failures).toEqual(
-      expect.arrayContaining([expect.stringMatching(/^beep drift \d+ ms > 50 ms/)]),
-    );
+    expect(report.failures).toEqual(expect.arrayContaining([expect.stringMatching(/^beep drift \d+ ms > 50 ms/)]));
   });
 
   it('fails when there are no cue lines at all', () => {

@@ -1,15 +1,6 @@
 import { runWalkDefinition } from '@/modes/runWalk';
 
-import {
-  LIMITS,
-  PRESETS,
-  adjust,
-  applyPreset,
-  canAdjust,
-  defaultSettings,
-  matchingPreset,
-  totalSec,
-} from './settings';
+import { LIMITS, PRESETS, adjust, applyPreset, canAdjust, defaultSettings, matchingPreset, totalSec } from './settings';
 import type { RunWalkSettings } from './types';
 
 describe('defaultSettings (FR-002)', () => {

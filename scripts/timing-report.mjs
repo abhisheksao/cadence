@@ -31,7 +31,13 @@ export function percentile(values, p) {
   return sorted[Math.max(0, Math.ceil((p / 100) * sorted.length) - 1)];
 }
 
-const p95 = (cues) => (cues.length === 0 ? null : percentile(cues.map((c) => Math.abs(c.err)), 95));
+const p95 = (cues) =>
+  cues.length === 0
+    ? null
+    : percentile(
+        cues.map((c) => Math.abs(c.err)),
+        95,
+      );
 
 /** Per-type stats and the list of SC-001/SC-002 failures for the given log lines. */
 export function analyse(lines) {

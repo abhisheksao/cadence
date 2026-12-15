@@ -30,7 +30,7 @@ Add the third mode on top of the spec 001 cue engine: guided paced breathing. Se
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+_GATE: Must pass before Phase 0 research. Re-check after Phase 1 design._
 
 - [x] **I. Screen-off reliability**: Breathing exercises run through the spec 001 controller, engine, and foreground service; no ad-hoc timer ticks.
 - [x] **II. Duck, never pause**: Cues use existing cue types (`say`, `beep`, `beepLast`, `chime`); audio ducks music and never pauses it.

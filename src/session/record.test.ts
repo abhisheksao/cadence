@@ -124,11 +124,36 @@ describe('recoveryNow (CL5, CL6)', () => {
   });
 
   it.each([
-    ['rebooted (different bootCount)', { elapsedAt: 100_000, bootCount: 42 }, { elapsed: 130_000, bootCount: 43, wallNow: T + 50_000 }, T + 50_000],
-    ['record missing bootCount', { elapsedAt: 100_000 }, { elapsed: 130_000, bootCount: 42, wallNow: T + 50_000 }, T + 50_000],
-    ['options bootCount is null', { elapsedAt: 100_000, bootCount: 42 }, { elapsed: 130_000, bootCount: null, wallNow: T + 50_000 }, T + 50_000],
-    ['record missing elapsedAt', { bootCount: 42 }, { elapsed: 130_000, bootCount: 42, wallNow: T + 50_000 }, T + 50_000],
-    ['options elapsed is null (e.g. iOS/web)', { elapsedAt: 100_000, bootCount: 42 }, { elapsed: null, bootCount: 42, wallNow: T + 50_000 }, T + 50_000],
+    [
+      'rebooted (different bootCount)',
+      { elapsedAt: 100_000, bootCount: 42 },
+      { elapsed: 130_000, bootCount: 43, wallNow: T + 50_000 },
+      T + 50_000,
+    ],
+    [
+      'record missing bootCount',
+      { elapsedAt: 100_000 },
+      { elapsed: 130_000, bootCount: 42, wallNow: T + 50_000 },
+      T + 50_000,
+    ],
+    [
+      'options bootCount is null',
+      { elapsedAt: 100_000, bootCount: 42 },
+      { elapsed: 130_000, bootCount: null, wallNow: T + 50_000 },
+      T + 50_000,
+    ],
+    [
+      'record missing elapsedAt',
+      { bootCount: 42 },
+      { elapsed: 130_000, bootCount: 42, wallNow: T + 50_000 },
+      T + 50_000,
+    ],
+    [
+      'options elapsed is null (e.g. iOS/web)',
+      { elapsedAt: 100_000, bootCount: 42 },
+      { elapsed: null, bootCount: 42, wallNow: T + 50_000 },
+      T + 50_000,
+    ],
   ])('falls back to wallNow on %s (CL6)', (_scenario, recordFields, options, expected) => {
     const rec = record({ writtenAt: T, ...recordFields });
     expect(recoveryNow(rec, options)).toBe(expected);

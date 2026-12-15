@@ -46,24 +46,24 @@ the home tile
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+_GATE: Must pass before Phase 0 research. Re-check after Phase 1 design._
 
 - [x] **I. Screen-off reliability**: routine sessions run through the spec 001 controller, engine
-  and foreground service; no new timing code (R1)
+      and foreground service; no new timing code (R1)
 - [x] **II. Duck, never pause**: only spec 001 cue types (`say`, `beep`, `beepLast`, `chime`) are
-  used, so ducking is unchanged (R2)
+      used, so ducking is unchanged (R2)
 - [x] **III. Offline & private**: the routine stays in on-device storage; no network code and no
-  new permissions; the timing log still carries no spoken text
+      new permissions; the timing log still carries no spoken text
 - [x] **IV. Android-first, iOS-ready**: no platform-specific code added. R9 removes spec 001's
-  `Platform.OS` check in `BatteryLink` by moving it behind the `BackgroundHost` port
+      `Platform.OS` check in `BatteryLink` by moving it behind the `BackgroundHost` port
 - [x] **V. CNG**: no native configuration changes
 - [x] **VI. Local builds**: unchanged (quickstart §2)
 - [x] **VII. Test-first**: every guarantee RC1–RC9, RS1–RS4 and UI1–UI9 gets a failing test
-  first; on-device checks R1–R15 are tasks
+      first; on-device checks R1–R15 are tasks
 - [x] **VIII. Quality gates**: strict TS; `npm run check`; no dependency changes
 - [x] **IX. Traceability**: spec 001 contracts are amended in this branch (C3 notification text,
-  `BackgroundHost` flag, LaunchCheck routing); FR-007 in this spec now says "routine session",
-  matching clarification Q5
+      `BackgroundHost` flag, LaunchCheck routing); FR-007 in this spec now says "routine session",
+      matching clarification Q5
 
 **Post-design re-check (after Phase 1)**: still passing. The new code is pure logic (mode, edits,
 parse), a store over the existing port, and screens.

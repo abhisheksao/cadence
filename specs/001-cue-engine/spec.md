@@ -35,7 +35,7 @@ execution (008), end-to-end tests and CI (005)."
   here cannot show a system-run timer, and updating the notification every second is not
   acceptable. 006 writes its own native service, where the countdown is simple.
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 The people using this feature directly are (a) someone running a session with the phone in a
 pocket or on a table, and (b) the developers of later modes, who describe a session as a list of
@@ -219,7 +219,7 @@ session, and run it to completion.
   sanity checks in FR-025 catch results that make no sense; anything else resumes at the position
   the wall clock gives.
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -337,7 +337,7 @@ session, and run it to completion.
   total elapsed.
 - **Cue sound**: one of beep, final beep, completion chime, or a spoken phrase.
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 

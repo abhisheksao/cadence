@@ -7,12 +7,12 @@ Only in-memory shapes and one stored-record extension. No new storage keys.
 What the ongoing notification shows. Derived from the session by a pure function; never the
 source of truth.
 
-| Field | Type | Rule |
-|---|---|---|
-| `title` | string | Session title (`SessionDefinition.title`) |
-| `text` | string | Phase text as today: `"<subtitle>: <title>"` or `"<title>"`; prefixed `"Paused · "` while paused, and suffixed `" · m:ss left"` (timed) or `" · m:ss"` (untimed) while paused (FR-011) |
-| `timer` | `{ kind: 'countdown'; remainingMs: number } \| { kind: 'elapsed'; elapsedMs: number } \| null` | `countdown` for a running timed phase (FR-009), `elapsed` for a running untimed phase (FR-010), `null` while paused |
-| `paused` | boolean | Selects the Pause or Resume action (FR-012) |
+| Field    | Type                                                                                           | Rule                                                                                                                                                                                   |
+| -------- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `title`  | string                                                                                         | Session title (`SessionDefinition.title`)                                                                                                                                              |
+| `text`   | string                                                                                         | Phase text as today: `"<subtitle>: <title>"` or `"<title>"`; prefixed `"Paused · "` while paused, and suffixed `" · m:ss left"` (timed) or `" · m:ss"` (untimed) while paused (FR-011) |
+| `timer`  | `{ kind: 'countdown'; remainingMs: number } \| { kind: 'elapsed'; elapsedMs: number } \| null` | `countdown` for a running timed phase (FR-009), `elapsed` for a running untimed phase (FR-010), `null` while paused                                                                    |
+| `paused` | boolean                                                                                        | Selects the Pause or Resume action (FR-012)                                                                                                                                            |
 
 `notificationState(definition, snapshot)` returns `null` unless status is `running` or `paused`.
 `remainingMs`/`elapsedMs` are clamped to ≥ 0.
@@ -26,11 +26,11 @@ no-op, so rapid taps converge on the last one.
 
 ## SessionClock (new, `src/platform/clock.*.ts`)
 
-| Member | Android | iOS / web |
-|---|---|---|
-| `now()` | `anchorWall + (elapsedRealtime() - anchorElapsed)` | `Date.now()` |
-| `elapsed()` | `elapsedRealtime()` | `null` |
-| `bootCount()` | `Settings.Global.BOOT_COUNT` or `null` | `null` |
+| Member        | Android                                            | iOS / web    |
+| ------------- | -------------------------------------------------- | ------------ |
+| `now()`       | `anchorWall + (elapsedRealtime() - anchorElapsed)` | `Date.now()` |
+| `elapsed()`   | `elapsedRealtime()`                                | `null`       |
+| `bootCount()` | `Settings.Global.BOOT_COUNT` or `null`             | `null`       |
 
 Implements the engine's existing `Clock` interface. Anchors are read once per JS runtime.
 
@@ -39,15 +39,16 @@ Implements the engine's existing `Clock` interface. Anchors are read once per JS
 Stays `version: 1`; two **optional** fields, so records written by the current release still
 parse (they fall back to wall-clock recovery).
 
-| Field | Type | Rule |
-|---|---|---|
-| `elapsedAt` | number, optional | Raw `elapsedRealtime` at the write |
-| `bootCount` | integer, optional | Boot count at the write |
+| Field       | Type              | Rule                               |
+| ----------- | ----------------- | ---------------------------------- |
+| `elapsedAt` | number, optional  | Raw `elapsedRealtime` at the write |
+| `bootCount` | integer, optional | Boot count at the write            |
 
 Validation (`parseRecord`): if present, `elapsedAt` must be a finite number ≥ 0 and `bootCount`
 a non-negative integer; otherwise the record is rejected (null).
 
 `recoveryNow(record, { elapsed, bootCount, wallNow })` (pure):
+
 - same non-null `bootCount` and both `elapsedAt` and `elapsed` present →
   `record.writtenAt + (elapsed - record.elapsedAt)`;
 - otherwise → `wallNow` (001 behavior).

@@ -93,6 +93,7 @@ below.
 
   The screen calls the spec 001 `useKeepScreenOn` with the live definition. Done calls
   `controller.skip()`.
+
 - **Rationale**: Reuses the spec 001 components. The live view keys on `modeId`, so a running
   sample session never takes over the routine screen (clarification Q5).
 
@@ -158,4 +159,3 @@ below.
   the size from the current phase (`durationSec === null` → large).
 - **Store first read**: the default routine saved on first read does not notify subscribers. It
   is the initial value, not a change.
-

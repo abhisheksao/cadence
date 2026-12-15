@@ -211,5 +211,3 @@ describe('Run/walk screen: ended view and keep screen on (WU5, WU6)', () => {
     expect(useKeepScreenOn).toHaveBeenLastCalledWith(undefined, undefined);
   });
 });
-
-

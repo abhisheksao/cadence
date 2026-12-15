@@ -44,7 +44,14 @@ export function StepList({ steps, currentIndex, finished }: Props) {
 
 const styles = StyleSheet.create({
   list: { gap: 4, alignSelf: 'stretch' },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, paddingHorizontal: 12, borderRadius: 10 },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: 10,
+  },
   current: { backgroundColor: '#FF7A4526' },
   mark: { width: 18, fontSize: 14, textAlign: 'center' },
   title: { flex: 1, fontSize: 16 },

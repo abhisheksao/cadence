@@ -51,7 +51,9 @@ function handlerFor(definition: SessionDefinition<RunWalkVoice>): CueHandler {
       case 'run': {
         if (!voice.announceRound) return `Run for ${d}.`;
         const round = runIndexes.indexOf(index) + 1;
-        return round === runIndexes.length ? `Run for ${d}. Last round.` : `Run for ${d}. Round ${round} of ${runIndexes.length}.`;
+        return round === runIndexes.length
+          ? `Run for ${d}. Last round.`
+          : `Run for ${d}. Round ${round} of ${runIndexes.length}.`;
       }
       case 'cooldown':
         return `Now cool down. Walk for ${d}.`;
@@ -65,12 +67,7 @@ function handlerFor(definition: SessionDefinition<RunWalkVoice>): CueHandler {
       if (isPhaseStart) return { type: 'say', text: startPhrase(phase, index), interrupt: true };
       if (remaining === null) return null;
 
-      const isTimeLeft =
-        voice.timeLeft &&
-        phase.kind !== 'ready' &&
-        sec >= 5 &&
-        remaining > 5 &&
-        remaining % 30 === 0;
+      const isTimeLeft = voice.timeLeft && phase.kind !== 'ready' && sec >= 5 && remaining > 5 && remaining % 30 === 0;
 
       const isHalfway =
         voice.halfway &&
@@ -95,10 +92,7 @@ function handlerFor(definition: SessionDefinition<RunWalkVoice>): CueHandler {
       return null;
     },
     completion(): Cue[] {
-      return [
-        { type: 'chime' },
-        { type: 'say', text: 'Workout complete. Great job.', offsetMs: 700 },
-      ];
+      return [{ type: 'chime' }, { type: 'say', text: 'Workout complete. Great job.', offsetMs: 700 }];
     },
   };
 }

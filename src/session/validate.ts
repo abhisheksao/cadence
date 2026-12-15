@@ -6,7 +6,10 @@ export function validateDefinition(definition: SessionDefinition, isKnownMode: (
   if (!isKnownMode(definition.modeId)) errors.push(`modeId: unknown mode "${definition.modeId}"`);
   if (definition.title.trim() === '') errors.push('title: must not be blank');
   if (definition.phases.length === 0) errors.push('phases: must not be empty');
-  if (definition.pauseLimitSec !== undefined && !(Number.isInteger(definition.pauseLimitSec) && definition.pauseLimitSec >= 1)) {
+  if (
+    definition.pauseLimitSec !== undefined &&
+    !(Number.isInteger(definition.pauseLimitSec) && definition.pauseLimitSec >= 1)
+  ) {
     errors.push('pauseLimitSec: must be a whole number of seconds ≥ 1');
   }
   if (

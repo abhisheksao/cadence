@@ -51,10 +51,7 @@ const handler: CueHandler = {
     return null;
   },
   completion(): Cue[] {
-    return [
-      { type: 'chime' },
-      { type: 'say', text: 'Sample complete', offsetMs: 700 },
-    ];
+    return [{ type: 'chime' }, { type: 'say', text: 'Sample complete', offsetMs: 700 }];
   },
 };
 

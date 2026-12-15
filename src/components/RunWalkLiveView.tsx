@@ -32,14 +32,10 @@ export function RunWalkLiveView({ state }: { state: SessionState }) {
       <Text style={[styles.clock, { color }]} accessibilityLabel={`${spokenDuration(left)} left`}>
         {formatClock(left)}
       </Text>
-      <Text style={[styles.elapsedTotal, { color }]}>
-        {`${formatClock(elapsedSec)} / ${formatClock(totalSec)}`}
-      </Text>
+      <Text style={[styles.elapsedTotal, { color }]}>{`${formatClock(elapsedSec)} / ${formatClock(totalSec)}`}</Text>
       {status === 'paused' ? <Text style={styles.badge}>Paused</Text> : null}
       {nextPhase && nextPhase.durationSec !== null ? (
-        <Text style={[styles.next, { color }]}>
-          {`Next: ${nextPhase.title} ${formatClock(nextPhase.durationSec)}`}
-        </Text>
+        <Text style={[styles.next, { color }]}>{`Next: ${nextPhase.title} ${formatClock(nextPhase.durationSec)}`}</Text>
       ) : null}
     </View>
   );
@@ -54,4 +50,3 @@ const styles = StyleSheet.create({
   next: { fontSize: 16, opacity: 0.8 },
   badge: { color: '#FF7A45', fontSize: 18, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 1 },
 });
-

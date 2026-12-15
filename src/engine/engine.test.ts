@@ -193,9 +193,7 @@ describe('Engine: catch-up', () => {
     expect(starts).toHaveLength(1);
     expect(starts[0].index).toBe(2);
     expect(starts[0].at).toBe(now); // announced now, not in the past
-    after
-      .filter((op) => !op.isPhaseStart)
-      .forEach((op) => expect(op.at).toBeGreaterThanOrEqual(now - 2_000));
+    after.filter((op) => !op.isPhaseStart).forEach((op) => expect(op.at).toBeGreaterThanOrEqual(now - 2_000));
     expect(after.some((op) => op.index === 1)).toBe(false);
     expect(engine.snapshot().index).toBe(2);
   });
@@ -584,8 +582,12 @@ describe('Engine: complete, maxSec, pausedElapsedMs, and end snapshots (EX1–EX
     expect(idleEvents).toEqual([]);
     expect(idleCompletions).toEqual([]);
 
-    const { engine: doneEngine, scheduler: doneSched, events: doneEvents, completions: doneCompletions } =
-      setupWithEvents([timed('A', 2)]);
+    const {
+      engine: doneEngine,
+      scheduler: doneSched,
+      events: doneEvents,
+      completions: doneCompletions,
+    } = setupWithEvents([timed('A', 2)]);
     doneEngine.start();
     doneSched.advance(3_000);
     doneEvents.length = 0;
@@ -595,8 +597,12 @@ describe('Engine: complete, maxSec, pausedElapsedMs, and end snapshots (EX1–EX
     expect(doneEvents).toEqual([]);
     expect(doneCompletions).toEqual([]);
 
-    const { engine: stoppedEngine, scheduler: stopSched, events: stopEvents, completions: stopCompletions } =
-      setupWithEvents([timed('A', 5)]);
+    const {
+      engine: stoppedEngine,
+      scheduler: stopSched,
+      events: stopEvents,
+      completions: stopCompletions,
+    } = setupWithEvents([timed('A', 5)]);
     stoppedEngine.start();
     stopSched.advance(1_000);
     stoppedEngine.stop();
@@ -698,5 +704,3 @@ describe('Engine: complete, maxSec, pausedElapsedMs, and end snapshots (EX1–EX
     });
   });
 });
-
-

@@ -61,16 +61,24 @@ describe('breatheDefinition', () => {
   });
 
   it('BD2: leaves out zero-duration hold phases', () => {
-    const def = breatheDefinition(settings({ holdSec: 0, postHoldSec: 0, targetMinutes: 1, inhaleSec: 5, exhaleSec: 5 }));
+    const def = breatheDefinition(
+      settings({ holdSec: 0, postHoldSec: 0, targetMinutes: 1, inhaleSec: 5, exhaleSec: 5 }),
+    );
     // 1 min / 10s = 6 cycles of inhale, exhale
     expect(def.phases.map((p) => p.kind)).toEqual([
       'prep',
-      'inhale', 'exhale',
-      'inhale', 'exhale',
-      'inhale', 'exhale',
-      'inhale', 'exhale',
-      'inhale', 'exhale',
-      'inhale', 'exhale',
+      'inhale',
+      'exhale',
+      'inhale',
+      'exhale',
+      'inhale',
+      'exhale',
+      'inhale',
+      'exhale',
+      'inhale',
+      'exhale',
+      'inhale',
+      'exhale',
     ]);
   });
 

@@ -186,12 +186,15 @@ describe('Home screen (FR-019)', () => {
 
     const taskTimer = taskTimerDefinition(defaultTaskSettings());
 
-    it.each(['running', 'paused'] as const)('TU1: shows on the task timer tile while task-timer is %s', async (status) => {
-      withState(live(taskTimer, status));
-      await renderRouter(routes);
-      expect(screen.getByText('In progress')).toBeOnTheScreen();
-      expect(screen.getByRole('button', { name: /^Task timer, in progress/ })).toBeOnTheScreen();
-    });
+    it.each(['running', 'paused'] as const)(
+      'TU1: shows on the task timer tile while task-timer is %s',
+      async (status) => {
+        withState(live(taskTimer, status));
+        await renderRouter(routes);
+        expect(screen.getByText('In progress')).toBeOnTheScreen();
+        expect(screen.getByRole('button', { name: /^Task timer, in progress/ })).toBeOnTheScreen();
+      },
+    );
 
     it('TU1: does not show on the task timer tile for a routine session or when idle', async () => {
       withState(live(routine, 'running'));
@@ -214,4 +217,3 @@ describe('Home screen (FR-019)', () => {
     });
   });
 });
-

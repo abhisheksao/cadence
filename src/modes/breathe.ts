@@ -87,10 +87,7 @@ function handlerFor(definition: SessionDefinition<BreatheVoice>): CueHandler {
       if (cueStyle === 'tones') {
         return [{ type: 'chime' }];
       }
-      return [
-        { type: 'chime' },
-        { type: 'say', text: 'Breathing complete. Well done.', offsetMs: 700 },
-      ];
+      return [{ type: 'chime' }, { type: 'say', text: 'Breathing complete. Well done.', offsetMs: 700 }];
     },
   };
 }

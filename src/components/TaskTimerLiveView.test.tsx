@@ -7,7 +7,12 @@ import { defaultSettings } from '@/taskTimer/settings';
 
 import { TaskTimerLiveView } from './TaskTimerLiveView';
 
-const definition = taskTimerDefinition({ ...defaultSettings(), name: 'Write report', totalSec: 3600, intervalSec: 1800 });
+const definition = taskTimerDefinition({
+  ...defaultSettings(),
+  name: 'Write report',
+  totalSec: 3600,
+  intervalSec: 1800,
+});
 
 function makeState(index: number, over: Partial<SessionState> = {}): SessionState {
   const phase = definition.phases[index];

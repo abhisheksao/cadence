@@ -28,8 +28,7 @@ export function parseBreathe(raw: string | null): BreatheSettings | null {
     const snapped = Math.round(rawVal / step) * step;
     return Math.max(min, Math.min(max, snapped));
   };
-  const flag = (k: 'prepEnabled' | 'keepScreenOn') =>
-    typeof value[k] === 'boolean' ? (value[k] as boolean) : d[k];
+  const flag = (k: 'prepEnabled' | 'keepScreenOn') => (typeof value[k] === 'boolean' ? (value[k] as boolean) : d[k]);
   const cueStyle = (rawStyle: unknown): BreatheCueStyle =>
     typeof rawStyle === 'string' && VALID_CUE_STYLES.has(rawStyle) ? (rawStyle as BreatheCueStyle) : d.cueStyle;
 

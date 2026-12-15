@@ -2,12 +2,7 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import {
-  auditSourceCodeForMarkdownRefs,
-  checkMarkdownLinks,
-  runCheck,
-  validateSpecs,
-} from './check-spec-links.mjs';
+import { auditSourceCodeForMarkdownRefs, checkMarkdownLinks, runCheck, validateSpecs } from './check-spec-links.mjs';
 
 const REPO_ROOT = join(__dirname, '..');
 
@@ -84,10 +79,7 @@ describe('check-spec-links', () => {
     it('detects .md references in src/ files and comments', () => {
       const srcDir = join(tempDir, 'src');
       mkdirSync(srcDir, { recursive: true });
-      writeFileSync(
-        join(srcDir, 'bad.ts'),
-        '// See docs/spec.md\nexport const x = 1;\n',
-      );
+      writeFileSync(join(srcDir, 'bad.ts'), '// See docs/spec.md\nexport const x = 1;\n');
 
       const result = auditSourceCodeForMarkdownRefs(tempDir);
       expect(result.violations).toHaveLength(1);
@@ -100,10 +92,7 @@ describe('check-spec-links', () => {
     it('passes when src/ has no .md references', () => {
       const srcDir = join(tempDir, 'src');
       mkdirSync(srcDir, { recursive: true });
-      writeFileSync(
-        join(srcDir, 'good.ts'),
-        '// Pure code with zero markdown references\nexport const x = 1;\n',
-      );
+      writeFileSync(join(srcDir, 'good.ts'), '// Pure code with zero markdown references\nexport const x = 1;\n');
 
       const result = auditSourceCodeForMarkdownRefs(tempDir);
       expect(result.violations).toEqual([]);

@@ -34,9 +34,7 @@ export function taskTimerDefinition(settings: TaskTimerSettings): SessionDefinit
     maxSec: OVERTIME_LIMIT_SEC,
   };
   const overtimeEverySec =
-    settings.split === 'every'
-      ? settings.intervalSec
-      : Math.max(300, Math.round(lengths[0] / 60) * 60);
+    settings.split === 'every' ? settings.intervalSec : Math.max(300, Math.round(lengths[0] / 60) * 60);
 
   return {
     modeId: TASK_TIMER_MODE_ID,
@@ -90,7 +88,12 @@ function handlerFor(definition: SessionDefinition<TaskVoice>): CueHandler {
         if (isPhaseStart && sec === 0) {
           return [
             { type: 'chime' },
-            { type: 'say', text: `Time's up for ${voice.name}. Tap Done when you finish.`, offsetMs: 700, interrupt: true },
+            {
+              type: 'say',
+              text: `Time's up for ${voice.name}. Tap Done when you finish.`,
+              offsetMs: 700,
+              interrupt: true,
+            },
             { type: 'vibrate', pattern: [800] },
           ];
         }
