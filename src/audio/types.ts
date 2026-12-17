@@ -10,6 +10,13 @@ export interface CuePlayer {
    * phase index, for the timing log.
    */
   play(cue: Cue, at: number, phase?: number, phaseStart?: boolean): void;
+  /**
+   * The phrases coming up, soonest first, so they can be generated ahead and played on time.
+   * Replaces the previous list; cheap to repeat. A phrase that is not ready is spoken live.
+   */
+  prepare(texts: string[]): void;
+  /** The session is over: delete the prepared phrases, after the one being spoken has ended. */
+  release(): void;
   /** Cancel scheduled cues and stop current speech and sounds immediately. */
   silence(): void;
 }

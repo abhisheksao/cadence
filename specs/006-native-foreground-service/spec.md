@@ -358,7 +358,8 @@ cues resume afterwards, and music ducked (not paused) for each cue before and af
 - Lock-screen notification shows the session and phase titles in full; they are not considered
   sensitive.
 - Speech itself is still produced by the existing text-to-speech path; only focus handling
-  moves. A native speech wrapper is out of scope.
+  moves. A native speech wrapper is out of scope. (Spec 007 later added a native text-to-file
+  function; see its [speech plan](../007-task-timer/speech-plan.md).)
 - The 10-second script-side timeout and 1-second focus hold are starting values and may be tuned
   on device in the plan.
 - The constitution's "wall-clock timestamps" (Principle I) is read as "real elapsed time, not

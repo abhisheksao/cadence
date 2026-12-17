@@ -16,6 +16,10 @@ import { validateDefinition } from './validate';
 const WIND_DOWN_MS = 4_000;
 /** How often the saved record is refreshed while running (FR-023). */
 const RECORD_REFRESH_MS = 60_000;
+/** Phrases due this soon are prepared. The longest took 16 s to generate on a slow phone (AU4). */
+const PREPARE_WITHIN_MS = 60_000;
+/** The native watchdog needs a pulse this often, and upcoming speech is looked up with it. */
+const HEARTBEAT_MS = 2_000;
 
 /** What screens show: the engine snapshot plus session-level details. */
 export type SessionState = SessionSnapshot & {
@@ -184,7 +188,10 @@ export class SessionController {
       keepAliveUntil,
     });
 
-    const cancelHeartbeat = scheduler.every(2_000, () => background.heartbeat());
+    const cancelHeartbeat = scheduler.every(HEARTBEAT_MS, () => {
+      background.heartbeat();
+      if (this.active?.engine === engine) this.prepareSpeech();
+    });
     const unsubTaskRemoved = background.onTaskRemoved(() => {
       this.stop();
     });
@@ -228,6 +235,7 @@ export class SessionController {
     if (startPosition) engine.startAt(startPosition);
     else engine.start();
     engineStarted = true;
+    this.prepareSpeech();
     if (startPosition && startPosition.index !== initialIndex) this.updateNotification(engine);
     this.saveRecord(engine);
     // Refresh the record while running or paused, so a later relaunch can tell it is recent (FR-023, CT4).
@@ -243,14 +251,17 @@ export class SessionController {
 
   resume() {
     this.active?.engine.resume();
+    this.prepareSpeech();
   }
 
   skip() {
     this.active?.engine.skip();
+    this.prepareSpeech();
   }
 
   back() {
     this.active?.engine.back();
+    this.prepareSpeech();
   }
 
   complete() {
@@ -264,6 +275,7 @@ export class SessionController {
     if (snapshot.status !== 'running' && snapshot.status !== 'paused') return;
     active.definition = { ...active.definition, muted };
     this.deps.player.silence();
+    this.prepareSpeech();
     this.publish(active, snapshot);
     this.updateNotification(active.engine);
     this.saveRecord(active.engine);
@@ -284,6 +296,7 @@ export class SessionController {
     active.unsubAction();
     active.cancelWindDown?.();
     active.cancelWindDown = null;
+    this.deps.player.release();
     active.release();
     void this.deps.background.stop();
   }
@@ -303,8 +316,18 @@ export class SessionController {
     previous.markStopping();
     previous.engine.stop();
     this.deps.player.silence();
+    this.deps.player.release();
     previous.release();
     void this.deps.background.stop();
+  }
+
+  /** Has the phrases of the next minute generated ahead, so they are spoken on time (CT9). */
+  private prepareSpeech() {
+    const active = this.active;
+    if (!active) return;
+    const cues = active.definition.muted === true ? [] : active.engine.upcoming(PREPARE_WITHIN_MS);
+    const texts = cues.flatMap((cue) => (cue.type === 'say' ? [cue.text] : []));
+    this.deps.player.prepare([...new Set(texts)]);
   }
 
   /**
@@ -355,6 +378,7 @@ export class SessionController {
       if (this.active === active) {
         this.active = null;
         this.lastActive = null;
+        this.deps.player.release();
         void this.deps.background.stop();
       }
     });

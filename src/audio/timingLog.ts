@@ -14,6 +14,17 @@ export function logCue(entry: CueLogEntry) {
   console.info(formatCueLog(entry));
 }
 
+/**
+ * prepared: played from a file. live: there was no time to prepare it. late: spoken live although
+ * there was time (AU9).
+ */
+export type SpeechSource = 'prepared' | 'live' | 'late';
+
+/** One line per spoken phrase, next to its CADENCE_CUE line. */
+export function formatSpeechLog({ planned, source }: { planned: number; source: SpeechSource }) {
+  return `CADENCE_SPEECH v=1 planned=${planned} source=${source}`;
+}
+
 export type SkipLogEntry = { type: Cue['type']; planned: number; reason: 'focus'; phase: number };
 
 /**

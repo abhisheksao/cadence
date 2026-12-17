@@ -49,6 +49,12 @@ export interface CadenceSessionModule {
   vibrate(ms: number): void;
   vibratePattern(timings: number[]): void;
 
+  // Phrases as sound files (spec 007 TN8)
+  synthesizeSpeech(text: string): Promise<string | null>;
+  cancelSpeechSynthesis(): void;
+  deleteSpeechFile(uri: string): void;
+  clearSpeechFiles(): void;
+
   // Events
   addListener<EventName extends keyof CadenceSessionModuleEvents>(
     eventName: EventName,

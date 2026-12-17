@@ -73,6 +73,8 @@ shouldPlayInBackground: true, playsInSilentMode: true })`. Beeps and the chime a
 - **Decision**: Beeps start `at - 120 ms`. Speech starts `at - ttsLatency`, where `ttsLatency` is
   an exponential moving average (initial 400 ms, clamped 100–900 ms) of `onStart - speak() + 80 ms`,
   sampled only when nothing else was queued. This is pure logic in `latency.ts`, unit-tested.
+- **Amended in spec 007**: phrases are generated as files ahead of time and started like beeps; the
+  latency above is used only for phrases spoken live ([speech plan](../007-task-timer/speech-plan.md)).
 - **Timing log (FR-022a)**: one `console.info` line per cue in a fixed, grep-able format (see
   [contracts/timing-log.md](./contracts/timing-log.md)). React Native sends `console` output to the
   Android system log (tag `ReactNativeJS`) in release builds too, so `adb logcat -s ReactNativeJS`

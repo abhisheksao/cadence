@@ -1,5 +1,5 @@
 import type { Clock, Scheduler } from './clock';
-import type { Cue, CueHandler, EngineEvents, Phase, SessionSnapshot, Status } from './types';
+import type { Cue, CueHandler, CueOpportunity, EngineEvents, Phase, SessionSnapshot, Status } from './types';
 
 /** How often the engine wakes up to recompute its position from the clock. */
 const TICK_MS = 100;
@@ -198,6 +198,49 @@ export class Engine {
     };
   }
 
+  /**
+   * The cues to come, soonest first, without delivering them or moving the position (EX12), so
+   * that speech can be prepared ahead. Ends with the next phase's start cue and the completion
+   * cue, which Skip and Done can bring forward at any time.
+   */
+  upcoming(withinMs: number): Cue[] {
+    if (this.status !== 'running' && this.status !== 'paused') return [];
+    const now = this.now();
+    const paused = this.status === 'paused';
+    const position = paused ? this.pausedAt : now;
+    const horizon = position + withinMs;
+    const found: (Cue | Cue[] | null)[] = [];
+    const ask = (index: number, sec: number, at: number, isPhaseStart: boolean) =>
+      found.push(this.handler.cueFor(this.opportunity(index, sec, at, isPhaseStart)));
+
+    let sec = Math.floor((position - this.phaseStartAt) / 1_000);
+    if (paused) {
+      if (this.announceOnResume) ask(this.index, sec, now, true);
+      const limit = Math.min(this.options.pauseLimitSec ?? 0, Math.floor((now + withinMs - this.pausedAt) / 1_000));
+      for (let s = this.pausedCursorSec; s <= limit; s++) {
+        const at = this.pausedAt + s * 1_000;
+        const phase = this.phases[this.index];
+        found.push(this.handler.pausedCueFor?.({ index: this.index, phase, pausedSec: s, at }) ?? null);
+      }
+    }
+
+    sec += 1;
+    let start = this.phaseStartAt;
+    for (let i = this.index; i < this.phases.length && start <= horizon; i++) {
+      const { durationSec, maxSec } = this.phases[i];
+      const last = durationSec === null ? (maxSec ?? Infinity) : durationSec - 1;
+      for (; sec <= last && start + sec * 1_000 <= horizon; sec++) ask(i, sec, start + sec * 1_000, sec === 0);
+      if (durationSec === null) break;
+      start += durationSec * 1_000;
+      sec = 0;
+      if (i === this.phases.length - 1 && start <= horizon) found.push(this.handler.completion(start));
+    }
+
+    if (this.index + 1 < this.phases.length) ask(this.index + 1, 0, now, true);
+    found.push(this.handler.completion(now));
+    return found.flatMap((cues) => cues ?? []);
+  }
+
   subscribe(fn: (s: SessionSnapshot) => void) {
     this.listeners.add(fn);
     fn(this.snapshot());
@@ -366,17 +409,22 @@ export class Engine {
       if (!((isPhaseStart && index === this.index) || isLimit)) return;
       due = now;
     }
-    const cues = this.handler.cueFor({
+    const cues = this.handler.cueFor(this.opportunity(index, sec, due, isPhaseStart));
+    this.deliver(cues, due, index, isPhaseStart);
+  }
+
+  private opportunity(index: number, sec: number, at: number, isPhaseStart: boolean): CueOpportunity {
+    const phase = this.phases[index];
+    return {
       phase,
       index,
       sec,
       remaining: phase.durationSec === null ? null : phase.durationSec - sec,
       prev: this.phases[index - 1],
       next: this.phases[index + 1],
-      at: due,
+      at,
       isPhaseStart,
-    });
-    this.deliver(cues, due, index, isPhaseStart);
+    };
   }
 
   private deliver(cues: Cue | Cue[] | null, at: number, phase: number, phaseStart: boolean = false) {

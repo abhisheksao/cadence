@@ -11,12 +11,14 @@ import android.os.Vibrator
 import android.os.VibratorManager
 import android.provider.Settings
 import androidx.core.content.ContextCompat
+import expo.modules.kotlin.Promise
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import java.lang.ref.WeakReference
 
 class CadenceSessionModule : Module() {
   private var focus: Focus? = null
+  private var speechFiles: SpeechFiles? = null
 
   private fun getVibrator(context: Context): Vibrator? {
     return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -33,6 +35,14 @@ class CadenceSessionModule : Module() {
       appContext.reactContext?.let { focus = Focus(it) }
     }
     return focus
+  }
+
+  @Synchronized
+  private fun getSpeechFiles(): SpeechFiles? {
+    if (speechFiles == null) {
+      appContext.reactContext?.let { speechFiles = SpeechFiles(it) }
+    }
+    return speechFiles
   }
 
   companion object {
@@ -67,6 +77,10 @@ class CadenceSessionModule : Module() {
       try {
         focus?.abandon()
         focus = null
+      } catch (_: Exception) {}
+      try {
+        speechFiles?.shutdown()
+        speechFiles = null
       } catch (_: Exception) {}
       try {
         appContext.reactContext?.let { ctx ->
@@ -181,6 +195,24 @@ class CadenceSessionModule : Module() {
       val context = appContext.reactContext ?: return@Function false
       val powerManager = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
       powerManager?.isIgnoringBatteryOptimizations(context.packageName) ?: false
+    }
+
+    // Phrases as sound files
+    AsyncFunction("synthesizeSpeech") { text: String, promise: Promise ->
+      val files = getSpeechFiles()
+      if (files == null) promise.resolve(null) else files.synthesize(text) { uri -> promise.resolve(uri) }
+    }
+
+    Function("cancelSpeechSynthesis") {
+      getSpeechFiles()?.cancel()
+    }
+
+    Function("deleteSpeechFile") { uri: String ->
+      getSpeechFiles()?.delete(uri)
+    }
+
+    Function("clearSpeechFiles") {
+      getSpeechFiles()?.clear()
     }
 
     Function("vibrate") { ms: Long ->

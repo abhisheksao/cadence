@@ -344,7 +344,8 @@ session, and run it to completion.
 
 - **SC-001**: On the reference Android test device, with the screen off, as measured by the
   timing log and script (FR-022a/b), beeps start within 150 ms and spoken cues begin within
-  300 ms of their due second for 95% of cues.
+  300 ms of their due second for 95% of cues. Phrases that could not be prepared ahead (the first
+  after Start, and after resuming a killed session) are reported apart (amended in spec 007).
 - **SC-002**: Over a 60-minute session, timing error does not grow: the last 5 minutes' cues are as
   accurate as the first 5 minutes' (within the SC-001 bounds).
 - **SC-003**: With the battery exemption granted, a 60-minute screen-off session on the reference
