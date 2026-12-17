@@ -13,6 +13,7 @@ jest.mock('modules/cadence-session', () => ({
     startService: jest.fn(() => Promise.resolve(true)),
     updateNotification: jest.fn(),
     heartbeat: jest.fn(),
+    isBatteryExempt: jest.fn(() => false),
     stopService: jest.fn(() => Promise.resolve()),
     addListener: jest.fn((_event: string, _fn: (...args: unknown[]) => void) => ({
       remove: jest.fn(),
@@ -280,6 +281,18 @@ describe('Android background host: permissions', () => {
     await expect(createBackgroundHost(store).prepare()).resolves.toBeUndefined();
     expect(store.getSync(BATTERY_ASKED_KEY)).toBe('1');
     startActivity.mockReset();
+  });
+
+  it('TN7: isBatteryExempt reports the native answer, and false when the module cannot tell', () => {
+    const host = createBackgroundHost(new MemoryStore());
+    mockModule.isBatteryExempt.mockReturnValueOnce(true);
+    expect(host.isBatteryExempt()).toBe(true);
+    mockModule.isBatteryExempt.mockReturnValueOnce(false);
+    expect(host.isBatteryExempt()).toBe(false);
+    mockModule.isBatteryExempt.mockImplementationOnce(() => {
+      throw new Error('no context');
+    });
+    expect(host.isBatteryExempt()).toBe(false);
   });
 
   it('requestBatteryExemption opens the request for this app', async () => {

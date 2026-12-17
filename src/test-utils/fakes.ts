@@ -119,6 +119,11 @@ export class FakeBackgroundHost implements BackgroundHost {
     this.calls.push({ kind: 'stop' });
   }
 
+  batteryExempt = false;
+  isBatteryExempt() {
+    return this.batteryExempt;
+  }
+
   async requestBatteryExemption() {
     this.calls.push({ kind: 'requestBatteryExemption' });
   }

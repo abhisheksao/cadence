@@ -90,6 +90,15 @@ describe('TaskTimerScreen: US1 (TU2–TU4, TU8–TU10)', () => {
     expect(screen.getByDisplayValue('  Write report  ')).toBeOnTheScreen();
   });
 
+  it('TU11: a tap on a setting while the name is being typed is not lost to closing the keyboard', async () => {
+    withSession(null);
+    await render(<TaskTimerScreen />);
+
+    let node = screen.getByDisplayValue('Task').parent;
+    while (node && node.props.keyboardShouldPersistTaps === undefined) node = node.parent;
+    expect(node?.props.keyboardShouldPersistTaps).toBe('handled');
+  });
+
   it('TU4: Start calls controller.start(taskTimerDefinition(settings))', async () => {
     withSession(null);
     await render(<TaskTimerScreen />);

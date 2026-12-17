@@ -456,6 +456,98 @@ describe('SessionController: recovery', () => {
     expect(controller.getState()?.status).toBe('done');
   });
 
+  describe('TR7: time spent loading sounds and speech after Resume is not lost (SC-008)', () => {
+    /** Loading sounds and speech takes `initMs`, starting the service takes `startMs`. */
+    function setupSlow(initMs: number, startMs = 0) {
+      const s = setup();
+      s.player.init = async () => s.clock.advance(initMs);
+      const start = s.background.start.bind(s.background);
+      s.background.start = async (info) => {
+        s.clock.advance(startMs);
+        return start(info);
+      };
+      return s;
+    }
+
+    it('continues at the second the clock has reached', async () => {
+      const { controller, background, store } = setupSlow(4_000, 700);
+      await controller.resumeInterrupted({
+        definition: definition('Run', [60, 60]),
+        index: 0,
+        phaseElapsedMs: 10_000,
+        paused: false,
+      });
+
+      expect(controller.getState()).toMatchObject({ status: 'running', index: 0, phaseElapsedMs: 14_700 });
+      expect(parseRecord(store.getSync(RECORD_KEY))).toMatchObject({ index: 0, phaseStartAt: T0 - 10_000 });
+      // The notification counts down to the original end of the phase.
+      expect(background.callsOf('start')[0].notification.timer).toMatchObject({
+        kind: 'countdown',
+        remainingMs: 46_000,
+      });
+    });
+
+    it('moves on to the next phase when the current one ended while loading', async () => {
+      const { controller, background, player } = setupSlow(4_000);
+      await controller.resumeInterrupted({
+        definition: definition('Run', [60, 60]),
+        index: 0,
+        phaseElapsedMs: 58_000,
+        paused: false,
+      });
+
+      expect(controller.getState()).toMatchObject({ index: 1, phaseElapsedMs: 2_000 });
+      expect(background.callsOf('start')[0]).toMatchObject({ text: 'Run 2' });
+      expect(player.played.filter((c) => c.cue.type === 'say').map((c) => c.cue)).toEqual([
+        { type: 'say', text: 'Run 2' },
+      ]);
+    });
+
+    it('corrects the notification when the phase ended while the service was starting', async () => {
+      const { controller, background } = setupSlow(0, 4_000);
+      await controller.resumeInterrupted({
+        definition: definition('Run', [60, 60]),
+        index: 0,
+        phaseElapsedMs: 58_000,
+        paused: false,
+      });
+
+      expect(controller.getState()).toMatchObject({ index: 1, phaseElapsedMs: 2_000 });
+      expect(background.callsOf('update').at(-1)).toMatchObject({ text: 'Run 2' });
+    });
+
+    it('a paused session keeps its position and its pause goes on', async () => {
+      const { controller } = setupSlow(4_000);
+      await controller.resumeInterrupted({
+        definition: definition('Run', [60]),
+        index: 0,
+        phaseElapsedMs: 10_000,
+        paused: true,
+        pausedElapsedMs: 360_000,
+      });
+
+      expect(controller.getState()).toMatchObject({
+        status: 'paused',
+        phaseElapsedMs: 10_000,
+        pausedElapsedMs: 364_000,
+      });
+    });
+
+    it('still finishes with its end cue when the last phase ended while loading', async () => {
+      const { controller, scheduler, player } = setupSlow(4_000);
+      await controller.resumeInterrupted({
+        definition: definition('Run', [60]),
+        index: 0,
+        phaseElapsedMs: 58_000,
+        paused: false,
+      });
+      scheduler.advance(2_500);
+
+      expect(controller.getState()?.status).toBe('done');
+      expect(player.played.at(-1)?.cue).toEqual({ type: 'chime' });
+    });
+  });
+
   it('C8: a paused recovery shows the paused label in the notification', async () => {
     const { controller, background } = setup();
     await controller.resumeInterrupted({
