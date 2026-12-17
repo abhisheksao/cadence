@@ -1219,3 +1219,71 @@ describe('SessionController: task timer additions (CT1–CT8, TR6)', () => {
     ]);
   });
 });
+
+describe('SessionController: preparing speech (CT9, CT10)', () => {
+  const last = (player: FakeCuePlayer) => player.prepared[player.prepared.length - 1];
+
+  it('CT9: asks for the phrases of the next minute right after the start, without repeats', async () => {
+    const { controller, player } = setup();
+    await controller.start(definition('Run', [30, 20, 60, 60]));
+    expect(player.prepared).toEqual([['Run 2', 'Run 3']]);
+  });
+
+  it('CT9: asks again every 2 s, also while paused', async () => {
+    const { controller, player, scheduler } = setup();
+    await controller.start(definition('Run', [70, 20]));
+    scheduler.advance(4_000);
+    expect(player.prepared).toHaveLength(3);
+    controller.pause();
+    scheduler.advance(4_000);
+    expect(player.prepared).toHaveLength(5);
+    expect(last(player)).toEqual(['Run 2']);
+  });
+
+  it('CT9: asks at once after skip, back and resume', async () => {
+    const { controller, player } = setup();
+    await controller.start(definition('Run', [100, 100, 100]));
+    controller.skip();
+    expect(last(player)).toEqual(['Run 3']);
+    controller.back();
+    expect(last(player)).toEqual(['Run 2']);
+    controller.pause();
+    const before = player.prepared.length;
+    controller.resume();
+    expect(player.prepared).toHaveLength(before + 1);
+  });
+
+  it('CT9: asks for nothing while muted, and at once after unmuting', async () => {
+    const { controller, player, scheduler } = setup();
+    await controller.start({ ...definition('Run', [30, 30]), muted: true });
+    scheduler.advance(2_000);
+    expect(player.prepared).toEqual([[], []]);
+    controller.setMuted(false);
+    expect(last(player)).toEqual(['Run 2']);
+    controller.setMuted(true);
+    expect(last(player)).toEqual([]);
+  });
+
+  it('CT10: releases the speech files on stop, and after winding down', async () => {
+    const { controller, player, scheduler } = setup();
+    await controller.start(definition('Run', [100]));
+    controller.stop();
+    expect(player.released).toBe(1);
+
+    await controller.start(definition('Run', [5]));
+    scheduler.advance(6_000);
+    expect(player.released).toBe(1);
+    scheduler.advance(4_000);
+    expect(player.released).toBe(2);
+    const asked = player.prepared.length;
+    scheduler.advance(10_000);
+    expect(player.prepared).toHaveLength(asked);
+  });
+
+  it('CT10: releases the speech files of a session that is replaced', async () => {
+    const { controller, player } = setup();
+    await controller.start(definition('One', [100]));
+    await controller.start(definition('Two', [100]));
+    expect(player.released).toBe(1);
+  });
+});

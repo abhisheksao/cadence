@@ -84,4 +84,24 @@ describe('analyse', () => {
   it('fails when there are no cue lines at all', () => {
     expect(analyse(['nothing here']).failures).toEqual(['no CADENCE_CUE lines found']);
   });
+
+  it('reports soft beeps and vibrations, with the limit for sounds (spec 007)', () => {
+    const report = analyse([cue('softBeep', 0, 151), cue('vibrate', 1000, 40)]);
+    expect(report.types.vibrate).toMatchObject({ count: 1, p95: 40 });
+    expect(report.failures).toEqual([expect.stringMatching(/^softBeep p95 151 ms > 150 ms/)]);
+  });
+
+  it('lists phrases there was no time to prepare apart, without a limit (spec 007 AU9)', () => {
+    const source = (planned, name) => `CADENCE_SPEECH v=1 planned=${planned} source=${name}`;
+    const lines = [cue('say', 0, 2500), source(0, 'live'), cue('say', 60_000, 40), source(60_000, 'prepared')];
+    const report = analyse(lines);
+    expect(report.types.say).toMatchObject({ count: 1, p95: 40 });
+    expect(report.types.sayLive).toMatchObject({ count: 1, p95: 2500 });
+    expect(report.ok).toBe(true);
+  });
+
+  it('counts a phrase that should have been ready against the limit (spec 007 AU9)', () => {
+    const report = analyse([cue('say', 0, 2500), 'CADENCE_SPEECH v=1 planned=0 source=late']);
+    expect(report.failures).toEqual([expect.stringMatching(/^say p95 2500 ms > 300 ms/)]);
+  });
 });

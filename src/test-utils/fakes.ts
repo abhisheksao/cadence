@@ -2,6 +2,7 @@ import type { CuePlayer } from '@/audio/types';
 import type { Cue } from '@/engine/types';
 import type { BackgroundHost, SessionAction } from '@/platform/background';
 import type { NotificationState } from '@/platform/notification';
+import type { SpeechFiles } from '@/platform/speech';
 import type { KeyValueStore } from '@/storage/types';
 
 /** Records every call, so tests can assert on what would have been played. */
@@ -20,6 +21,57 @@ export class FakeCuePlayer implements CuePlayer {
 
   silence() {
     this.silenced += 1;
+  }
+
+  /** Every list passed to prepare(), oldest first. */
+  prepared: string[][] = [];
+  released = 0;
+
+  prepare(texts: string[]) {
+    this.prepared.push(texts);
+  }
+
+  release() {
+    this.released += 1;
+  }
+}
+
+/** Generates speech files when a test says so: `finish()` completes the request in progress. */
+export class FakeSpeechFiles implements SpeechFiles {
+  requested: string[] = [];
+  removed: string[] = [];
+  cancelled = 0;
+  /** Jest's global call order of each cancel(), to compare with other mocks. */
+  cancelOrder: number[] = [];
+  cleared = 0;
+  private settle: ((uri: string | null) => void) | null = null;
+  private readonly order = jest.fn();
+
+  synthesize(text: string) {
+    this.requested.push(text);
+    return new Promise<string | null>((resolve) => {
+      this.settle = resolve;
+    });
+  }
+
+  finish(ok = true) {
+    const settle = this.settle;
+    this.settle = null;
+    settle?.(ok ? `file:///speech/${this.requested.length}.wav` : null);
+  }
+
+  cancel() {
+    this.cancelled += 1;
+    this.order();
+    this.cancelOrder = this.order.mock.invocationCallOrder;
+  }
+
+  remove(uri: string) {
+    this.removed.push(uri);
+  }
+
+  clear() {
+    this.cleared += 1;
   }
 }
 
