@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.media.AudioAttributes
 import android.os.Build
+import android.os.PowerManager
 import android.os.SystemClock
 import android.os.VibrationEffect
 import android.os.Vibrator
@@ -174,6 +175,12 @@ class CadenceSessionModule : Module() {
 
     Function("abandonFocus") {
       getFocus()?.abandon()
+    }
+
+    Function("isBatteryExempt") {
+      val context = appContext.reactContext ?: return@Function false
+      val powerManager = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
+      powerManager?.isIgnoringBatteryOptimizations(context.packageName) ?: false
     }
 
     Function("vibrate") { ms: Long ->

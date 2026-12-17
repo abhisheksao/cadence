@@ -19,5 +19,8 @@ export const backgroundHost: BackgroundHost = {
     return () => {};
   },
   async stop() {},
+  isBatteryExempt() {
+    return false;
+  },
   async requestBatteryExemption() {},
 };

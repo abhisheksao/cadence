@@ -1,6 +1,6 @@
 import type { SessionSnapshot } from '@/engine/types';
 
-import type { RecoveryResult, SessionDefinition, SessionRecord } from './types';
+import type { RecoveryResult, ResumeAssessment, SessionDefinition, SessionRecord } from './types';
 
 /** Storage key of the saved session (research R7). */
 export const RECORD_KEY = 'session-record:v1';
@@ -113,6 +113,29 @@ export function recoveryNow(
     return record.writtenAt + (elapsed - record.elapsedAt);
   }
   return wallNow;
+}
+
+/**
+ * Where a resumed session is `ms` after it was assessed: loading sounds and speech takes seconds
+ * on a fresh launch, and the session's clock keeps running meanwhile (SC-008). If it ended in that
+ * time it stays where it was, so it still plays its end cues.
+ */
+export function advanceAssessment(assessment: ResumeAssessment, ms: number): ResumeAssessment {
+  const { definition, index, phaseElapsedMs, paused, pausedElapsedMs = 0 } = assessment;
+  const pausedAt = paused ? -pausedElapsedMs : null;
+  const result = assessRecord(
+    {
+      version: 1,
+      definition,
+      status: paused ? 'paused' : 'running',
+      index,
+      phaseStartAt: (pausedAt ?? 0) - phaseElapsedMs,
+      pausedAt,
+      writtenAt: 0,
+    },
+    ms,
+  );
+  return result.kind === 'resume' ? result.assessment : assessment;
 }
 
 /**

@@ -105,7 +105,11 @@ export default function TaskTimerScreen() {
 
   return (
     <View style={styles.container}>
-      <ScrollView style={styles.settings} contentContainerStyle={styles.settingsContent}>
+      <ScrollView
+        style={styles.settings}
+        contentContainerStyle={styles.settingsContent}
+        keyboardShouldPersistTaps="handled"
+      >
         <View style={styles.field}>
           <Text style={[styles.label, { color }]}>Task name</Text>
           <TextInput

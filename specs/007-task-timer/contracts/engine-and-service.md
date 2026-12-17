@@ -37,14 +37,15 @@ The engine is the only place that decides a session's end; the handler stays pur
 
 ## Recovery (`src/session/record.ts`)
 
-| ID  | Guarantee                                                                                                                                                | Research |
-| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| TR1 | `toRecord` for a paused snapshot stores `pausedAt = now − pausedElapsedMs` and `phaseStartAt = pausedAt − phaseElapsedMs`; running records are unchanged | R9       |
-| TR2 | `assessRecord` for a paused record returns `paused: true`, the same `phaseElapsedMs` as before, and `pausedElapsedMs = now − pausedAt`                   | R9       |
-| TR3 | Paused record whose definition has `pauseLimitSec` and `now − pausedAt ≥ pauseLimitSec × 1000` → `interrupted('finished')`                               | R9       |
-| TR4 | Running record that walks into an untimed phase with `maxSec` whose limit has passed → `interrupted('finished')`                                         | R9       |
-| TR5 | Records written before this change (paused `pausedAt` = write time) still parse and resume                                                               | R9       |
-| TR6 | A record saved after `setMuted` resumes with the same `muted` (it is part of the stored definition)                                                      | R14      |
+| ID  | Guarantee                                                                                                                                                                                                                                                                             | Research |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| TR1 | `toRecord` for a paused snapshot stores `pausedAt = now − pausedElapsedMs` and `phaseStartAt = pausedAt − phaseElapsedMs`; running records are unchanged                                                                                                                              | R9       |
+| TR2 | `assessRecord` for a paused record returns `paused: true`, the same `phaseElapsedMs` as before, and `pausedElapsedMs = now − pausedAt`                                                                                                                                                | R9       |
+| TR3 | Paused record whose definition has `pauseLimitSec` and `now − pausedAt ≥ pauseLimitSec × 1000` → `interrupted('finished')`                                                                                                                                                            | R9       |
+| TR4 | Running record that walks into an untimed phase with `maxSec` whose limit has passed → `interrupted('finished')`                                                                                                                                                                      | R9       |
+| TR5 | Records written before this change (paused `pausedAt` = write time) still parse and resume                                                                                                                                                                                            | R9       |
+| TR6 | A record saved after `setMuted` resumes with the same `muted` (it is part of the stored definition)                                                                                                                                                                                   | R14      |
+| TR7 | `resumeInterrupted`: the position is read again after sounds, speech and the service have loaded, so the session continues at the second the clock has reached (spec 001 SC-008), in the next phase if one ended meanwhile; a paused session keeps its position and its pause goes on | R9       |
 
 ## Notification (`src/platform/notification.ts`, `modules/cadence-session`)
 
@@ -55,6 +56,7 @@ The engine is the only place that decides a session's end; the handler stays pur
 | TN3 | `SessionAction` and `SessionActionEvent.action` include `'done'`, `'mute'` and `'unmute'`                                                                                                                                                                    | R8, R14  |
 | TN5 | `notificationState()` returns `muted: definition.muted ?? null`. Native: a boolean adds a third button, "Mute" (`ACTION_MUTE`, emits `mute`) when false, "Unmute" (`ACTION_UNMUTE`, emits `unmute`) when true; `null` adds none                              | R14      |
 | TN6 | Native `vibratePattern(timings)` vibrates the on/off pattern once with alarm usage attributes; `src/platform/audio.*` exports it (iOS no-op)                                                                                                                 | R15      |
+| TN7 | Native `isBatteryExempt()` tells whether the app is exempt from battery optimisation; the home screen's "App stopping mid-session?" link is hidden while it is, read again each time the user returns to the app (spec 001 FR-017)                           | —        |
 | TN4 | iOS: no change (`background.ios.ts` stays a no-op)                                                                                                                                                                                                           | —        |
 
 ## Audio (`src/audio/`)

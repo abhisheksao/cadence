@@ -115,6 +115,14 @@ export function createBackgroundHost(store: KeyValueStore): BackgroundHost {
       await cadenceSession?.stopService();
     },
 
+    isBatteryExempt() {
+      try {
+        return cadenceSession?.isBatteryExempt() ?? false;
+      } catch {
+        return false;
+      }
+    },
+
     async requestBatteryExemption() {
       try {
         await openBatteryExemption();

@@ -275,7 +275,8 @@ session, and run it to completion.
 - **FR-016**: The app MUST ask for notification permission on Android 13+ before the first session
   and MUST run the session even if it is denied.
 - **FR-017**: The app MUST ask once, before the first session, to be exempted from battery
-  optimisation, remember that it asked, and offer the request again from the home screen.
+  optimisation, remember that it asked, and offer the request again from the home screen. The
+  home screen MUST NOT show that offer while the app has the exemption (amended in spec 007).
 - **FR-018**: Platform-specific background and audio behaviour MUST sit behind an interface so an
   iOS implementation can be added later without changing the engine or screens (Principle IV).
 

@@ -28,6 +28,8 @@ export interface BackgroundHost {
   /** Update notification text (phase changes, paused label only — never per second). */
   update(text: string): void;
   stop(): Promise<void>;
+  /** Whether the app has the exemption; the home screen link is hidden while it does (spec 007 TN7). */
+  isBatteryExempt(): boolean;
   /** Open the battery-optimisation request/settings (home screen link). */
   requestBatteryExemption(): Promise<void>;
 }

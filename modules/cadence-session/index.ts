@@ -40,6 +40,8 @@ export interface CadenceSessionModule {
   updateNotification(p: NotificationPayload): void;
   heartbeat(): void;
   stopService(): Promise<void>;
+  /** Whether the app is exempt from battery optimisation (sync). */
+  isBatteryExempt(): boolean;
 
   // Focus and vibration (sync)
   requestFocus(): boolean;

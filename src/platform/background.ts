@@ -27,6 +27,8 @@ export interface BackgroundHost {
   /** Subscribes to swipe-away notifications from the native service (FR-025). */
   onTaskRemoved(fn: () => void): () => void;
   stop(): Promise<void>;
+  /** Whether the app already has the exemption; false when it cannot tell. Cheap, sync. */
+  isBatteryExempt(): boolean;
   /** Open the battery-optimisation request, or its settings screen. */
   requestBatteryExemption(): Promise<void>;
 }

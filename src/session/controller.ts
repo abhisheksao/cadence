@@ -8,7 +8,7 @@ import type { SessionClock } from '@/platform/clock';
 import { notificationState } from '@/platform/notification';
 import type { KeyValueStore } from '@/storage/types';
 
-import { RECORD_KEY, assessRecord, parseRecord, recoveryNow, toRecord } from './record';
+import { RECORD_KEY, advanceAssessment, assessRecord, parseRecord, recoveryNow, toRecord } from './record';
 import type { RecoveryResult, ResumeAssessment, SessionDefinition } from './types';
 import { validateDefinition } from './validate';
 
@@ -16,8 +16,6 @@ import { validateDefinition } from './validate';
 const WIND_DOWN_MS = 4_000;
 /** How often the saved record is refreshed while running (FR-023). */
 const RECORD_REFRESH_MS = 60_000;
-
-type Position = Omit<ResumeAssessment, 'definition'>;
 
 /** What screens show: the engine snapshot plus session-level details. */
 export type SessionState = SessionSnapshot & {
@@ -83,13 +81,14 @@ export class SessionController {
 
   /** Starts a new session, replacing any current one (FR-011). */
   start(definition: SessionDefinition) {
-    return this.launch(definition, null);
+    return this.launch(definition, () => null);
   }
 
   /** Continues a session found by checkForInterrupted() (FR-024). */
   resumeInterrupted(assessment: ResumeAssessment) {
-    const { definition, ...position } = assessment;
-    return this.launch(definition, position);
+    const { clock } = this.deps;
+    const assessedAt = clock.now();
+    return this.launch(assessment.definition, () => advanceAssessment(assessment, clock.now() - assessedAt));
   }
 
   /** On launch: is there a session that was killed mid-way (FR-024, FR-025)? */
@@ -109,7 +108,8 @@ export class SessionController {
     return this.deps.store.remove(RECORD_KEY);
   }
 
-  private async launch(definition: SessionDefinition, position: Position | null) {
+  /** `positionNow` gives where a resumed session is at the moment it is called; null starts afresh. */
+  private async launch(definition: SessionDefinition, positionNow: () => ResumeAssessment | null) {
     const { modes, player, background, clock, scheduler } = this.deps;
     const errors = validateDefinition(definition, (id) => modes.has(id));
     if (errors.length > 0) throw new Error(`Invalid session: ${errors.join('; ')}`);
@@ -158,6 +158,8 @@ export class SessionController {
       { clock, scheduler },
       { pauseLimitSec: definition.pauseLimitSec },
     );
+    // Read after the loading above, which takes seconds on a fresh launch (TR7).
+    const position = positionNow();
     const initialIndex = position?.index ?? 0;
     const initialPhase = definition.phases[initialIndex];
     const initialDurationMs = initialPhase?.durationSec == null ? null : initialPhase.durationSec * 1_000;
@@ -221,9 +223,12 @@ export class SessionController {
     };
     this.active = active;
     active.unsubscribe = engine.subscribe((snapshot) => this.publish(active!, snapshot));
-    if (position) engine.startAt(position);
+    // Starting the service takes time too, so read the position again.
+    const startPosition = positionNow();
+    if (startPosition) engine.startAt(startPosition);
     else engine.start();
     engineStarted = true;
+    if (startPosition && startPosition.index !== initialIndex) this.updateNotification(engine);
     this.saveRecord(engine);
     // Refresh the record while running or paused, so a later relaunch can tell it is recent (FR-023, CT4).
     active.cancelRefresh = scheduler.every(RECORD_REFRESH_MS, () => {
