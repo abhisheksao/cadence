@@ -3,6 +3,7 @@ import type { Cue } from '@/engine/types';
 import type { BackgroundHost, SessionAction } from '@/platform/background';
 import type { NotificationState } from '@/platform/notification';
 import type { SpeechFiles } from '@/platform/speech';
+import type { Visibility } from '@/platform/visibility';
 import type { KeyValueStore } from '@/storage/types';
 
 /** Records every call, so tests can assert on what would have been played. */
@@ -97,7 +98,6 @@ export class FakeBackgroundHost implements BackgroundHost {
   calls: BackgroundCall[] = [];
   /** What start() resolves to; set false to simulate the OS refusing the service. */
   startResult = true;
-  keepAliveUntil: Promise<void> | null = null;
   private actionListeners = new Set<(action: SessionAction) => void>();
   private taskRemovedListeners = new Set<() => void>();
 
@@ -105,12 +105,7 @@ export class FakeBackgroundHost implements BackgroundHost {
     this.calls.push({ kind: 'prepare' });
   }
 
-  async start(info: {
-    sessionId: string;
-    route: string;
-    notification: NotificationState;
-    keepAliveUntil: Promise<void>;
-  }) {
+  async start(info: { sessionId: string; route: string; notification: NotificationState }) {
     this.calls.push({
       kind: 'start',
       sessionId: info.sessionId,
@@ -121,7 +116,6 @@ export class FakeBackgroundHost implements BackgroundHost {
       action: info.notification.action,
       muted: info.notification.muted,
     });
-    this.keepAliveUntil = info.keepAliveUntil;
     return this.startResult;
   }
 
@@ -182,6 +176,27 @@ export class FakeBackgroundHost implements BackgroundHost {
 
   callsOf<K extends BackgroundCall['kind']>(kind: K) {
     return this.calls.filter((c): c is Extract<BackgroundCall, { kind: K }> => c.kind === kind);
+  }
+}
+
+export class FakeVisibility implements Visibility {
+  private hidden = false;
+  private readonly listeners = new Set<(hidden: boolean) => void>();
+
+  isHidden() {
+    return this.hidden;
+  }
+
+  onChange(fn: (hidden: boolean) => void) {
+    this.listeners.add(fn);
+    return () => {
+      this.listeners.delete(fn);
+    };
+  }
+
+  set(hidden: boolean) {
+    this.hidden = hidden;
+    this.listeners.forEach((fn) => fn(hidden));
   }
 }
 

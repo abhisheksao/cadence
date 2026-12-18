@@ -3,7 +3,7 @@ import { createModeRegistry } from '@/modes/registry';
 import { taskTimerDefinition, taskTimerMode } from '@/modes/taskTimer';
 import { defaultSettings as defaultTaskSettings } from '@/taskTimer/settings';
 import { FakeClock, FakeScheduler } from '@/test-utils/fakeClock';
-import { FakeBackgroundHost, FakeCuePlayer, MemoryStore } from '@/test-utils/fakes';
+import { FakeBackgroundHost, FakeCuePlayer, FakeVisibility, MemoryStore } from '@/test-utils/fakes';
 
 import { SessionController } from './controller';
 import { RECORD_KEY, parseRecord, toRecord } from './record';
@@ -30,11 +30,12 @@ function setup() {
   const scheduler = new FakeScheduler(clock);
   const player = new FakeCuePlayer();
   const background = new FakeBackgroundHost();
+  const visibility = new FakeVisibility();
   const store = new MemoryStore();
   const modes = createModeRegistry();
   modes.register({ id: 'test', route: '/sample', cueFor: () => testHandler });
-  const controller = new SessionController({ clock, scheduler, player, background, store, modes });
-  return { clock, scheduler, player, background, store, controller };
+  const controller = new SessionController({ clock, scheduler, player, background, visibility, store, modes });
+  return { clock, scheduler, player, background, visibility, store, controller };
 }
 
 describe('SessionController: start', () => {
@@ -80,23 +81,17 @@ describe('SessionController: start', () => {
 
   it('C5: keeps the background service up for 4 s after the session is done', async () => {
     const { controller, scheduler, background } = setup();
-    let released = false;
     await controller.start(definition('Run', [2]));
-    void background.keepAliveUntil?.then(() => {
-      released = true;
-    });
 
     scheduler.advance(2_100);
     expect(controller.getState()?.status).toBe('done');
     scheduler.advance(3_800);
     await Promise.resolve();
     expect(background.callsOf('stop')).toHaveLength(0);
-    expect(released).toBe(false);
 
     scheduler.advance(200);
     await Promise.resolve();
     expect(background.callsOf('stop')).toHaveLength(1);
-    expect(released).toBe(true);
   });
 
   it('C6: starting a second session stops the first and silences the player', async () => {
@@ -206,11 +201,7 @@ describe('SessionController: controls', () => {
 
   it('stop stops the background service right away', async () => {
     const { controller, scheduler, background } = setup();
-    let released = false;
     await controller.start(definition('Run', [10]));
-    void background.keepAliveUntil?.then(() => {
-      released = true;
-    });
     scheduler.advance(1_000);
 
     controller.stop();
@@ -218,7 +209,6 @@ describe('SessionController: controls', () => {
 
     expect(controller.getState()?.status).toBe('stopped');
     expect(background.callsOf('stop')).toHaveLength(1);
-    expect(released).toBe(true);
   });
 
   it('ignores controls when no session is running', () => {
@@ -924,6 +914,7 @@ describe('SessionController: task timer additions (CT1–CT8, TR6)', () => {
     const scheduler = new FakeScheduler(clock);
     const player = new FakeCuePlayer();
     const background = new FakeBackgroundHost();
+    const visibility = new FakeVisibility();
     const store = new MemoryStore();
     const modes = createModeRegistry();
     modes.register({ id: 'test', route: '/sample', cueFor: () => testHandler });
@@ -939,13 +930,12 @@ describe('SessionController: task timer additions (CT1–CT8, TR6)', () => {
         pausedCueFor: (op) => (op.pausedSec === 5 ? [{ type: 'softBeep' }, { type: 'vibrate', pattern: [80] }] : null),
       }),
     });
-    const controller = new SessionController({ clock, scheduler, player, background, store, modes });
+    const controller = new SessionController({ clock, scheduler, player, background, visibility, store, modes });
     return { clock, scheduler, player, background, store, controller };
   };
 
   it('CT1: complete() ends the session as done with completion cue and 4 s wind-down', async () => {
     const { controller, scheduler, player, background, store } = setupTaskMode();
-    let released = false;
     await controller.start({
       modeId: 'task',
       title: 'Task',
@@ -957,9 +947,6 @@ describe('SessionController: task timer additions (CT1–CT8, TR6)', () => {
       keepScreenOn: false,
       notificationAction: 'done',
       muted: false,
-    });
-    void background.keepAliveUntil?.then(() => {
-      released = true;
     });
     scheduler.advance(5_000);
     const silencedBefore = player.silenced;
@@ -974,12 +961,10 @@ describe('SessionController: task timer additions (CT1–CT8, TR6)', () => {
     scheduler.advance(3_900);
     await Promise.resolve();
     expect(background.callsOf('stop')).toHaveLength(0);
-    expect(released).toBe(false);
 
     scheduler.advance(100);
     await Promise.resolve();
     expect(background.callsOf('stop')).toHaveLength(1);
-    expect(released).toBe(true);
   });
 
   it('CT2: notification action done calls complete(); skip still calls skip()', async () => {
@@ -1017,16 +1002,12 @@ describe('SessionController: task timer additions (CT1–CT8, TR6)', () => {
 
   it('CT3: engine-initiated stopped (maxSec limit) clears record and keeps service 4 s before stopping', async () => {
     const { controller, scheduler, background, store } = setupTaskMode();
-    let released = false;
     await controller.start({
       modeId: 'task',
       title: 'Task',
       phases: [{ kind: 'overtime', title: 'Task', durationSec: null, maxSec: 5 }],
       settings: {},
       keepScreenOn: false,
-    });
-    void background.keepAliveUntil?.then(() => {
-      released = true;
     });
 
     scheduler.advance(4_900);
@@ -1037,7 +1018,6 @@ describe('SessionController: task timer additions (CT1–CT8, TR6)', () => {
     expect(controller.getState()?.status).toBe('stopped');
     expect(store.getSync(RECORD_KEY)).toBeNull();
     expect(background.callsOf('stop')).toHaveLength(0);
-    expect(released).toBe(false);
 
     scheduler.advance(3_900);
     await Promise.resolve();
@@ -1046,7 +1026,6 @@ describe('SessionController: task timer additions (CT1–CT8, TR6)', () => {
     scheduler.advance(100);
     await Promise.resolve();
     expect(background.callsOf('stop')).toHaveLength(1);
-    expect(released).toBe(true);
   });
 
   it('CT5: notification state passed to background.start and update carries action and muted', async () => {
@@ -1184,10 +1163,11 @@ describe('SessionController: task timer additions (CT1–CT8, TR6)', () => {
     const scheduler = new FakeScheduler(clock);
     const player = new FakeCuePlayer();
     const background = new FakeBackgroundHost();
+    const visibility = new FakeVisibility();
     const store = new MemoryStore();
     const modes = createModeRegistry();
     modes.register(taskTimerMode);
-    const controller = new SessionController({ clock, scheduler, player, background, store, modes });
+    const controller = new SessionController({ clock, scheduler, player, background, visibility, store, modes });
 
     const def = taskTimerDefinition({
       ...defaultTaskSettings(),
@@ -1285,5 +1265,85 @@ describe('SessionController: preparing speech (CT9, CT10)', () => {
     await controller.start(definition('One', [100]));
     await controller.start(definition('Two', [100]));
     expect(player.released).toBe(1);
+  });
+});
+
+describe('SessionController: hidden app (CT11, CT12)', () => {
+  it('CT11: hands out cues with the same due times while hidden', async () => {
+    const { controller, scheduler, player, visibility } = setup();
+    await controller.start(definition('Run', [3, 3]));
+    visibility.set(true);
+    scheduler.advance(6_500);
+
+    expect(player.played.map((p) => [p.cue.type, p.at - T0])).toEqual([
+      ['say', 0],
+      ['beep', 1_000],
+      ['beep', 2_000],
+      ['say', 3_000],
+      ['beep', 4_000],
+      ['beep', 5_000],
+      ['chime', 6_000],
+    ]);
+    expect(controller.getState()?.status).toBe('done');
+  });
+
+  it.each([true, false])('CT11: runs the engine at the rate for hidden = %s from the start', async (hidden) => {
+    const { controller, scheduler, visibility } = setup();
+    const every = jest.spyOn(scheduler, 'every');
+    visibility.set(hidden);
+    await controller.start(definition('Run', [10]));
+    const rates = every.mock.calls.map(([ms]) => ms);
+    expect(rates).toContain(hidden ? 500 : 100);
+    expect(rates).not.toContain(hidden ? 100 : 500);
+  });
+
+  it('CT12: does not report passing seconds while hidden, and reports the current one when shown', async () => {
+    const { controller, scheduler, visibility } = setup();
+    await controller.start(definition('Run', [60]));
+    scheduler.advance(2_000);
+    visibility.set(true);
+    const seen = jest.fn();
+    controller.subscribe(seen);
+
+    scheduler.advance(10_000);
+    expect(seen).not.toHaveBeenCalled();
+
+    visibility.set(false);
+    expect(seen).toHaveBeenCalled();
+    expect(controller.getState()?.phaseElapsedMs).toBe(12_000);
+  });
+
+  it('CT12: reports phase, pause and the end while hidden, so notification buttons work', async () => {
+    const { controller, scheduler, background, visibility } = setup();
+    await controller.start(definition('Run', [5, 5]));
+    visibility.set(true);
+    scheduler.advance(5_500);
+    expect(controller.getState()).toMatchObject({ status: 'running', index: 1 });
+
+    background.emitAction('pause');
+    expect(controller.getState()?.status).toBe('paused');
+    scheduler.advance(3_000);
+    background.emitAction('resume');
+    expect(controller.getState()?.status).toBe('running');
+    scheduler.advance(5_000);
+    expect(controller.getState()?.status).toBe('done');
+  });
+
+  it('CT12: a paused session shows the right state when the app is shown again', async () => {
+    const { controller, scheduler, background, visibility } = setup();
+    await controller.start(definition('Run', [60]));
+    visibility.set(true);
+    scheduler.advance(7_000);
+    background.emitAction('pause');
+    scheduler.advance(20_000);
+    visibility.set(false);
+    expect(controller.getState()).toMatchObject({ status: 'paused', phaseElapsedMs: 7_000 });
+  });
+
+  it('ignores visibility changes with no session', () => {
+    const { controller, visibility } = setup();
+    visibility.set(true);
+    visibility.set(false);
+    expect(controller.getState()).toBeNull();
   });
 });

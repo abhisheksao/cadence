@@ -1,11 +1,11 @@
 import * as IntentLauncher from 'expo-intent-launcher';
-import { AppRegistry, PermissionsAndroid, Platform } from 'react-native';
+import { PermissionsAndroid, Platform } from 'react-native';
 
 import { MemoryStore } from '@/test-utils/fakes';
 
 import cadenceSession from 'modules/cadence-session';
 
-import { BATTERY_ASKED_KEY, createBackgroundHost, registerCadenceSessionTask } from './background.android';
+import { BATTERY_ASKED_KEY, createBackgroundHost } from './background.android';
 
 jest.mock('modules/cadence-session', () => ({
   __esModule: true,
@@ -56,7 +56,6 @@ describe('Android background host: service (US1)', () => {
   });
 
   it('start calls startService with sessionId, route, and notification payload and returns true', async () => {
-    const keepAliveUntil = Promise.resolve();
     const result = await backgroundHost.start({
       sessionId: 'sess-123',
       route: '/routine',
@@ -68,7 +67,6 @@ describe('Android background host: service (US1)', () => {
         action: 'skip',
         muted: null,
       },
-      keepAliveUntil,
     });
 
     expect(result).toBe(true);
@@ -100,7 +98,6 @@ describe('Android background host: service (US1)', () => {
         action: 'skip',
         muted: null,
       },
-      keepAliveUntil: Promise.resolve(),
     });
 
     expect(result).toBe(false);
@@ -155,39 +152,6 @@ describe('Android background host: service (US1)', () => {
     expect(removeFn).toHaveBeenCalledTimes(1);
   });
 
-  it('registers the headless task CadenceSession with AppRegistry and resolves on keepAliveUntil', async () => {
-    const registerSpy = jest.spyOn(AppRegistry, 'registerHeadlessTask');
-    registerCadenceSessionTask(true);
-    expect(registerSpy).toHaveBeenCalledWith('CadenceSession', expect.any(Function));
-
-    const taskFactory = registerSpy.mock.calls.find((call) => call[0] === 'CadenceSession')?.[1];
-    expect(taskFactory).toBeDefined();
-
-    let resolveKeepAlive!: () => void;
-    const keepAliveUntil = new Promise<void>((resolve) => {
-      resolveKeepAlive = resolve;
-    });
-
-    await backgroundHost.start({
-      sessionId: 'sess-task',
-      route: '/routine',
-      notification: {
-        title: 'Morning Routine',
-        text: 'Pushups',
-        timer: null,
-        paused: false,
-        action: 'skip',
-        muted: null,
-      },
-      keepAliveUntil,
-    });
-
-    const task = taskFactory!();
-    const taskPromise = task({});
-    resolveKeepAlive();
-    await expect(taskPromise).resolves.toBeUndefined();
-  });
-
   it('TN3: startService/updateNotification pass action and muted, and onAction forwards done, mute, unmute', async () => {
     await backgroundHost.start({
       sessionId: 'sess-task',
@@ -200,7 +164,6 @@ describe('Android background host: service (US1)', () => {
         action: 'done',
         muted: false,
       },
-      keepAliveUntil: Promise.resolve(),
     });
     expect(mockModule.startService).toHaveBeenCalledWith(expect.objectContaining({ action: 'done', muted: false }));
 

@@ -5,7 +5,7 @@ import type { RunWalkSettings } from '@/runWalk/types';
 import { SessionController } from '@/session/controller';
 import { validateDefinition } from '@/session/validate';
 import { FakeClock, FakeScheduler } from '@/test-utils/fakeClock';
-import { FakeBackgroundHost, FakeCuePlayer, MemoryStore } from '@/test-utils/fakes';
+import { FakeBackgroundHost, FakeCuePlayer, FakeVisibility, MemoryStore } from '@/test-utils/fakes';
 
 import { RUN_WALK_MODE_ID, runWalkDefinition, runWalkMode } from './runWalk';
 
@@ -307,6 +307,7 @@ describe('run/walk: engine run (SC-002, SC-003)', () => {
       scheduler,
       player,
       background: new FakeBackgroundHost(),
+      visibility: new FakeVisibility(),
       store: new MemoryStore(),
       modes,
     });

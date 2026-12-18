@@ -5,7 +5,7 @@ import type { Routine } from '@/routine/types';
 import { SessionController } from '@/session/controller';
 import { validateDefinition } from '@/session/validate';
 import { FakeClock, FakeScheduler } from '@/test-utils/fakeClock';
-import { FakeBackgroundHost, FakeCuePlayer, MemoryStore } from '@/test-utils/fakes';
+import { FakeBackgroundHost, FakeCuePlayer, FakeVisibility, MemoryStore } from '@/test-utils/fakes';
 
 import { ROUTINE_MODE_ID, routineDefinition, routineMode } from './routine';
 
@@ -151,6 +151,7 @@ describe('routine: engine run (SC-002, SC-005)', () => {
       scheduler,
       player,
       background: new FakeBackgroundHost(),
+      visibility: new FakeVisibility(),
       store: new MemoryStore(),
       modes,
     });

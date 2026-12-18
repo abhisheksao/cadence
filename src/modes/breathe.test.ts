@@ -5,7 +5,7 @@ import { createModeRegistry } from '@/modes/registry';
 import { SessionController } from '@/session/controller';
 import { validateDefinition } from '@/session/validate';
 import { FakeClock, FakeScheduler } from '@/test-utils/fakeClock';
-import { FakeBackgroundHost, FakeCuePlayer, MemoryStore } from '@/test-utils/fakes';
+import { FakeBackgroundHost, FakeCuePlayer, FakeVisibility, MemoryStore } from '@/test-utils/fakes';
 
 import { BREATHE_MODE_ID, breatheDefinition, breatheMode } from './breathe';
 
@@ -222,6 +222,7 @@ describe('engine run', () => {
       scheduler,
       player,
       background: host,
+      visibility: new FakeVisibility(),
       store,
       modes,
     });
