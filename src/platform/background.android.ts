@@ -1,6 +1,6 @@
 import Constants from 'expo-constants';
 import { ActivityAction, startActivityAsync } from 'expo-intent-launcher';
-import { AppRegistry, PermissionsAndroid, Platform } from 'react-native';
+import { PermissionsAndroid, Platform } from 'react-native';
 import cadenceSession from 'modules/cadence-session';
 
 import { kvStore } from '@/storage/kv';
@@ -13,22 +13,6 @@ export const BATTERY_ASKED_KEY = 'battery-exemption-asked:v1';
 
 /** Notification permission exists from Android 13 (API 33). */
 const NOTIFICATION_PERMISSION_API = 33;
-
-let activeKeepAlive: Promise<void> | null = null;
-let taskRegistered = false;
-
-export function registerCadenceSessionTask(force = false) {
-  if (taskRegistered && !force) return;
-  taskRegistered = true;
-  AppRegistry.registerHeadlessTask('CadenceSession', () => async () => {
-    if (activeKeepAlive) {
-      await activeKeepAlive;
-    }
-  });
-}
-
-// Register headless task once at module load time (research R1)
-registerCadenceSessionTask();
 
 async function requestNotificationPermission() {
   if (Number(Platform.Version) < NOTIFICATION_PERMISSION_API) return;
@@ -52,8 +36,8 @@ async function openBatteryExemption() {
 }
 
 /**
- * Runs the session inside Cadence's own Android foreground service, which keeps the JS
- * timers and audio going with the screen off.
+ * Runs the session inside Cadence's own Android foreground service, which keeps the
+ * process, its timers (timers.android.ts) and audio going with the screen off.
  */
 export function createBackgroundHost(store: KeyValueStore): BackgroundHost {
   return {
@@ -70,8 +54,7 @@ export function createBackgroundHost(store: KeyValueStore): BackgroundHost {
       await store.set(BATTERY_ASKED_KEY, '1');
     },
 
-    async start({ sessionId, route, notification, keepAliveUntil }) {
-      activeKeepAlive = keepAliveUntil;
+    async start({ sessionId, route, notification }) {
       try {
         const started = await cadenceSession?.startService({
           sessionId,

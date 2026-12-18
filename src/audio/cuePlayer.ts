@@ -11,6 +11,7 @@ import {
   type AudioFocus,
 } from '@/platform/audio';
 import { speechFiles as platformSpeechFiles, type SpeechFiles } from '@/platform/speech';
+import { timers } from '@/platform/timers';
 
 import { BEEP_LATENCY_MS, TtsLatency, startDelay } from './latency';
 import { createPhraseCache } from './phraseCache';
@@ -59,7 +60,8 @@ export function createCuePlayer({
   const sounds = new Map<SoundCue, AudioPlayer>();
   /** Per sound, the cue waiting for its playback-start event, for the timing log. */
   const awaitingStart = new Map<SoundCue, { planned: number; phase: number }>();
-  const pending = new Set<ReturnType<typeof setTimeout>>();
+  /** Cancels a cue that is scheduled but not yet started. */
+  const pending = new Set<() => void>();
   const tts = new TtsLatency();
   const phrases = createPhraseCache({
     files: speechFiles,
@@ -79,7 +81,8 @@ export function createCuePlayer({
   let generation = 0;
 
   let focusHeld = false;
-  let holdRelease: ReturnType<typeof setTimeout> | null = null;
+  /** Cancels the release of focus that is due after the last cue. */
+  let cancelHold: (() => void) | null = null;
 
   focus.onLoss(() => {
     // Abandon even after a transient loss, or the request stays in the system's focus stack and
@@ -91,10 +94,8 @@ export function createCuePlayer({
   });
 
   function acquireFocus(cueType: Cue['type'], planned: number, phase: number, phaseStart: boolean): boolean {
-    if (holdRelease) {
-      clearTimeout(holdRelease);
-      holdRelease = null;
-    }
+    cancelHold?.();
+    cancelHold = null;
     if (focusHeld) return true;
 
     const granted = focus.request();
@@ -111,8 +112,8 @@ export function createCuePlayer({
   }
 
   function releaseFocus() {
-    if (holdRelease) clearTimeout(holdRelease);
-    holdRelease = null;
+    cancelHold?.();
+    cancelHold = null;
     if (focusHeld) {
       focusHeld = false;
       focus.abandon();
@@ -120,22 +121,20 @@ export function createCuePlayer({
   }
 
   function releaseFocusSoon() {
-    if (holdRelease) clearTimeout(holdRelease);
-    holdRelease = setTimeout(() => {
-      if (!speaking()) {
-        releaseFocus();
-      }
-    }, HOLD_AFTER_CUE_MS);
+    cancelHold?.();
+    cancelHold = timers.after(HOLD_AFTER_CUE_MS, () => {
+      if (!speaking()) releaseFocus();
+    });
   }
 
   function schedule(at: number, latencyMs: number, fn: () => void) {
     const delay = startDelay(at, clock.now(), latencyMs);
     if (delay <= MIN_DELAY_MS) return fn();
-    const timer = setTimeout(() => {
-      pending.delete(timer);
+    const cancel = timers.after(delay, () => {
+      pending.delete(cancel);
       fn();
-    }, delay);
-    pending.add(timer);
+    });
+    pending.add(cancel);
   }
 
   function playSound(type: SoundCue, planned: number, phase: number, phaseStart: boolean) {
@@ -220,9 +219,9 @@ export function createCuePlayer({
       }
       if (status.didJustFinish) end();
     });
-    const endTimer = setTimeout(end, player.duration * 1_000 + END_GRACE_MS);
+    const cancelEnd = timers.after(player.duration * 1_000 + END_GRACE_MS, end);
     const close = () => {
-      clearTimeout(endTimer);
+      cancelEnd();
       subscription.remove();
       unpin(request);
     };
@@ -320,7 +319,7 @@ export function createCuePlayer({
     },
 
     silence() {
-      pending.forEach(clearTimeout);
+      pending.forEach((cancel) => cancel());
       pending.clear();
       awaitingStart.clear();
       stopSpeech();

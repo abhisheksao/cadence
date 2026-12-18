@@ -1,24 +1,22 @@
 package io.github.abhisheksao.cadence.session
 
 import android.app.NotificationManager
+import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
-import android.os.Bundle
 import android.os.Handler
+import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
 import androidx.core.app.ServiceCompat
-import com.facebook.react.HeadlessJsTaskService
-import com.facebook.react.bridge.Arguments
-import com.facebook.react.jstasks.HeadlessJsTaskConfig
 
-class SessionService : HeadlessJsTaskService() {
+/** Keeps the process running and awake during a session. The session itself runs in JS. */
+class SessionService : Service() {
   companion object {
     const val NOTIFICATION_ID = 42421
-    const val TASK_NAME = "CadenceSession"
     private const val WAKE_LOCK_TAG = "Cadence::SessionWakeLock"
     private const val WAKE_LOCK_TIMEOUT_MS = 10 * 60 * 1000L // 10 minutes
     private const val WATCHDOG_INTERVAL_MS = 5_000L
@@ -56,15 +54,7 @@ class SessionService : HeadlessJsTaskService() {
     }
   }
 
-  override fun getTaskConfig(intent: Intent?): HeadlessJsTaskConfig? {
-    val extras = intent?.extras ?: Bundle()
-    return HeadlessJsTaskConfig(
-      TASK_NAME,
-      Arguments.fromBundle(extras),
-      0, // 0 = no timeout
-      true // allowed in foreground
-    )
-  }
+  override fun onBind(intent: Intent?): IBinder? = null
 
   override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
     if (intent == null) {
@@ -123,7 +113,8 @@ class SessionService : HeadlessJsTaskService() {
     startWatchdog()
     currentInstance = this
 
-    return super.onStartCommand(intent, flags, startId)
+    // After a kill the session is gone, so a restarted service would have nothing to show.
+    return START_NOT_STICKY
   }
 
   private fun acquireWakeLock() {

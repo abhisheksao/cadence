@@ -24,10 +24,15 @@ export type TaskRemovedEvent = {
 
 export type FocusLostEvent = Record<string, never>;
 
+export type TimerEvent = {
+  id: number;
+};
+
 export type CadenceSessionModuleEvents = {
   onAction: (event: SessionActionEvent) => void;
   onTaskRemoved: (event: TaskRemovedEvent) => void;
   onFocusLost: (event: FocusLostEvent) => void;
+  onTimer: (event: TimerEvent) => void;
 };
 
 export interface CadenceSessionModule {
@@ -42,6 +47,10 @@ export interface CadenceSessionModule {
   stopService(): Promise<void>;
   /** Whether the app is exempt from battery optimisation (sync). */
   isBatteryExempt(): boolean;
+
+  // Timers that run in the background (sync, spec 007 TN9). Each call sends onTimer.
+  startTimer(id: number, ms: number, repeat: boolean): void;
+  cancelTimer(id: number): void;
 
   // Focus and vibration (sync)
   requestFocus(): boolean;

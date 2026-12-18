@@ -7,6 +7,11 @@ research R1–R5.
 
 ## R1. Keeping the JS session running in the background
 
+> **Replaced (2026-12, spec 007 [power plan](../007-task-timer/power-plan.md))**: the service is now
+> a plain foreground service without a headless task, and JS gets its timers from Android. While a
+> headless task is active, React Native checks its timers about 60 times a second. That used 16 % of
+> a core with the screen off, and the test phone killed the app for it. Now it is about 2 %.
+
 - **Decision**: The service is a `HeadlessJsTaskService` subclass in a local Expo module. On
   start it calls `startForeground` (type `mediaPlayback`) and starts one headless JS task,
   `CadenceSession`, with `allowedInForeground = true` and no timeout. JS registers the task with
@@ -127,8 +132,7 @@ research R1–R5.
     removes the notification and releases the lock. The saved record is left alone, so the next
     launch offers to resume (FR-026).
   - Module `OnDestroy` (JS runtime torn down, e.g. a dev reload) stops the service at once.
-  - Session end, Stop, and `keepAliveUntil` resolving all call `stop()`; the headless task also
-    finishing makes `HeadlessJsTaskService` stop itself.
+  - Session end and Stop call `stop()`.
 - **Rationale**: 001 relied on the CPU waking for each tick; with the screen off for long stretches
   OEMs throttle that. An explicit partial wake lock is the documented way for a timing app, and
   it is released the moment the session is not running.

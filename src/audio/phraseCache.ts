@@ -1,4 +1,5 @@
 import type { SpeechFiles } from '@/platform/speech';
+import { timers } from '@/platform/timers';
 
 /** Enough for every phrase of the next minute in any mode; that many loaded players work. */
 const MAX_PHRASES = 24;
@@ -61,15 +62,15 @@ export function createPhraseCache<P extends LoadedPlayer>({
   async function generate(text: string) {
     const job = { text, cancelled: false };
     generating = job;
-    let timer: ReturnType<typeof setTimeout> | undefined;
+    let cancelTimer = () => {};
     const timeout = new Promise<null>((resolve) => {
-      timer = setTimeout(() => {
+      cancelTimer = timers.after(GENERATION_TIMEOUT_MS, () => {
         files.cancel();
         resolve(null);
-      }, GENERATION_TIMEOUT_MS);
+      });
     });
     const uri = await Promise.race([files.synthesize(text), timeout]);
-    clearTimeout(timer);
+    cancelTimer();
     generating = null;
     if (uri !== null && !job.cancelled) {
       entries.set(text, { uri, player: open(uri), loaded: false });

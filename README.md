@@ -23,7 +23,7 @@ Spoken-cue timers that keep working with the screen off: a morning routine, run/
 
 [Spec 006](specs/006-native-foreground-service/spec.md) replaces `react-native-background-actions` with a dedicated Kotlin Expo Module (`modules/cadence-session`):
 
-- **Native Android `mediaPlayback` foreground service**: Runs a headless JS task and holds a partial wake lock while the session is active.
+- **Native Android `mediaPlayback` foreground service**: Holds a partial wake lock while the session is active. With the screen off the app wakes about twice a second, to save battery.
 - **Notification chronometer & action controls**: Shows a live system countdown (or count-up for untimed steps) directly in the Android notification shade and lock screen. Supports direct Pause/Resume and Skip actions carrying validated session IDs.
 - **Sleep-proof clock**: Anchored to hardware monotonic `SystemClock.elapsedRealtime()`, ensuring cue scheduling and crash recovery ignore manual wall-clock or NTP adjustments mid-session.
 - **Native audio focus & ducking**: Focus is managed directly via `AudioFocusRequest` (`GAIN_TRANSIENT_MAY_DUCK`, `USAGE_ASSISTANCE_NAVIGATION_GUIDANCE`, `CONTENT_TYPE_SPEECH`), ducking music cleanly without silent loop clips and falling back to haptic vibration (`vibrate(200)`) on refused phase starts during phone calls.

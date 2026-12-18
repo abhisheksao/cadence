@@ -24,7 +24,7 @@ tick recomputes the phase and second from `now - phaseStart`. Phases advance by 
 duration, so a late tick never shifts the schedule.
 
 If the clock goes **backwards** while the app runs, the engine shifts its anchors back by the same
-amount, so progress does not jump (at most one 100 ms tick is lost). Forward jumps are followed,
+amount, so progress does not jump (at most one tick is lost: 100 ms, or 500 ms while the app is hidden). Forward jumps are followed,
 because the engine cannot tell them apart from deep sleep.
 
 Recovery after an OS kill uses the same clock: the saved record holds wall-clock anchors, and on

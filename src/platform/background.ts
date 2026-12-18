@@ -12,12 +12,7 @@ export interface BackgroundHost {
   /** Ask for notification permission (Android 13+) and, once ever, the battery exemption. */
   prepare(): Promise<void>;
   /** Start the foreground service. Resolves false if the OS refused. */
-  start(info: {
-    sessionId: string;
-    route: string;
-    notification: NotificationState;
-    keepAliveUntil: Promise<void>;
-  }): Promise<boolean>;
+  start(info: { sessionId: string; route: string; notification: NotificationState }): Promise<boolean>;
   /** Update the notification state. Phase changes and pause/resume only, never per second. */
   update(notification: NotificationState): void;
   /** Keep-alive pulse for the native watchdog (FR-026). */

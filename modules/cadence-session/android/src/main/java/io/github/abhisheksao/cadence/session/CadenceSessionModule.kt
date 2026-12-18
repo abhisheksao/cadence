@@ -19,6 +19,7 @@ import java.lang.ref.WeakReference
 class CadenceSessionModule : Module() {
   private var focus: Focus? = null
   private var speechFiles: SpeechFiles? = null
+  private val timers = Timers { id -> sendEvent("onTimer", mapOf("id" to id)) }
 
   private fun getVibrator(context: Context): Vibrator? {
     return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -64,7 +65,7 @@ class CadenceSessionModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("CadenceSession")
 
-    Events("onAction", "onTaskRemoved", "onFocusLost")
+    Events("onAction", "onTaskRemoved", "onFocusLost", "onTimer")
 
     OnCreate {
       instance = WeakReference(this@CadenceSessionModule)
@@ -74,6 +75,7 @@ class CadenceSessionModule : Module() {
       if (instance?.get() == this@CadenceSessionModule) {
         instance = null
       }
+      timers.cancelAll()
       try {
         focus?.abandon()
         focus = null
@@ -180,6 +182,15 @@ class CadenceSessionModule : Module() {
       context.stopService(intent)
       SessionService.currentInstance?.stopSelf()
       null
+    }
+
+    // Timers
+    Function("startTimer") { id: Int, ms: Double, repeat: Boolean ->
+      timers.start(id, ms.toLong(), repeat)
+    }
+
+    Function("cancelTimer") { id: Int ->
+      timers.cancel(id)
     }
 
     // Audio focus and vibration

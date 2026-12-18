@@ -12,8 +12,8 @@ covers the service.
 npm run check        # expo lint + tsc --noEmit + jest
 ```
 
-Expected: all green. Every row TS1–TS15, TD1–TD6, TC1–TC16, TU1–TU10, EX1–EX11, CT1–CT8,
-TR1–TR6, TN1–TN6 and AU1–AU3 has at least one test. `chunkLengths`, `chunkSummary`, `adjust` and
+Expected: all green. Every row TS1–TS15, TD1–TD6, TC1–TC16, TU1–TU10, EX1–EX13, CT1–CT12,
+TR1–TR7, TN1–TN9 and AU1–AU9 has at least one test. `chunkLengths`, `chunkSummary`, `adjust` and
 `parseTaskTimer` have table tests. One engine-level test runs a whole short task on the fake clock
 (contracts: TC "engine-level test"). The spec 001–006 suites pass, with only the stopped-snapshot
 expectations changed (EX9).
@@ -60,5 +60,10 @@ Quick task for most checks: name "Test", total 10 min, remind every 5 min, warni
 | K27 | —     | Morning routine with an untimed step; tap Done                                                                               | Next step's phrase is `prepared`                                                                                                                                                                                                                         |
 | K28 | —     | Task with sound: mute, wait for a reminder, unmute, wait for the next                                                        | Nothing is generated while muted; the phrase after unmuting is spoken                                                                                                                                                                                    |
 | K29 | —     | Stop a session, then look at the app's cache folder                                                                          | No speech files left                                                                                                                                                                                                                                     |
+| K30 | —     | Task running, screen off, 5 min                                                                                              | Under 5 % of one processor core                                                                                                                                                                                                                          |
+| K31 | —     | 45 min task, unplugged, screen off, no music                                                                                 | Every cue on time; no battery warning; not killed or frozen                                                                                                                                                                                              |
+| K32 | —     | Return to the app mid-task                                                                                                   | Right time at once; buttons work                                                                                                                                                                                                                         |
+| K33 | —     | Task running, leave with Back, wait for a reminder, reopen                                                                   | Reminder plays; the app shows the running task                                                                                                                                                                                                           |
+| K34 | —     | Pause, resume, Done / Skip and Mute from the notification, screen off                                                        | Each works at once, as before                                                                                                                                                                                                                            |
 
 Record the timing-log summaries of K3–K6, K14 and K19 in the PR description.

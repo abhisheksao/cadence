@@ -130,7 +130,7 @@ warning, time-up, overtime reminders, paused reminders, the limits, and Done; sc
 - [x] T036 [US1] Create src/screens/TaskTimerScreen.tsx (settings view with the name field and Start, live view, ended view), src/app/task-timer.tsx (re-export) and the "Task timer" title in src/app/_layout.tsx, to pass T028. With `typedRoutes` on, a stale git-ignored `.expo/types/router.d.ts` rejects `'/task-timer'` in `tsc`: regenerate it by starting Metro once (`npx expo start`, then quit) or delete the file; never cast the route
 - [x] T037 [US1] Add the Task timer tile to src/screens/HomeScreen.tsx to pass T029
 - [x] T038 [US1] Native "Done" button (TN2): read `action` in `startService`/`updateNotification` in modules/cadence-session/android/src/main/java/io/github/abhisheksao/cadence/session/CadenceSessionModule.kt, keep it in SessionService.kt (`currentAction`, used on every rebuild), and in SessionNotification.kt build the second button as "Skip" (`ACTION_SKIP`, `skip`) or "Done" (`ACTION_DONE`, action `done`, a check icon such as `android.R.drawable.checkbox_on_background`). Build with `npx expo run:android` to confirm it compiles
-- [ ] T039 [US1] 🔧 device: release build (quickstart §2), then K2, K3, K4, K5, K6, K11, K15, K16, K17
+- [x] T039 [US1] 🔧 device: release build (quickstart §2), then K2, K3, K4, K5, K6, K11, K15, K16, K17
 
 **Checkpoint**: a default or named task runs end to end with sound; Done works from the screen and
 the notification.
@@ -181,7 +181,7 @@ summary, all saved; vibrate-only cues.
 
 - [x] T054 [US3] Add `recordStart` and `applyRecent` to `TaskTimerStore` in src/taskTimer/store.ts to pass T052
 - [x] T055 [US3] Add the recent list and the `recordStart` call to src/screens/TaskTimerScreen.tsx to pass T053
-- [ ] T056 [US3] 🔧 device: K9, K21
+- [x] T056 [US3] 🔧 device: K9, K21
 
 **Checkpoint**: repeated tasks start in 3 taps.
 
@@ -202,7 +202,7 @@ summary, all saved; vibrate-only cues.
 ### Implementation for User Story 4
 
 - [x] T060 [US4] Complete src/components/TaskTimerLiveView.tsx to pass T057; fix src/modes/taskTimer.ts or src/platform/notification.ts only if T058/T059 fail
-- [ ] T061 [US4] 🔧 device: K10 (ignore the Mute button until US5)
+- [x] T061 [US4] 🔧 device: K10 (ignore the Mute button until US5)
 
 **Checkpoint**: the screen and notification show where the task is.
 
@@ -223,7 +223,7 @@ summary, all saved; vibrate-only cues.
 
 - [x] T064 [US5] Add `onMute`/`muted` to src/components/Controls.tsx and wire it in src/screens/TaskTimerScreen.tsx and src/components/TaskTimerLiveView.tsx to pass T062 and T063
 - [x] T065 [US5] Native third button (TN5): read `muted` (boolean or absent) in CadenceSessionModule.kt, keep it in SessionService.kt, and in SessionNotification.kt add "Mute" (`ACTION_MUTE`, action `mute`) or "Unmute" (`ACTION_UNMUTE`, action `unmute`) with its own request code when it is a boolean. Build with `npx expo run:android`
-- [ ] T066 [US5] 🔧 device: K10 (full), K22, K23
+- [x] T066 [US5] 🔧 device: K10 (full), K22, K23
 
 **Checkpoint**: all five stories work.
 
@@ -237,6 +237,17 @@ summary, all saved; vibrate-only cues.
 - [x] T070 `npm run check`, `npx expo-doctor`, local release build (quickstart §2)
 - [ ] T071 🔧 device: K12, K13 (2-hour limits), K14 (8-hour task), K18 (permission diff); record timing-log summaries for K3–K6, K14, K19
 - [ ] T072 PR `007-task-timer` → `develop` (base set explicitly), with device results and the amendment list. Claude opens it after the user's go-ahead
+
+### Added after the device tests
+
+The long checks in T071 wait for T077. Plans: [speech-plan.md](./speech-plan.md),
+[power-plan.md](./power-plan.md).
+
+- [x] T073 Spoken cues on time (speech plan): EX12, CT9, CT10, TN8, AU4–AU9, with tests first
+- [ ] T074 🔧 device: K24–K29
+- [x] T075 Less processor use, specs and failing tests: EX13, CT11, CT12, TN9
+- [x] T076 Less processor use, code: timers, engine rate, hidden updates, plain service (TN10), lint rule
+- [ ] T077 🔧 device: K33 first, then K30–K34; K11, K15 and K24 again; a short session in each other mode
 
 ---
 

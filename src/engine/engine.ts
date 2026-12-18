@@ -3,6 +3,8 @@ import type { Cue, CueHandler, CueOpportunity, EngineEvents, Phase, SessionSnaps
 
 /** How often the engine wakes up to recompute its position from the clock. */
 const TICK_MS = 100;
+/** The same while the app is hidden, to save power. Leaves half of LOOKAHEAD_MS for the audio (EX13). */
+const HIDDEN_TICK_MS = 500;
 /** Cues are handed out this far ahead so the audio layer can start them early (research R2). */
 const LOOKAHEAD_MS = 1_000;
 /** Per-second cues later than this are dropped instead of played in a burst (FR-007). */
@@ -36,6 +38,7 @@ export class Engine {
   private pausedCursorSec = 1;
   /** Whether pausedCueFor was offered during the current pause (for EX5 cancel on resume). */
   private hasPausedOffers = false;
+  private hidden = false;
   private cancelTick: (() => void) | null = null;
   private readonly listeners = new Set<(s: SessionSnapshot) => void>();
 
@@ -58,7 +61,7 @@ export class Engine {
     this.cursor = { index: 0, sec: 0 };
     this.setStatus('running');
     this.events.onPhaseChange?.(this.phases[0], 0);
-    this.cancelTick = this.deps.scheduler.every(TICK_MS, () => this.tick());
+    this.startTicking();
     this.tick();
   }
 
@@ -75,7 +78,7 @@ export class Engine {
     this.completedMs = this.phases.slice(0, index).reduce((sum, p) => sum + (p.durationSec ?? 0) * 1_000, 0);
     this.finalPhaseElapsedMs = 0;
     this.hasPausedOffers = false;
-    this.cancelTick = this.deps.scheduler.every(TICK_MS, () => this.tick());
+    this.startTicking();
     if (paused) {
       this.pausedAt = this.lastNow - pausedElapsedMs;
       this.phaseStartAt = this.pausedAt - phaseElapsedMs;
@@ -172,6 +175,16 @@ export class Engine {
     const phaseNow = this.status === 'paused' ? this.pausedAt : this.now();
     this.finalPhaseElapsedMs = phaseNow - this.phaseStartAt;
     this.finish('stopped');
+  }
+
+  /** Runs less often while the app is hidden (EX13). Due times of cues do not change. */
+  setHidden(hidden: boolean) {
+    if (this.hidden === hidden) return;
+    this.hidden = hidden;
+    if (!this.cancelTick) return;
+    this.cancelTick();
+    this.startTicking();
+    this.tick();
   }
 
   snapshot(): SessionSnapshot {
@@ -274,6 +287,10 @@ export class Engine {
     }
     this.lastNow = now;
     return now;
+  }
+
+  private startTicking() {
+    this.cancelTick = this.deps.scheduler.every(this.hidden ? HIDDEN_TICK_MS : TICK_MS, () => this.tick());
   }
 
   private tick() {

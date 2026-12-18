@@ -8,7 +8,7 @@
 
 Replace `react-native-background-actions` with a local Expo module, `modules/cadence-session`
 (Kotlin, Android only), that runs the session as a `mediaPlayback` foreground service with a
-headless JS task (the same mechanism that keeps JS timers alive today, research R1). The module
+headless JS task (replaced by native timers in spec 007, see research R1). The module
 also provides: a notification with a system-run phase countdown and Pause/Resume + Skip actions
 (R5), a sleep-proof clock and boot count (R3), audio focus and vibration (R4), swipe-away
 handling (R2), a partial wake lock and a JS heartbeat watchdog (R6). All decisions stay in tested TypeScript: what the notification shows, which action
@@ -46,7 +46,7 @@ on-device steps N1–N21 (quickstart)
 
 _GATE: Must pass before Phase 0 research. Re-checked after Phase 1 design._
 
-- [x] **I. Screen-off reliability**: foreground service + headless task + partial wake lock. The
+- [x] **I. Screen-off reliability**: foreground service + native timers (spec 007; first a headless task) + partial wake lock. The
       clock is still injected (`Clock`); production switches from `Date.now()` to a session clock
       driven by `elapsedRealtime`. Reading of "wall-clock timestamps": the principle forbids summing
       ticks and requires real elapsed time; a sleep-inclusive clock anchored to wall time meets that
@@ -97,7 +97,7 @@ modules/cadence-session/                 # NEW local Expo module (Android only)
         ├── AndroidManifest.xml          # <service mediaPlayback, exported=false>, <receiver exported=false>; no permissions
         └── java/io/github/abhisheksao/cadence/session/
             ├── CadenceSessionModule.kt  # JS surface: clock, service, focus, vibrate, events; OnDestroy → stop
-            ├── SessionService.kt        # HeadlessJsTaskService: startForeground, headless task, wake lock, watchdog, onTaskRemoved
+            ├── SessionService.kt        # foreground service: startForeground, wake lock, watchdog, onTaskRemoved
             ├── SessionNotification.kt   # channel, chronometer, actions, content deep link; deletes old channel
             ├── ActionReceiver.kt        # notification buttons → module (sessionId filter)
             └── Focus.kt                 # AudioFocusRequest (MAY_DUCK, nav-guidance attrs), loss listener, vibrate

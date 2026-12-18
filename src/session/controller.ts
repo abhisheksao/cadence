@@ -6,6 +6,7 @@ import type { ModeRegistry } from '@/modes/types';
 import type { BackgroundHost } from '@/platform/background';
 import type { SessionClock } from '@/platform/clock';
 import { notificationState } from '@/platform/notification';
+import type { Visibility } from '@/platform/visibility';
 import type { KeyValueStore } from '@/storage/types';
 
 import { RECORD_KEY, advanceAssessment, assessRecord, parseRecord, recoveryNow, toRecord } from './record';
@@ -34,6 +35,7 @@ export type ControllerDeps = {
   scheduler: Scheduler;
   player: CuePlayer;
   background: BackgroundHost;
+  visibility: Visibility;
   store: KeyValueStore;
   modes: ModeRegistry;
 };
@@ -48,8 +50,6 @@ type Active = {
   engine: Engine;
   definition: SessionDefinition;
   backgroundWarning: boolean;
-  /** Ends the background service's task. */
-  release: () => void;
   cancelWindDown: (() => void) | null;
   /** Stops the periodic record refresh. */
   cancelRefresh: () => void;
@@ -70,7 +70,14 @@ export class SessionController {
   private state: SessionState | null = null;
   private readonly listeners = new Set<(s: SessionState | null) => void>();
 
-  constructor(private readonly deps: ControllerDeps) {}
+  constructor(private readonly deps: ControllerDeps) {
+    deps.visibility.onChange((hidden) => {
+      const active = this.active;
+      if (!active) return;
+      active.engine.setHidden(hidden);
+      if (!hidden) this.publish(active, active.engine.snapshot());
+    });
+  }
 
   getState() {
     return this.state;
@@ -124,10 +131,6 @@ export class SessionController {
     await player.init();
     await background.prepare();
 
-    let release = () => {};
-    const keepAliveUntil = new Promise<void>((resolve) => {
-      release = resolve;
-    });
     let engineStarted = false;
     let wasPaused = false;
     let stoppingByUser = false;
@@ -185,7 +188,6 @@ export class SessionController {
       sessionId,
       route,
       notification: initialNotification,
-      keepAliveUntil,
     });
 
     const cancelHeartbeat = scheduler.every(HEARTBEAT_MS, () => {
@@ -217,7 +219,6 @@ export class SessionController {
       engine,
       definition,
       backgroundWarning: !serviceStarted,
-      release,
       cancelWindDown: null,
       cancelRefresh: () => {},
       cancelHeartbeat,
@@ -232,6 +233,7 @@ export class SessionController {
     active.unsubscribe = engine.subscribe((snapshot) => this.publish(active!, snapshot));
     // Starting the service takes time too, so read the position again.
     const startPosition = positionNow();
+    engine.setHidden(this.deps.visibility.isHidden());
     if (startPosition) engine.startAt(startPosition);
     else engine.start();
     engineStarted = true;
@@ -297,7 +299,6 @@ export class SessionController {
     active.cancelWindDown?.();
     active.cancelWindDown = null;
     this.deps.player.release();
-    active.release();
     void this.deps.background.stop();
   }
 
@@ -317,7 +318,6 @@ export class SessionController {
     previous.engine.stop();
     this.deps.player.silence();
     this.deps.player.release();
-    previous.release();
     void this.deps.background.stop();
   }
 
@@ -374,7 +374,6 @@ export class SessionController {
       active.unsubAction();
       active.unsubscribe();
       active.cancelWindDown = null;
-      active.release();
       if (this.active === active) {
         this.active = null;
         this.lastActive = null;
@@ -393,7 +392,9 @@ export class SessionController {
       definition: active.definition,
       backgroundWarning: active.backgroundWarning,
     };
-    if (this.lastActive !== active || hasVisibleChange(this.state, nextState)) {
+    // Nobody sees the seconds pass while the app is hidden, and redrawing costs power (CT12).
+    const changed = this.deps.visibility.isHidden() ? hasStateChange : hasVisibleChange;
+    if (this.lastActive !== active || changed(this.state, nextState)) {
       this.lastActive = active;
       this.state = nextState;
       this.listeners.forEach((fn) => fn(this.state));
@@ -405,13 +406,21 @@ function toRemainingSec(ms: number | null): number | null {
   return ms === null ? null : Math.ceil(ms / 1_000);
 }
 
-function hasVisibleChange(prev: SessionState | null, next: SessionState): boolean {
+/** Anything but time passing. */
+function hasStateChange(prev: SessionState | null, next: SessionState): boolean {
   if (!prev) return true;
   return (
     prev.status !== next.status ||
     prev.index !== next.index ||
     prev.backgroundWarning !== next.backgroundWarning ||
-    prev.definition.muted !== next.definition.muted ||
+    prev.definition.muted !== next.definition.muted
+  );
+}
+
+function hasVisibleChange(prev: SessionState | null, next: SessionState): boolean {
+  if (!prev) return true;
+  return (
+    hasStateChange(prev, next) ||
     Math.floor(prev.phaseElapsedMs / 1_000) !== Math.floor(next.phaseElapsedMs / 1_000) ||
     toRemainingSec(prev.phaseRemainingMs) !== toRemainingSec(next.phaseRemainingMs) ||
     Math.floor(prev.totalElapsedMs / 1_000) !== Math.floor(next.totalElapsedMs / 1_000)

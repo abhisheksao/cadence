@@ -19,10 +19,3 @@ export interface Scheduler {
 export const systemClock: Clock = {
   now: () => Date.now(),
 };
-
-export const systemScheduler: Scheduler = {
-  every(intervalMs, fn) {
-    const id = setInterval(fn, intervalMs);
-    return () => clearInterval(id);
-  },
-};

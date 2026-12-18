@@ -28,6 +28,8 @@ reference device, is used as evidence where noted ("prior implementation").
 
 ## R2. Scheduling loop
 
+- **Amended (2026-12, spec 007 power plan)**: the tick is 500 ms while the app is hidden, and comes
+  from `src/platform/timers.*`, not `setInterval`. The look-ahead is unchanged.
 - **Decision**: A 100 ms tick (an injected `Scheduler`, `setInterval` in production) recomputes
   the position from the clock each time and fires every cue due before `now + 1000 ms` (look-ahead),
   with `at` set to the exact due time. Per-second cues more than 2000 ms late are dropped; after a

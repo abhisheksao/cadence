@@ -40,12 +40,7 @@ interface CadenceSessionModule {
 interface BackgroundHost {
   readonly canRequestBatteryExemption: boolean;
   prepare(): Promise<void>; // unchanged
-  start(info: {
-    sessionId: string;
-    route: string;
-    notification: NotificationState;
-    keepAliveUntil: Promise<void>;
-  }): Promise<boolean>;
+  start(info: { sessionId: string; route: string; notification: NotificationState }): Promise<boolean>;
   update(notification: NotificationState): void; // was update(text)
   heartbeat(): void;
   onAction(fn: (action: SessionAction) => void): () => void;
