@@ -15,8 +15,8 @@ every chunk, we remind the user, just like we did with the run/walk chunks in ru
 
 Task timer is the fourth mode on the spec 001 cue engine. It is for a block of focused work or any
 job with a time budget: writing a report in 2 hours, studying for 90 minutes, cleaning the house
-in 45. The user gives the task a name, a total time, and either how often to be reminded or how
-many equal chunks to split it into. At the end of each chunk the app tells the user how much time
+in 45. The user gives the task a name, a total time, and either how often to be reminded, how
+many equal chunks to split it into, or the length of each chunk. At the end of each chunk the app tells the user how much time
 has gone and how much is left, so they can check their pace without watching a clock. If the time
 runs out before the task is finished, the app keeps going in overtime until the user taps Done.
 
@@ -61,6 +61,17 @@ hours rather than minutes, and the reminders are sparse.
 - Q: Which cues vibrate? → A: Key moments only, each with its own pattern: chunk end 2 short
   pulses, 5-minute warning 1 short, time-up 1 long, overtime reminder 2 short, paused reminder
   1 very short, Done or a limit stop 1 long. No vibration for the start or the 3-2-1 countdown.
+
+### Session 2026-12-19 (custom chunks, added after the device tests)
+
+- Request: a task split into chunks of different lengths, e.g. 2 hours as 10, 50, 20, 20 and
+  20 minutes. Added to this spec at the user's request rather than a later one.
+- Q: Where does the total come from? → A: It is the sum of the chunks; it is shown, not set.
+- Q: How are the lengths entered? → A: One row per chunk with − / + in 5-minute steps, an "Add
+  chunk" button, and a remove button on each row.
+- Q: Limits? → A: Each chunk 5 to 120 minutes, at most 12 chunks, total within the usual 10 minutes
+  to 8 hours.
+- Q: Name of the option? → A: "Custom", beside "Remind every" and "Split into".
 
 ## User Scenarios & Testing _(mandatory)_
 
@@ -218,15 +229,47 @@ off, feel the next reminder vibrate, unmute it from the screen, and hear the nex
 
 ---
 
+### User Story 6 - Chunks of my own lengths (Priority: P2)
+
+Some tasks have uneven parts: 10 minutes to plan, 50 to write, then three 20-minute reviews. The
+user chooses "Custom" and sets each chunk's length; the total is their sum. Everything else works
+as for the other splits: the reminders at each chunk end, the warning, overtime, the recent list.
+
+**Why this priority**: Equal chunks fit most tasks, and Stories 1 and 2 already cover them.
+
+**Independent Test**: Choose Custom, set chunks of 10, 50, 20, 20 and 20 minutes, check the total
+reads 2 h, start, and confirm the first reminder comes at 10 minutes ("10 minutes done. 1 hour 50
+minutes left.") and the second at 1 hour. Force-stop and reopen: the chunks are as left.
+
+**Acceptance Scenarios**:
+
+1. **Given** the task timer screen, **When** the user chooses Custom for the first time, **Then**
+   the rows start as the chunks of the split shown before, if they fit the limits (FR-028), and as
+   4 chunks of 30 minutes otherwise.
+2. **Given** Custom, **When** the user changes a row with − / +, adds a chunk, or removes one,
+   **Then** the total and the summary update at once, and the change is saved (FR-004).
+3. **Given** Custom, **Then** − is disabled at 5 minutes or when the total would fall below
+   10 minutes, + and Add chunk are disabled when the total would pass 8 hours or a chunk
+   120 minutes, Add chunk at 12 chunks, and remove when only one chunk is left.
+4. **Given** Custom with 10, 50, 20, 20, 20, **When** the task runs, **Then** "Chunk 2 of 5" lasts
+   50 minutes, and overtime reminds every 5 minutes.
+5. **Given** a custom task was started, **Then** the recent list shows it as e.g. "Write report ·
+   2 h · 10 + 50 + 20 + 20 + 20 min", and tapping it brings the same chunks back.
+6. **Given** the user switches from Custom to another split and back, **Then** the custom chunks
+   are as they were.
+
+---
+
 ### Edge Cases
 
 - **Interval equal to the total**: one chunk; there are no mid-task reminders, only the 5-minute
   warning (if on) and the time-up.
 - **Equal chunks that are not whole minutes** (e.g. 2 hours in 7 chunks): chunks differ by at most
   one second, and spoken times are rounded to the nearest minute ("17 minutes done").
-- **Switching the split**: switching between "Remind every" and "Split into" keeps the other
-  choice's value, so switching back restores it. Changing the total brings the interval or the
-  chunk count back into range if needed.
+- **Switching the split**: switching between "Remind every", "Split into" and "Custom" keeps the
+  other choices' values, so switching back restores them. Changing the total brings the interval or the
+  chunk count back into range if needed. Custom has its own total, the sum of its chunks; the
+  total set for the other two splits is kept for them.
 - **Done before the time is up**: allowed at any time; the task ends as done, with the elapsed
   time shown.
 - **Pause**: pausing stops the clock; the next reminder, the time-up, and overtime all move later
@@ -284,23 +327,34 @@ off, feel the next reminder vibrate, unmute it from the screen, and hear the nex
 - **FR-005**: The task timer screen MUST show how the total is split into chunks, updated on every
   change: "N chunks of <length>" when the chunks are equal, otherwise "N chunks: <a> + <b> + …"
   (or, past 4 chunks, "N chunks of <length>, last <length>").
-- **FR-006**: The user MUST be able to choose one of two splits, and the screen MUST keep the
-  value of the one not in use:
+- **FR-006**: The user MUST be able to choose one of three splits, and the screen MUST keep the
+  values of those not in use:
   - **Remind every** (5 minutes up to the total, default 30 minutes): every chunk is the interval
     long, and the last chunk takes whatever is left, so it may be shorter.
   - **Split into** (2 chunks up to the most that keeps every chunk at least 5 minutes, default 4):
     the total is divided into that many chunks of equal length, differing by at most one second.
+  - **Custom** (FR-028): the chunks are set one by one, and the total is their sum.
+
+- **FR-028**: With Custom, the screen MUST show one row per chunk, numbered, each with its length
+  and − / + in 5-minute steps, a remove button, and an "Add chunk" button below (adding a 5-minute
+  chunk at the end); the total MUST be shown as the sum, not as a stepper. Each chunk MUST be 5 to
+  120 minutes, there MUST be 1 to 12 chunks, and the total MUST stay within 10 minutes and 8 hours;
+  each control MUST be disabled where it would break a limit. The first time Custom is chosen, the
+  chunks MUST start as those of the split in use if they fit these limits, otherwise as 4 chunks
+  of 30 minutes. The summary MUST read "<N> chunks, <total> in all" ("1 chunk, <total>" for one).
 
 **Recent tasks**
 
-- **FR-007**: Each time a task is started, the app MUST record its setting (name, total, split,
+- **FR-007**: Each time a task is started, the app MUST record its setting (name, total, split
+  with its chunk lengths for Custom,
   warning option, vibrate only) at the top of a recent list on the device, keeping the 5 most recent distinct
   settings. Two settings are the same only when every value matches (the name compared after
   trimming, case-sensitive); starting a setting already in the list MUST move it to the top
   instead of adding it again. The same name MAY appear more than once with different settings.
 - **FR-008**: When the list is not empty, the screen MUST show it, newest first, each entry giving
-  the name, total, and split. Tapping an entry MUST copy its values into the current setting
-  without starting it.
+  the name, total, and split; for Custom, the chunk lengths in minutes joined by " + " when there
+  are at most 5 chunks, otherwise "<N> custom chunks". Tapping an entry MUST copy its values into
+  the current setting without starting it.
 
 **The task**
 
@@ -309,7 +363,8 @@ off, feel the next reminder vibrate, unmute it from the screen, and hear the nex
   All spec 001 and spec 006 guarantees apply: screen-off timing, ducking, controls, notification,
   recovery, and the timing log.
 - **FR-010**: At the start the app MUST say "Starting <name>. <total>, with a reminder every
-  <interval>." for "Remind every", "Starting <name>. <total>, in <N> parts." for "Split into", and
+  <interval>." for "Remind every", "Starting <name>. <total>, in <N> parts." for "Split into" and
+  "Custom", and
   "Starting <name>. <total>." when there is a single chunk.
 - **FR-011**: When 3, 2, and 1 seconds remain in a chunk, the app MUST beep, with the higher final
   beep at 1 second.
@@ -322,7 +377,8 @@ off, feel the next reminder vibrate, unmute it from the screen, and hear the nex
 - **FR-014**: When the last chunk ends, the app MUST play the time-up sound, say "Time's up for
   <name>. Tap Done when you finish.", and enter overtime. In overtime the time over MUST count up,
   and the app MUST beep and say "<time over> over." each time a further reminder interval passes
-  ("Remind every") or a further chunk length rounded to the nearest minute passes ("Split into").
+  ("Remind every"), a further chunk length rounded to the nearest minute passes ("Split into"),
+  or a further 5 minutes pass ("Custom").
 - **FR-015**: Done MUST be available throughout the task, on the screen and in the notification.
   Tapping it MUST end the session as done, playing the completion chime followed by "<name> is
   done."
@@ -391,15 +447,15 @@ off, feel the next reminder vibrate, unmute it from the screen, and hear the nex
 
 ### Key Entities
 
-- **Task setting**: a name, a total time, a split (which kind, plus the interval and the chunk
-  count, both kept), the 5-minute warning option, and "Vibrate only". Stored on the device; versioned so later
+- **Task setting**: a name, a total time, a split (which kind, plus the interval, the chunk
+  count and the custom chunk lengths, all kept), the 5-minute warning option, and "Vibrate only". Stored on the device; versioned so later
   changes can migrate it.
 - **Recent task**: a copy of a task setting recorded when it was started. Up to 5, newest first,
   distinct. Stored on the device.
 - **Chunk**: one stretch of the task between two reminders. Its length comes from the total and
-  the split (FR-006). Chunks are numbered from 1.
+  the split (FR-006), or is set by the user (Custom, FR-028). Chunks are numbered from 1.
 - **Overtime**: the open-ended stretch after the last chunk, up to 2 hours, with reminders at the
-  chunk interval.
+  chunk interval (every 5 minutes for Custom).
 - **Task session**: a spec 001 session built from a snapshot of the task setting when Start is
   tapped. Each chunk becomes one phase that knows its number, the chunk count, and the elapsed and
   remaining task time at its end; overtime is a final phase; the title is the task name.
@@ -424,6 +480,8 @@ off, feel the next reminder vibrate, unmute it from the screen, and hear the nex
   accuracy of spec 001 SC-001 for beeps, with the screen off and the ringer on silent, and music
   playing alongside is never ducked.
 - **SC-008**: Muting or unmuting a running task takes 1 tap from the notification.
+- **SC-009**: Setting up 10, 50, 20, 20 and 20 minutes from the default setting takes under
+  45 seconds.
 
 ## Assumptions
 

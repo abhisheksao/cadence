@@ -154,6 +154,28 @@ considered. Codes (EX, TC, TS, TN, TR, TU) refer to [contracts/](./contracts/).
 - **Alternatives**: two keys (two writes per Start); trimming on every keystroke (eats the space
   the user just typed).
 
+## R16. Custom chunks (added 2026-12-19, User Story 6)
+
+- **Decision**: a third split, `'custom'`, with its own field `customChunksSec: number[] | null`:
+  each entry 300–7 200 s in 300 s steps, 1–12 entries, sum 600–28 800 s. `null` until Custom is
+  first chosen; `setSplit(s, 'custom')` then fills it from `chunkLengths` of the split in use if
+  every chunk fits, otherwise with 4 × 1 800. With Custom, the task's total is the sum
+  (`taskTotalSec(s)`); `totalSec` stays as the total of the other two splits. Overtime reminds
+  every 300 s. The start phrase is the "Split into" one ("in N parts").
+- **Stored value**: still `task-timer:v1`. The new field is optional: a value written before this
+  change has none and parses as `null`. A broken list (not an array, a bad entry, too many, sum out
+  of range) is repaired entry by entry like the other numbers, then cut to 12; if it is still out
+  of range it becomes `null`, and a stored `split: 'custom'` without a usable list becomes 4 × 1 800.
+- **Recent tasks**: an entry keeps the list only when its split is Custom (`null` otherwise), so two
+  "every 30 min" tasks never differ by a hidden list. Applying an entry without a list keeps the
+  current one, as the other splits' hidden values are kept.
+- **Rationale**: the engine already runs phases of any length, so only the settings, the store,
+  the definition and the screen change. No native or engine change, no new permission. Deriving
+  the total means it can never disagree with the chunks.
+- **Alternatives**: chunk lengths as free text ("10 50 20 20 20": quick, but needs the keyboard
+  and parsing errors); a total plus a last chunk that takes the rest (more taps, can go negative);
+  overtime every last-chunk length (the user chose 5 minutes).
+
 ## R12. Screen and controls
 
 - **Decision**: `Controls` gains props `onDone?` and `skipBack?: boolean` (default `true`).

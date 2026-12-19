@@ -204,6 +204,14 @@ Slices 1–2 are generic and land before any task code uses them.
 Implementation is done by agy, which leaves changes uncommitted; Claude reviews each session's
 changes and makes the red and green commits after the user's OK.
 
+### Addition: custom chunks (2026-12-19, User Story 6)
+
+Research R16; contracts TS6, TS13, TS14, TS16–TS20, TD4, TC2, TU2, TU5, TU12; check K35. Only
+`src/taskTimer/` (types, settings, store), `src/modes/taskTimer.ts` and
+`src/screens/TaskTimerScreen.tsx` change: no engine, native or permission change, and the stored
+value keeps its key. Order, each test-first: settings and store → definition and cues → screen.
+Claude implements; each slice stops for the user's review before its commits.
+
 ## Complexity Tracking
 
 No constitution violations. The engine additions are the main design risk and are isolated in
