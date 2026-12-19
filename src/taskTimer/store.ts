@@ -1,6 +1,13 @@
 import type { KeyValueStore } from '@/storage/types';
 
-import { LIMITS, defaultSettings, displayName, maxChunkCount } from './settings';
+import {
+  DEFAULT_CUSTOM_CHUNKS_SEC,
+  LIMITS,
+  defaultSettings,
+  displayName,
+  isCustomList,
+  maxChunkCount,
+} from './settings';
 import type { RecentTask, TaskTimerSettings, TaskTimerValue } from './types';
 
 /** Storage key of the task timer value (settings + recent list). */
@@ -13,6 +20,17 @@ function snapClamp(raw: unknown, min: number, max: number, step: number, fallbac
   if (typeof raw !== 'number' || !Number.isFinite(raw)) return fallback;
   const snapped = Math.round(raw / step) * step;
   return Math.max(min, Math.min(max, snapped));
+}
+
+/** Snaps and clamps each chunk, drops entries that are not numbers, keeps 12 (TS20). */
+function repairChunks(raw: unknown): number[] | null {
+  if (!Array.isArray(raw)) return null;
+  const { min, max, step } = LIMITS.customChunkSec;
+  const list = raw
+    .filter((v): v is number => typeof v === 'number' && Number.isFinite(v))
+    .map((v) => snapClamp(v, min, max, step, min))
+    .slice(0, LIMITS.customChunks.max);
+  return isCustomList(list) ? list : null;
 }
 
 function repairSettings(raw: unknown): TaskTimerSettings {
@@ -35,17 +53,30 @@ function repairSettings(raw: unknown): TaskTimerSettings {
     Math.min(d.chunkCount, maxChunks),
   );
   const name = typeof raw.name === 'string' ? raw.name.slice(0, LIMITS.nameMaxLength) : d.name;
-  const split = raw.split === 'every' || raw.split === 'equal' ? raw.split : d.split;
+  const split = raw.split === 'every' || raw.split === 'equal' || raw.split === 'custom' ? raw.split : d.split;
+  const chunks = repairChunks(raw.customChunksSec);
+  const customChunksSec = split === 'custom' ? (chunks ?? [...DEFAULT_CUSTOM_CHUNKS_SEC]) : chunks;
   const warnFiveMin = typeof raw.warnFiveMin === 'boolean' ? raw.warnFiveMin : d.warnFiveMin;
   const vibrateOnly = typeof raw.vibrateOnly === 'boolean' ? raw.vibrateOnly : d.vibrateOnly;
-  return { name, totalSec, split, intervalSec, chunkCount, warnFiveMin, vibrateOnly };
+  return { name, totalSec, split, intervalSec, chunkCount, warnFiveMin, vibrateOnly, customChunksSec };
 }
 
 function repairRecentEntry(raw: unknown): RecentTask | null {
   if (!isObject(raw) || typeof raw.name !== 'string') return null;
-  const repaired = repairSettings(raw);
-  return { ...repaired, name: displayName({ name: repaired.name }) };
+  return toRecent(repairSettings(raw));
 }
+
+/** A recent entry keeps the chunk list only for Custom (R16). */
+function toRecent(settings: TaskTimerSettings): RecentTask {
+  return {
+    ...settings,
+    name: displayName(settings),
+    customChunksSec: settings.split === 'custom' ? settings.customChunksSec : null,
+  };
+}
+
+const sameList = (a: number[] | null, b: number[] | null) =>
+  a === b || (a !== null && b !== null && a.length === b.length && a.every((v, i) => v === b[i]));
 
 export function sameTaskSettings(a: TaskTimerSettings, b: TaskTimerSettings): boolean {
   return (
@@ -55,7 +86,8 @@ export function sameTaskSettings(a: TaskTimerSettings, b: TaskTimerSettings): bo
     a.intervalSec === b.intervalSec &&
     a.chunkCount === b.chunkCount &&
     a.warnFiveMin === b.warnFiveMin &&
-    a.vibrateOnly === b.vibrateOnly
+    a.vibrateOnly === b.vibrateOnly &&
+    (a.split !== 'custom' || sameList(a.customChunksSec, b.customChunksSec))
   );
 }
 
@@ -121,7 +153,7 @@ export class TaskTimerStore {
 
   /** Records a started task at the top of recent (trimmed, deduplicated, max 5) (TS13). */
   recordStart(settings: TaskTimerSettings) {
-    const entry: RecentTask = { ...settings, name: displayName(settings) };
+    const entry = toRecent(settings);
     this.update((v) => ({
       ...v,
       recent: [entry, ...v.recent.filter((r) => !sameTaskSettings(r, entry))].slice(0, MAX_RECENT),
@@ -133,7 +165,8 @@ export class TaskTimerStore {
     this.update((v) => {
       const entry = v.recent[index];
       if (!entry) return v;
-      return { ...v, settings: { ...entry } };
+      // An entry without a list keeps the current one, like the other splits' hidden values.
+      return { ...v, settings: { ...entry, customChunksSec: entry.customChunksSec ?? v.settings.customChunksSec } };
     });
   }
 

@@ -5,7 +5,12 @@ export const LIMITS = {
   totalSec: { min: 600, max: 28_800, step: 300 },
   intervalSec: { min: 300, step: 300 },
   chunkCount: { min: 2, step: 1 },
+  customChunkSec: { min: 300, max: 7_200, step: 300 },
+  customChunks: { min: 1, max: 12 },
 } as const;
+
+/** Custom chunks when the split in use cannot be copied (TS16). */
+export const DEFAULT_CUSTOM_CHUNKS_SEC = [1_800, 1_800, 1_800, 1_800];
 
 export const QUICK_INTERVALS = [900, 1_800, 2_700, 3_600] as const;
 
@@ -14,7 +19,8 @@ export type TaskAdjustField = 'totalSec' | 'intervalSec' | 'chunkCount';
 export type SplitSpec =
   | { split: 'every'; intervalSec: number }
   | { split: 'equal'; chunkCount: number }
-  | Pick<TaskTimerSettings, 'split' | 'intervalSec' | 'chunkCount'>;
+  | { split: 'custom'; customChunksSec: number[] | null }
+  | Pick<TaskTimerSettings, 'split' | 'intervalSec' | 'chunkCount' | 'customChunksSec'>;
 
 export function maxChunkCount(totalSec: number): number {
   return Math.floor(totalSec / LIMITS.intervalSec.min);
@@ -30,6 +36,7 @@ export function defaultSettings(): TaskTimerSettings {
     chunkCount: 4,
     warnFiveMin: true,
     vibrateOnly: false,
+    customChunksSec: null,
   };
 }
 
@@ -81,10 +88,68 @@ export function quickState(s: TaskTimerSettings, sec: number): { selected: boole
   };
 }
 
-/** Switches split mode without changing `intervalSec` or `chunkCount` (TS6). */
+/**
+ * Switches split mode, keeping the other splits' values (TS6). The first switch to Custom starts
+ * from the chunks of the split in use if they fit the Custom limits (TS16).
+ */
 export function setSplit(s: TaskTimerSettings, split: TaskSplit): TaskTimerSettings {
-  return { ...s, split };
+  if (split !== 'custom' || s.customChunksSec !== null) return { ...s, split };
+  const current = chunkLengths(taskTotalSec(s), s);
+  return { ...s, split, customChunksSec: isCustomList(current) ? current : [...DEFAULT_CUSTOM_CHUNKS_SEC] };
 }
+
+const sum = (list: readonly number[]) => list.reduce((a, b) => a + b, 0);
+
+/** Whether a list of chunk lengths fits the Custom limits (FR-028). */
+export function isCustomList(list: readonly number[]): boolean {
+  const { min, max, step } = LIMITS.customChunkSec;
+  const total = sum(list);
+  return (
+    list.length >= LIMITS.customChunks.min &&
+    list.length <= LIMITS.customChunks.max &&
+    list.every((sec) => Number.isInteger(sec) && sec >= min && sec <= max && sec % step === 0) &&
+    total >= LIMITS.totalSec.min &&
+    total <= LIMITS.totalSec.max
+  );
+}
+
+/** The task's total: the sum of the chunks with Custom, otherwise `totalSec` (TS19). */
+export function taskTotalSec(s: TaskTimerSettings): number {
+  return s.split === 'custom' && s.customChunksSec ? sum(s.customChunksSec) : s.totalSec;
+}
+
+/** The custom list with `change` applied, if the result keeps the limits (TS17, TS18). */
+function changeChunks(s: TaskTimerSettings, change: (list: number[]) => number[] | null): TaskTimerSettings | null {
+  if (!s.customChunksSec) return null;
+  const next = change([...s.customChunksSec]);
+  return next && isCustomList(next) ? { ...s, customChunksSec: next } : null;
+}
+
+function stepChunk(list: number[], i: number, dir: 1 | -1) {
+  if (i < 0 || i >= list.length) return null;
+  list[i] += dir * LIMITS.customChunkSec.step;
+  return list;
+}
+
+function dropChunk(list: number[], i: number) {
+  if (i < 0 || i >= list.length) return null;
+  list.splice(i, 1);
+  return list;
+}
+
+const appendChunk = (list: number[]) => [...list, LIMITS.customChunkSec.min];
+
+export const canAdjustChunk = (s: TaskTimerSettings, i: number, dir: 1 | -1) =>
+  changeChunks(s, (l) => stepChunk(l, i, dir)) !== null;
+/** Moves chunk `i` by 5 minutes within the limits; otherwise returns `s` (TS17). */
+export const adjustChunk = (s: TaskTimerSettings, i: number, dir: 1 | -1) =>
+  changeChunks(s, (l) => stepChunk(l, i, dir)) ?? s;
+export const canAddChunk = (s: TaskTimerSettings) => changeChunks(s, appendChunk) !== null;
+/** Adds a 5-minute chunk at the end within the limits; otherwise returns `s` (TS18). */
+export const addChunk = (s: TaskTimerSettings) => changeChunks(s, appendChunk) ?? s;
+export const canRemoveChunk = (s: TaskTimerSettings, i: number) => changeChunks(s, (l) => dropChunk(l, i)) !== null;
+/** Removes chunk `i` within the limits; otherwise returns `s` (TS18). */
+export const removeChunk = (s: TaskTimerSettings, i: number) => changeChunks(s, (l) => dropChunk(l, i)) ?? s;
 
 /** Toggles `vibrateOnly` without changing any other field (TS15). */
 export function setVibrateOnly(s: TaskTimerSettings, vibrateOnly: boolean): TaskTimerSettings {
@@ -104,6 +169,7 @@ export function displayName(s: Pick<TaskTimerSettings, 'name'>): string {
 
 /** Splits `totalSec` into whole-second chunk lengths whose sum equals `totalSec` (R2, TS8). */
 export function chunkLengths(totalSec: number, split: SplitSpec): number[] {
+  if (split.split === 'custom') return [...(split.customChunksSec ?? DEFAULT_CUSTOM_CHUNKS_SEC)];
   if (split.split === 'every') {
     const interval = split.intervalSec;
     const count = Math.floor(totalSec / interval);
@@ -137,6 +203,11 @@ function formatShortMinutes(mins: number): string {
 
 /** Screen text describing how the total is split into chunks (TS9, FR-005). */
 export function chunkSummary(s: TaskTimerSettings): string {
+  if (s.split === 'custom') {
+    const count = chunkLengths(taskTotalSec(s), s).length;
+    const total = formatCompactDuration(taskTotalSec(s));
+    return count === 1 ? `1 chunk, ${total}` : `${count} chunks, ${total} in all`;
+  }
   const lengths = chunkLengths(s.totalSec, s);
   const mins = lengths.map((sec) => Math.max(1, Math.round(sec / 60)));
   if (lengths.length === 1) {

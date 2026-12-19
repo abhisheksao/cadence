@@ -1,4 +1,4 @@
-export type TaskSplit = 'every' | 'equal';
+export type TaskSplit = 'every' | 'equal' | 'custom';
 
 /** Stored task timer setting (FR-001). */
 export type TaskTimerSettings = {
@@ -9,6 +9,8 @@ export type TaskTimerSettings = {
   chunkCount: number;
   warnFiveMin: boolean;
   vibrateOnly: boolean;
+  /** Chunk lengths set by the user (Custom, FR-028); null until Custom is first chosen. */
+  customChunksSec: number[] | null;
 };
 
 /** A copy of a setting recorded at Start (FR-007). */
