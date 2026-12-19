@@ -1,7 +1,7 @@
 import type { Cue, CueHandler, Phase } from '@/engine/types';
 import { spokenHoursMinutes } from '@/format/clock';
 import type { SessionDefinition } from '@/session/types';
-import { chunkLengths, displayName } from '@/taskTimer/settings';
+import { chunkLengths, displayName, taskTotalSec } from '@/taskTimer/settings';
 import type { TaskTimerSettings, TaskVoice } from '@/taskTimer/types';
 
 import type { ModeDefinition } from './types';
@@ -12,6 +12,7 @@ const OVERTIME_LIMIT_SEC = 7_200;
 const PAUSE_LIMIT_SEC = 7_200;
 const PAUSED_REMINDER_SEC = 300;
 const FIVE_MIN_WARN_SEC = 300;
+const CUSTOM_OVERTIME_EVERY_SEC = 300;
 
 /**
  * Builds the SessionDefinition for a task: one timed phase per chunk followed by one
@@ -19,7 +20,8 @@ const FIVE_MIN_WARN_SEC = 300;
  */
 export function taskTimerDefinition(settings: TaskTimerSettings): SessionDefinition<TaskVoice> {
   const name = displayName(settings);
-  const lengths = chunkLengths(settings.totalSec, settings);
+  const totalSec = taskTotalSec(settings);
+  const lengths = chunkLengths(totalSec, settings);
   const chunks: Phase[] = lengths.map((durationSec, i) => ({
     kind: 'chunk',
     title: name,
@@ -33,8 +35,13 @@ export function taskTimerDefinition(settings: TaskTimerSettings): SessionDefinit
     durationSec: null,
     maxSec: OVERTIME_LIMIT_SEC,
   };
+  // TD4: the interval; the first chunk rounded to the minute for equal; every 5 minutes for custom.
   const overtimeEverySec =
-    settings.split === 'every' ? settings.intervalSec : Math.max(300, Math.round(lengths[0] / 60) * 60);
+    settings.split === 'every'
+      ? settings.intervalSec
+      : settings.split === 'custom'
+        ? CUSTOM_OVERTIME_EVERY_SEC
+        : Math.max(300, Math.round(lengths[0] / 60) * 60);
 
   return {
     modeId: TASK_TIMER_MODE_ID,
@@ -42,7 +49,7 @@ export function taskTimerDefinition(settings: TaskTimerSettings): SessionDefinit
     phases: [...chunks, overtime],
     settings: {
       name,
-      totalSec: settings.totalSec,
+      totalSec,
       split: settings.split,
       intervalSec: settings.intervalSec,
       chunkCount: settings.chunkCount,
