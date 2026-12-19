@@ -24,6 +24,7 @@ describe('taskTimer settings: US1 (TS1, TS7, TS8)', () => {
       chunkCount: 4,
       warnFiveMin: true,
       vibrateOnly: false,
+      customChunksSec: null,
     });
   });
 

@@ -83,6 +83,7 @@ describe('parseTaskTimer: US2 field-by-field repair (TS10)', () => {
         chunkCount: 4,
         warnFiveMin: false,
         vibrateOnly: false,
+        customChunksSec: null,
       },
       recent: [],
     });
@@ -111,6 +112,7 @@ describe('parseTaskTimer: US2 field-by-field repair (TS10)', () => {
       chunkCount: 2,
       warnFiveMin: true,
       vibrateOnly: true,
+      customChunksSec: null,
     });
   });
 
@@ -188,6 +190,7 @@ describe('TaskTimerStore: US3 recent tasks (TS13, TS14)', () => {
       chunkCount: 3,
       warnFiveMin: false,
       vibrateOnly: true,
+      customChunksSec: null,
     };
     const s2 = { ...defaultSettings(), name: 'Clean house' };
 
