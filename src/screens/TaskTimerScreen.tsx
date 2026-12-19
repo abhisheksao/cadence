@@ -13,23 +13,41 @@ import { useSession } from '@/session/useSession';
 import {
   LIMITS,
   QUICK_INTERVALS,
+  addChunk,
   adjust,
+  adjustChunk,
+  canAddChunk,
   canAdjust,
+  canAdjustChunk,
+  canRemoveChunk,
   chunkSummary,
   formatCompactDuration,
   quickState,
+  removeChunk,
   setInterval,
   setName,
   setSplit,
   setVibrateOnly,
+  taskTotalSec,
 } from '@/taskTimer/settings';
 import type { RecentTask } from '@/taskTimer/types';
 import { useTaskTimer } from '@/taskTimer/useTaskTimer';
 
+/** Custom recent rows list the lengths up to this many chunks, then only the count (FR-008). */
+const MAX_LISTED_CHUNKS = 5;
+
+function splitText(entry: RecentTask): string {
+  if (entry.split === 'every') return `every ${formatCompactDuration(entry.intervalSec)}`;
+  if (entry.split === 'equal') return `${entry.chunkCount} parts`;
+  const chunks = entry.customChunksSec ?? [];
+  return chunks.length <= MAX_LISTED_CHUNKS
+    ? `${chunks.map((sec) => sec / 60).join(' + ')} min`
+    : `${chunks.length} custom chunks`;
+}
+
 function formatRecentRow(entry: RecentTask): string {
-  const splitText =
-    entry.split === 'every' ? `every ${formatCompactDuration(entry.intervalSec)}` : `${entry.chunkCount} parts`;
-  return `${entry.name} · ${formatCompactDuration(entry.totalSec)} · ${splitText}${entry.vibrateOnly ? ' · vibrate' : ''}`;
+  const total = formatCompactDuration(taskTotalSec(entry));
+  return `${entry.name} · ${total} · ${splitText(entry)}${entry.vibrateOnly ? ' · vibrate' : ''}`;
 }
 
 /**
@@ -121,19 +139,26 @@ export default function TaskTimerScreen() {
           />
         </View>
 
-        <Stepper
-          label="Total"
-          value={formatCompactDuration(settings.totalSec)}
-          canDecrease={canAdjust(settings, 'totalSec', -1)}
-          canIncrease={canAdjust(settings, 'totalSec', 1)}
-          onChange={(dir) => store.update((v) => ({ ...v, settings: adjust(v.settings, 'totalSec', dir) }))}
-        />
+        {settings.split === 'custom' ? (
+          <Text
+            style={[styles.customTotal, { color }]}
+          >{`Total ${formatCompactDuration(taskTotalSec(settings))}`}</Text>
+        ) : (
+          <Stepper
+            label="Total"
+            value={formatCompactDuration(settings.totalSec)}
+            canDecrease={canAdjust(settings, 'totalSec', -1)}
+            canIncrease={canAdjust(settings, 'totalSec', 1)}
+            onChange={(dir) => store.update((v) => ({ ...v, settings: adjust(v.settings, 'totalSec', dir) }))}
+          />
+        )}
 
         <View style={styles.splitRow}>
           {(
             [
               ['every', 'Remind every'],
               ['equal', 'Split into'],
+              ['custom', 'Custom'],
             ] as const
           ).map(([mode, label]) => {
             const selected = settings.split === mode;
@@ -195,6 +220,57 @@ export default function TaskTimerScreen() {
               onChange={(dir) => store.update((v) => ({ ...v, settings: adjust(v.settings, 'intervalSec', dir) }))}
             />
           </>
+        ) : settings.split === 'custom' ? (
+          <View style={styles.customChunks}>
+            {(settings.customChunksSec ?? []).map((sec, i) => {
+              const label = `Chunk ${i + 1}`;
+              const canRemove = canRemoveChunk(settings, i);
+              return (
+                <View key={i} style={styles.chunkRow}>
+                  <View style={styles.chunkStepper}>
+                    <Stepper
+                      label={label}
+                      value={formatCompactDuration(sec)}
+                      canDecrease={canAdjustChunk(settings, i, -1)}
+                      canIncrease={canAdjustChunk(settings, i, 1)}
+                      onChange={(dir) => store.update((v) => ({ ...v, settings: adjustChunk(v.settings, i, dir) }))}
+                    />
+                  </View>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`Remove ${label}`}
+                    accessibilityState={{ disabled: !canRemove }}
+                    disabled={!canRemove}
+                    hitSlop={8}
+                    onPress={() => store.update((v) => ({ ...v, settings: removeChunk(v.settings, i) }))}
+                    style={({ pressed }) => [
+                      styles.removeButton,
+                      { borderColor: border, opacity: !canRemove ? 0.35 : pressed ? 0.75 : 1 },
+                    ]}
+                  >
+                    <Text style={[styles.removeText, { color }]}>×</Text>
+                  </Pressable>
+                </View>
+              );
+            })}
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Add chunk"
+              accessibilityState={{ disabled: !canAddChunk(settings) }}
+              disabled={!canAddChunk(settings)}
+              onPress={() => store.update((v) => ({ ...v, settings: addChunk(v.settings) }))}
+              style={({ pressed }) => [
+                styles.addButton,
+                {
+                  backgroundColor: inputBg,
+                  borderColor: border,
+                  opacity: !canAddChunk(settings) ? 0.35 : pressed ? 0.75 : 1,
+                },
+              ]}
+            >
+              <Text style={[styles.quickText, { color }]}>Add chunk</Text>
+            </Pressable>
+          </View>
         ) : (
           <Stepper
             label="Split into"
@@ -294,6 +370,20 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   quickText: { fontSize: 14, fontWeight: '600' },
+  customTotal: { fontSize: 16, fontWeight: '600', paddingVertical: 6 },
+  customChunks: { gap: 4 },
+  chunkRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  chunkStepper: { flex: 1 },
+  removeButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 12,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  removeText: { fontSize: 22, fontWeight: '600', lineHeight: 24 },
+  addButton: { paddingVertical: 12, borderRadius: 12, borderWidth: 1, alignItems: 'center', marginTop: 4 },
   summary: { fontSize: 15, opacity: 0.75, textAlign: 'center', paddingVertical: 4 },
   switches: { gap: 12, paddingTop: 4 },
   switchRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },

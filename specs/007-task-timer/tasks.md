@@ -254,10 +254,10 @@ The long checks in T071 wait for T077. Plans: [speech-plan.md](./speech-plan.md)
 Plan: [plan.md](./plan.md) "Addition: custom chunks", research R16.
 
 - [x] T078 [US6] Spec, research, data model, contracts and quickstart for custom chunks
-- [ ] T079 [US6] Tests first, settings and store: TS6, TS13, TS14, TS16–TS20 in src/taskTimer/settings.test.ts and store.test.ts; confirm they fail
-- [ ] T080 [US6] src/taskTimer/types.ts, settings.ts, store.ts to pass T079
-- [ ] T081 [US6] Tests then code, definition and cues: TD4, TC2 and a custom engine-level run (src/modes/taskTimer.test.ts, taskTimer.engine.test.ts, taskTimer.ts)
-- [ ] T082 [US6] Tests then code, screen: TU2, TU5, TU12 (src/screens/TaskTimerScreen.test.tsx, TaskTimerScreen.tsx)
+- [x] T079 [US6] Tests first, settings and store: TS6, TS13, TS14, TS16–TS20 in src/taskTimer/settings.test.ts and store.test.ts; confirm they fail
+- [x] T080 [US6] src/taskTimer/types.ts, settings.ts, store.ts to pass T079
+- [x] T081 [US6] Tests then code, definition and cues: TD4, TC2 and a custom engine-level run (src/modes/taskTimer.test.ts, taskTimer.engine.test.ts, taskTimer.ts)
+- [x] T082 [US6] Tests then code, screen: TU2, TU5, TU12 (src/screens/TaskTimerScreen.test.tsx, TaskTimerScreen.tsx)
 - [ ] T083 [US6] 🔧 device: K35
 
 ---
