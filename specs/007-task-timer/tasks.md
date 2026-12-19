@@ -258,7 +258,7 @@ Plan: [plan.md](./plan.md) "Addition: custom chunks", research R16.
 - [x] T080 [US6] src/taskTimer/types.ts, settings.ts, store.ts to pass T079
 - [x] T081 [US6] Tests then code, definition and cues: TD4, TC2 and a custom engine-level run (src/modes/taskTimer.test.ts, taskTimer.engine.test.ts, taskTimer.ts)
 - [x] T082 [US6] Tests then code, screen: TU2, TU5, TU12 (src/screens/TaskTimerScreen.test.tsx, TaskTimerScreen.tsx)
-- [ ] T083 [US6] 🔧 device: K35
+- [x] T083 [US6] 🔧 device: K35 (passed 2026-12-19: 10:00 and 1:20:00 reminders exact, recovery after a kill, rows and recent row kept after a restart; the 1:00:00 reminder fell while the app was killed)
 
 ---
 
